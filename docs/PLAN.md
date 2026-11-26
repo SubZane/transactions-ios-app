@@ -203,6 +203,34 @@ Senaste ändringen vinner per post: vid `serverRecordChanged` och vid hämtning 
 - [ ] CloudKit Console: posttyperna skapas i Development första gången de skickas. Lägg till index (`recordName` queryable) vid behov.
 - [ ] **Innan TestFlight:** driftsätt schemat från Development till Production.
 
+### 5.1 Staging-target
+
+Precis som Reseppi (`../cookbookapp/docs/testflight.md`) ska vanlig testning ske i en separat app, **Transactions Staging**, med egen identitet hela vägen. TestFlight-byggen av staging kan då aldrig nå riktig data, och staging-appen kan ligga bredvid produktionsappen på samma telefon.
+
+| | Produktion | Staging |
+| --- | --- | --- |
+| Target / scheme | `Transactions` | `Transactions Staging` |
+| Bundle ID | `com.lee-norman.transactions` | `com.lee-norman.transactions.staging` |
+| CloudKit-container | `iCloud.com.lee-norman.transactions` | `iCloud.com.lee-norman.transactions.staging` |
+| Entitlements | `Transactions.entitlements` | `TransactionsStaging.entitlements` (bara staging-containern) |
+| Visningsnamn | appnamnet | appnamnet + " Staging" |
+| TestFlight-post | appen | separat App Store Connect-app "… Staging" |
+
+- Samma källmapp (`Transactions/` med target-membership i båda targets) och samma Info.plist. Staging kompileras med `SWIFT_ACTIVE_COMPILATION_CONDITIONS = STAGING $(inherited)`.
+- `CloudSyncEngine.containerIdentifier` väljer container med `#if STAGING`. **Ingen fallback** till produktionscontainern, varken i kod eller entitlements.
+- Felsökningsfunktioner (exempeldata, återställning) finns i `#if DEBUG || STAGING`. Inställningar visar en tydlig staging-markering, och gärna en egen app-ikon (t.ex. med "STAGING"-band).
+- Testtargeten kör mot produktionstargeten som i dag. Staging får ett eget delat schema, `Transactions Staging.xcscheme`.
+- Staging-containerns CloudKit Production innehåller bara testdata. Schemat driftsätts dit först, och till den riktiga containern först inför App Store.
+- Skydd i CI (som Reseppis `ci_scripts/ci_pre_xcodebuild.sh`): bygget avbryts om staging saknar sitt bundle-ID, sin `STAGING`-flagga eller sin egen container.
+
+Engångssteg hos Apple (görs av dig, kan inte automatiseras härifrån):
+
+1. Skapa CloudKit-containern `iCloud.com.lee-norman.transactions.staging`.
+2. Skapa App ID `com.lee-norman.transactions.staging` med iCloud/CloudKit, kopplat endast till staging-containern.
+3. Skapa App Store Connect-appen "… Staging" med staging-bundle-ID:t.
+4. Kör staging-appen lokalt så att schemat skapas i Development. Kontrollera det i CloudKit Console och driftsätt det till staging-containerns Production.
+5. Ladda upp och kontrollera att bygget hamnar på staging-appen i TestFlight.
+
 ---
 
 ## 6. Migrering av befintlig data
@@ -270,14 +298,16 @@ Ordningen följer Reseppis arbetsordning, där motsvarande steg redan är byggda
   - 44 tester gröna.
 - Kvar till senare: statusradens text är svart på den gröna headern (fixas i Fas 6), dagremsan i Mina (Fas 6), kategoriadministration för ägaren (Fas 4 tillsammans med rollerna), svep för att ta bort (nu: kontextmeny och i editorn).
 
-### Fas 2: RecordMapping
+### Fas 2: RecordMapping ✅ (2026-11-26)
 
 - `RecordMapping` + `ConflictResolution` med tester, utan nät.
+- Klart: `Data/CloudSync/RecordMapping.swift` med posttyperna `Transaction`, `Category`, `Member`, `HouseholdSettings`, zonen `Household`, systemfält (koda/återanvänd) och tolerant avkodning. En transaktion med okänd typ hoppas över i stället för att gissas, eftersom en gissning skulle ge fel saldo. `ConflictResolution.winner` (senaste vinner, lika går till servern) och `acceptsCategoryChange` (ägaren vinner, 3.5). 60 tester gröna.
 
-### Fas 3: Synk mellan egna enheter
+### Fas 3: Staging-target och synk mellan egna enheter
 
+- **Staging-target först** (5.1): target och schema `Transactions Staging`, `STAGING`-flagga, egna entitlements och container, staging-markering i Inställningar och CI-skydd. Därefter Apples engångssteg, som du gör.
 - `CloudSyncEngine` (privat scope), `CloudLocalStore`, `Syncing…Repository`, push och pull-to-refresh.
-- Kan släppas till TestFlight här för en person.
+- Kan släppas till TestFlight här för en person, **via staging-appen**.
 
 ### Fas 4: Delning
 
@@ -297,7 +327,7 @@ Ordningen följer Reseppis arbetsordning, där motsvarande steg redan är byggda
 - Välkomst-/Gå med-skärm i grön helskärm enligt DESIGN.md.
 - App-ikon (ny, i den gröna paletten), tomma lägen, haptik, Dynamic Type och VoiceOver.
 - CSV-export.
-- Driftsätt CloudKit-schema, TestFlight till båda, parallell drift och avveckling av webbappen.
+- Testa med båda via staging-appen i TestFlight. Driftsätt sedan CloudKit-schemat till produktionscontainern, gör en sista icke-destruktiv kontroll med produktions-TestFlight, kör parallellt och avveckla webbappen.
 
 ---
 
