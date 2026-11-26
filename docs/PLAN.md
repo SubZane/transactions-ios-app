@@ -213,8 +213,8 @@ Precis som Reseppi (`../cookbookapp/docs/testflight.md`) ska vanlig testning ske
 | Bundle ID | `com.lee-norman.transactions` | `com.lee-norman.transactions.staging` |
 | CloudKit-container | `iCloud.com.lee-norman.transactions` | `iCloud.com.lee-norman.transactions.staging` |
 | Entitlements | `Transactions.entitlements` | `TransactionsStaging.entitlements` (bara staging-containern) |
-| Visningsnamn | appnamnet | appnamnet + " Staging" |
-| TestFlight-post | appen | separat App Store Connect-app "… Staging" |
+| Visningsnamn | Housebalance | Housebalance Staging |
+| TestFlight-post | Housebalance | Housebalance Staging (separat App Store Connect-app) |
 
 - Samma källmapp (`Transactions/` med target-membership i båda targets) och samma Info.plist. Staging kompileras med `SWIFT_ACTIVE_COMPILATION_CONDITIONS = STAGING $(inherited)`.
 - `CloudSyncEngine.containerIdentifier` väljer container med `#if STAGING`. **Ingen fallback** till produktionscontainern, varken i kod eller entitlements.
@@ -223,13 +223,24 @@ Precis som Reseppi (`../cookbookapp/docs/testflight.md`) ska vanlig testning ske
 - Staging-containerns CloudKit Production innehåller bara testdata. Schemat driftsätts dit först, och till den riktiga containern först inför App Store.
 - Skydd i CI (som Reseppis `ci_scripts/ci_pre_xcodebuild.sh`): bygget avbryts om staging saknar sitt bundle-ID, sin `STAGING`-flagga eller sin egen container.
 
-Engångssteg hos Apple (görs av dig, kan inte automatiseras härifrån):
+**Appnamn: Housebalance** (beslut 2026-11-26), staging **Housebalance Staging**. Bundle ID:n och containrar behåller arbetsnamnet `transactions`; visningsnamnet på hemskärmen är Housebalance.
 
-1. Skapa CloudKit-containern `iCloud.com.lee-norman.transactions.staging`.
-2. Skapa App ID `com.lee-norman.transactions.staging` med iCloud/CloudKit, kopplat endast till staging-containern.
-3. Skapa App Store Connect-appen "… Staging" med staging-bundle-ID:t.
-4. Kör staging-appen lokalt så att schemat skapas i Development. Kontrollera det i CloudKit Console och driftsätt det till staging-containerns Production.
-5. Ladda upp och kontrollera att bygget hamnar på staging-appen i TestFlight.
+Engångssteg hos Apple, med fastlane där det går (`fastlane/Fastfile`, se nedan):
+
+1. ✅ App ID `com.lee-norman.transactions` och `com.lee-norman.transactions.staging` finns, båda med iCloud (CloudKit) och Push (registrerade av Xcodes automatiska signering, kontrollerat 2026-11-26).
+2. ☐ iCloud-containrarna `iCloud.com.lee-norman.transactions` och `iCloud.com.lee-norman.transactions.staging`: kan inte läsas eller skapas med API-nyckeln. Skapas av Xcode vid första bygget till en riktig enhet (som i Reseppi), eller i Apple Developer → Identifiers → iCloud Containers. Kontrollera att varje App ID bara använder sin egen.
+3. ☐ App Store Connect-apparna Housebalance och Housebalance Staging: `fastlane ios create_apps`. Apples API kan inte skapa appar (svarar "The resource 'apps' does not allow 'CREATE'"), så lanen loggar in med Apple ID och ber om tvåstegskoden. Måste köras av dig i terminalen.
+4. ☐ Kör staging-appen på en enhet så att schemat skapas i Development. Kontrollera det i CloudKit Console och driftsätt det till staging-containerns Production.
+5. ☐ `fastlane ios staging_beta` och kontrollera att bygget hamnar på Housebalance Staging i TestFlight.
+
+fastlane-lanes (API-nyckel: `fastlane/app_store_connect_api_key.json`, git-ignorerad, eller `ASC_API_KEY_PATH`; samma nyckel som Reseppi fungerar):
+
+| Lane | Gör |
+| --- | --- |
+| `check_setup` | Kontrollerar App ID:n, capabilities och att apparna finns (bara läsning). |
+| `create_apps` | Skapar båda apparna i App Store Connect (Apple ID + tvåstegskod). |
+| `staging_build` / `build` | Arkiverar och exporterar en signerad .ipa till `build/` utan uppladdning. |
+| `staging_beta` / `beta` | Bygger och laddar upp till respektive TestFlight-post, byggnummer = senaste + 1. |
 
 ---
 
@@ -316,13 +327,22 @@ Ordningen följer Reseppis arbetsordning, där motsvarande steg redan är byggda
   - iCloud-status i Inställningar. 75 tester gröna.
 - **Kvar:** Apples engångssteg (5.1) och att prova synk mellan två riktiga enheter med samma Apple-ID, med staging-appen. Simulatorn som användes var inte inloggad i iCloud, så ingen post har gått till CloudKit än.
 
-### Fas 4: Delning
+### Fas 4: Delning 🟡 kod klar (2026-11-26), ej provad med två Apple-ID:n
 
 - `HouseholdMembership`, en SwiftData-fil per zon och `AppSession` med byte av hushåll.
 - Delad motor, `HouseholdSharing`, SceneDelegate, Gå med-skärm, Lämna/Sluta dela och förlorad åtkomst.
 - Member-registrering och namn från participant.
 - `HouseholdRole`: dölj kategoriadministration för deltagare, guard i `CategoryStore`, ingen seed i anslutet hushåll, "ägaren vinner" för `Category` (3.5).
 - **Testa tidigt med två riktiga Apple-ID:n på två riktiga enheter.** Simulatorer räcker inte för push. Reseppis flöde är ännu inte provat mot riktiga konton, så det som hittas här gäller troligen båda apparna.
+- Klart:
+  - `HouseholdMembership` (zon, ägare, användarens eget `userRecordName` och valt namn), en databasfil och motorstatus per anslutet hushåll under `Households/`. `CloudSyncEngine.Scope.joined`.
+  - `AppSession`: vilket hushåll som visas, ta emot inbjudan, gå med, lämna, förlorad åtkomst (både under körning och kontroll vid start). Roten byggs om vid byte. Det egna hushållet rörs aldrig: det ligger kvar i sin fil och visas igen när man lämnar. Går man med stoppas delningen av det egna hushållet (Gå med-skärmen varnar).
+  - `HouseholdSharing` (zonvid `CKShare`, bara inbjudna, läs/skriv), `SceneDelegate` för inbjudningar, `HouseholdPrompts` (byter-overlay, Gå med-skärm, "Hushållet delas inte längre med dig").
+  - Gå med-skärm: vem som delar, ditt namn (förifyllt från iCloud), varning om egna deltagare och egna transaktioner som inte syns medan man är med.
+  - Inställningar → Hushåll: bjud in via `ShareLink` + `CKShareTransferRepresentation` (kräver att man angett sitt namn), Hantera deltagare (`UICloudSharingController`), deltagarlista, Lämna hushållet.
+  - Inställningar → Kategorier (bara ägaren): lägg till, byt namn, färg, symbol, "kräver beskrivning", arkivera. Deltagare ser "Kategorierna hanteras av hushållets ägare".
+  - Exempeldata aldrig i ett anslutet hushåll. 81 tester gröna.
+- **Kvar:** prova hela flödet med två olika Apple-ID:n på två enheter via staging-appen (efter Apples engångssteg i 5.1): bjuda in, gå med, båda lägger till, ägaren byter kategorinamn, deltagaren lämnar, ägaren slutar dela.
 
 ### Fas 5: Migrering
 

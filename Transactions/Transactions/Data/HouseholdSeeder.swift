@@ -15,11 +15,17 @@ struct HouseholdSeeder {
     let repositories: AppDependencies.Repositories
     let role: HouseholdRole
     let userRecordName: String
+    /// The name the user's new member gets: "Jag" in the own household, the chosen name when joining.
+    let displayName: String
 
-    init(repositories: AppDependencies.Repositories, role: HouseholdRole, userRecordName: String = Self.ownerUserRecordName) {
+    init(
+        repositories: AppDependencies.Repositories, role: HouseholdRole, userRecordName: String = Self.ownerUserRecordName,
+        displayName: String = String(localized: "Jag")
+    ) {
         self.repositories = repositories
         self.role = role
         self.userRecordName = userRecordName
+        self.displayName = displayName
     }
 
     func seed() async throws {
@@ -44,6 +50,6 @@ struct HouseholdSeeder {
         guard !members.contains(where: { $0.userRecordName == userRecordName }) else { return }
         let usedColors = Set(members.map(\.colorIndex))
         let color = (0...).first { !usedColors.contains($0) } ?? 0
-        try await repositories.members.save(Member(userRecordName: userRecordName, displayName: String(localized: "Jag"), colorIndex: color))
+        try await repositories.members.save(Member(userRecordName: userRecordName, displayName: displayName, colorIndex: color))
     }
 }

@@ -32,6 +32,11 @@ final class CloudSyncEngine: CloudChangeQueue {
                   stateURL: URL.applicationSupportDirectory.appending(path: "CloudSync/private.engine-state"))
         }
 
+        /// Someone else's household: the owner's zone in the shared database.
+        static func joined(_ membership: HouseholdMembership, in container: CKContainer) -> Scope {
+            Scope(database: container.sharedCloudDatabase, zoneID: membership.zoneID, stateURL: membership.sharedEngineStateURL)
+        }
+
         func handles(_ zoneID: CKRecordZone.ID) -> Bool {
             zoneID.zoneName == self.zoneID.zoneName && (!isShared || zoneID.ownerName == self.zoneID.ownerName)
         }

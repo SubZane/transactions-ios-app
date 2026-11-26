@@ -1,11 +1,12 @@
 import CloudKit
 import SwiftUI
 
-/// The user's name, iCloud status, and debug tools in debug and staging builds. Household sharing, categories and
-/// import come in later phases (docs/PLAN.md, chapter 8).
+/// The user's name, the household (sharing, categories), iCloud status, and debug tools in debug and staging
+/// builds. Import comes in phase 5 (docs/PLAN.md, chapter 8).
 struct SettingsView: View {
     @Environment(AppDependencies.self) private var dependencies
     @Environment(MemberStore.self) private var memberStore
+    @Environment(CategoryStore.self) private var categoryStore
     @State private var name = ""
     @State private var accountStatus: CKAccountStatus?
     @FocusState private var isEditingName: Bool
@@ -34,6 +35,26 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    NavigationLink {
+                        HouseholdView()
+                    } label: {
+                        Label(dependencies.membership == nil ? "Dela med din partner" : "Hushåll", systemImage: "person.2")
+                    }
+                    if categoryStore.canManage {
+                        NavigationLink {
+                            CategoriesView()
+                        } label: {
+                            Label("Kategorier", systemImage: "tag")
+                        }
+                    } else {
+                        Label("Kategorierna hanteras av hushållets ägare", systemImage: "tag")
+                            .foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text("Hushåll")
+                }
+
+                Section {
                     LabeledContent("iCloud", value: iCloudText)
                 } header: {
                     Text("Synk")
@@ -43,10 +64,13 @@ struct SettingsView: View {
 
                 #if DEBUG || STAGING
                 Section("Felsökning") {
-                    Button("Lägg till exempeldata") {
-                        Task {
-                            try? await ExampleData.add(to: dependencies.repositories, userRecordName: HouseholdSeeder.ownerUserRecordName)
-                            await dependencies.reload()
+                    // Never in a joined household: that data is someone else's.
+                    if dependencies.membership == nil {
+                        Button("Lägg till exempeldata") {
+                            Task {
+                                try? await ExampleData.add(to: dependencies.repositories, userRecordName: HouseholdSeeder.ownerUserRecordName)
+                                await dependencies.reload()
+                            }
                         }
                     }
                     Button("Hämta från iCloud nu") {

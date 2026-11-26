@@ -29,7 +29,8 @@ struct RootView: View {
         }
         .task {
             #if DEBUG || STAGING
-            await dependencies.bootstrap(withExamples: ExampleData.isRequestedAtLaunch)
+            // Never in a joined household: that data is someone else's.
+            await dependencies.bootstrap(withExamples: ExampleData.isRequestedAtLaunch && dependencies.membership == nil)
             #else
             await dependencies.bootstrap()
             #endif

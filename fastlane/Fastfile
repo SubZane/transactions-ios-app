@@ -1,0 +1,141 @@
+# Housebalance – App Store Connect setup, builds and TestFlight. Ported from Reseppi's Fastfile.
+#
+# Everything except `create_apps` uses the App Store Connect API key (fastlane/app_store_connect_api_key.json,
+# git-ignored, or ASC_API_KEY_PATH). Apple's API can't create apps ("The resource 'apps' does not allow 'CREATE'"), so `create_apps`
+# signs in with an Apple ID and asks for the two-factor code. Signing uses the Apple account signed in to Xcode.
+
+require "fileutils"
+require "spaceship"
+
+default_platform(:ios)
+
+PROJECT = File.expand_path("../Transactions/Transactions.xcodeproj", __dir__)
+SCHEME = "Transactions"
+STAGING_SCHEME = "Transactions Staging"
+TEAM_ID = "7U8F42928Z"
+# The same key as Reseppi's works (same team). Copy it here, or point ASC_API_KEY_PATH at it.
+API_KEY_PATH = ENV["ASC_API_KEY_PATH"] || File.expand_path("app_store_connect_api_key.json", __dir__)
+
+# The two apps (docs/PLAN.md, 5.1). The bundle IDs keep the working name; only the store names are Housebalance.
+APPS = {
+  production: { name: "Housebalance", identifier: "com.lee-norman.transactions", sku: "housebalance",
+                container: "iCloud.com.lee-norman.transactions", scheme: SCHEME, ipa: "Housebalance.ipa" },
+  staging: { name: "Housebalance Staging", identifier: "com.lee-norman.transactions.staging", sku: "housebalance-staging",
+             container: "iCloud.com.lee-norman.transactions.staging", scheme: STAGING_SCHEME, ipa: "Housebalance-Staging.ipa" },
+}.freeze
+
+# Signing uses the Apple account signed in to Xcode (Settings → Accounts). Signing with the API key instead would
+# need the key to have the Admin role.
+SIGNING_ARGS = "-allowProvisioningUpdates"
+
+platform :ios do
+  desc "Check that both bundle IDs (with iCloud and Push) and both App Store Connect apps exist. API key only"
+  lane :check_setup do
+    Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(filepath: API_KEY_PATH)
+    missing = []
+    APPS.each_value do |app|
+      bundle = Spaceship::ConnectAPI::BundleId.find(app[:identifier])
+      if bundle.nil?
+        missing << "bundle ID #{app[:identifier]}"
+        next
+      end
+      capabilities = bundle.get_capabilities.map(&:capability_type)
+      %w[ICLOUD PUSH_NOTIFICATIONS].each do |capability|
+        missing << "#{capability} on #{app[:identifier]}" unless capabilities.include?(capability)
+      end
+      store_app = Spaceship::ConnectAPI::App.find(app[:identifier])
+      if store_app
+        UI.success("#{app[:name]}: App Store Connect app #{store_app.id}, bundle ID #{app[:identifier]} with #{capabilities.join(', ')}")
+      else
+        missing << "App Store Connect app #{app[:name]} (#{app[:identifier]})"
+      end
+    end
+    UI.important("iCloud containers can't be read with the API key: check #{APPS.values.map { |a| a[:container] }.join(' and ')} " \
+                 "under Identifiers → iCloud Containers, and that each bundle ID uses only its own.")
+    missing.empty? ? UI.success("Everything is set up.") : UI.user_error!("Missing: #{missing.join('; ')}. Run `fastlane ios create_apps`.")
+  end
+
+  desc "Create Housebalance and Housebalance Staging in App Store Connect (Apple ID + two-factor code)"
+  lane :create_apps do
+    APPS.each_value do |app|
+      produce(
+        app_identifier: app[:identifier],
+        app_name: app[:name],
+        sku: app[:sku],
+        language: "sv",
+        app_version: "1.0",
+        platform: "ios",
+        team_id: TEAM_ID,
+        # The bundle IDs exist already, with iCloud and Push (registered by Xcode's automatic signing).
+        skip_devcenter: true
+      )
+    end
+  end
+
+  # fastlane's gym can't read Xcode 27's JSON project format (project.xcproj), so archive and export call
+  # xcodebuild directly, as in Reseppi. Uploading doesn't need the project file.
+  desc "Build a signed App Store .ipa of the production app in build/ without uploading (checks signing)"
+  lane :build do |options|
+    archive_and_export(APPS[:production], options[:build_number] || 1)
+  end
+
+  desc "Build the isolated staging app in build/ without uploading"
+  lane :staging_build do |options|
+    archive_and_export(APPS[:staging], options[:build_number] || 1)
+  end
+
+  desc "Build and upload the staging app to its own TestFlight entry. Build number = latest in TestFlight + 1"
+  lane :staging_beta do
+    upload(APPS[:staging])
+  end
+
+  desc "Build and upload the production app to TestFlight. Only for the last check before the App Store"
+  lane :beta do
+    upload(APPS[:production])
+  end
+
+  private_lane :upload do |app|
+    build_number = latest_testflight_build_number(
+      api_key_path: API_KEY_PATH, app_identifier: app[:identifier], initial_build_number: 0
+    ) + 1
+    archive_and_export(app, build_number)
+    upload_to_testflight(
+      api_key_path: API_KEY_PATH,
+      app_identifier: app[:identifier],
+      ipa: File.expand_path("../build/#{app[:ipa]}", __dir__),
+      skip_waiting_for_build_processing: true
+    )
+  end
+end
+
+def archive_and_export(app, build_number)
+  out = File.expand_path("../build", __dir__)
+  base = File.basename(app[:ipa], ".ipa")
+  archive = File.join(out, "#{base}.xcarchive")
+  export_dir = File.join(out, "#{base}-export")
+  export_options = File.join(out, "#{base}-ExportOptions.plist")
+  ipa_path = File.join(out, app[:ipa])
+  FileUtils.mkdir_p(out)
+  FileUtils.rm_rf([archive, export_dir, ipa_path])
+  File.write(export_options, <<~PLIST)
+    <?xml version="1.0" encoding="UTF-8"?>
+    <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+    <plist version="1.0"><dict>
+      <key>method</key><string>app-store-connect</string>
+      <key>destination</key><string>export</string>
+      <key>signingStyle</key><string>automatic</string>
+      <key>teamID</key><string>#{TEAM_ID}</string>
+      <key>uploadSymbols</key><true/>
+      <key>manageAppVersionAndBuildNumber</key><false/>
+    </dict></plist>
+  PLIST
+
+  Fastlane::Actions.sh("xcodebuild archive -project #{PROJECT.shellescape} -scheme #{app[:scheme].shellescape} " \
+                       "-configuration Release -destination 'generic/platform=iOS' -archivePath #{archive.shellescape} " \
+                       "CURRENT_PROJECT_VERSION=#{build_number} #{SIGNING_ARGS} -quiet")
+  Fastlane::Actions.sh("xcodebuild -exportArchive -archivePath #{archive.shellescape} -exportPath #{export_dir.shellescape} " \
+                       "-exportOptionsPlist #{export_options.shellescape} #{SIGNING_ARGS} -quiet")
+  ipa = Dir[File.join(export_dir, "*.ipa")].first or UI.user_error!("No .ipa was exported for #{app[:name]}")
+  FileUtils.mv(ipa, ipa_path)
+  UI.success("Built #{app[:name]} build #{build_number}: build/#{app[:ipa]}")
+end

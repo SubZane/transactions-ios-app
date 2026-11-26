@@ -1,0 +1,5 @@
+app_identifier("com.lee-norman.transactions")
+team_id("7U8F42928Z")
+# Builds, TestFlight and checks go through an App Store Connect API key: fastlane/app_store_connect_api_key.json
+# (git-ignored), or the file ASC_API_KEY_PATH points to. Only `create_apps` needs an Apple ID: Apple's API can't
+# create apps.

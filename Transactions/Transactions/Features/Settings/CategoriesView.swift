@@ -1,0 +1,145 @@
+import SwiftUI
+
+/// Settings → Kategorier, owner only (docs/PLAN.md, 3.5). Categories are archived rather than deleted, so old
+/// transactions keep theirs.
+struct CategoriesView: View {
+    @Environment(CategoryStore.self) private var categoryStore
+    @State private var editing: TransactionCategory?
+
+    var body: some View {
+        let active = categoryStore.categories.filter { !$0.isArchived }
+        let archived = categoryStore.categories.filter(\.isArchived)
+        List {
+            Section {
+                ForEach(active) { row($0) }
+            } footer: {
+                Text("Du hanterar hushållets kategorier. Din partner kan välja dem men inte ändra dem.")
+            }
+            if !archived.isEmpty {
+                Section("Arkiverade") {
+                    ForEach(archived) { row($0) }
+                }
+            }
+        }
+        .navigationTitle("Kategorier")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Ny kategori", systemImage: "plus") {
+                    let next = (categoryStore.categories.map(\.sortOrder).max() ?? 0) + 1
+                    editing = TransactionCategory(name: "", sortOrder: next)
+                }
+            }
+        }
+        .sheet(item: $editing) { CategoryEditor(category: $0) }
+    }
+
+    private func row(_ category: TransactionCategory) -> some View {
+        Button { editing = category } label: {
+            HStack(spacing: Theme.Spacing.m) {
+                CategoryIcon(category: category, kind: .expense)
+                Text(category.name).foregroundStyle(.primary)
+                Spacer()
+                if category.requiresNote {
+                    Text("Kräver beskrivning").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+}
+
+/// Adds or changes one category.
+private struct CategoryEditor: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(CategoryStore.self) private var categoryStore
+    @State private var category: TransactionCategory
+    private let isNew: Bool
+
+    /// The web app's palette names, in the order they're offered.
+    private static let colors = ["primary", "secondary", "accent", "info", "success", "warning", "error", "neutral"]
+    private static let symbols = [
+        "cart", "car", "fork.knife", "bag", "airplane", "hammer", "doc.text", "house", "figure.and.child.holdinghands",
+        "pawprint", "heart", "cross.case", "gift", "tshirt", "gamecontroller", "book", "bolt", "drop", "wifi",
+        "phone", "tram", "fuelpump", "cup.and.saucer", "sportscourt", "ellipsis.circle", "tag",
+    ]
+
+    init(category: TransactionCategory) {
+        _category = State(initialValue: category)
+        isNew = category.name.isEmpty
+    }
+
+    private var trimmedName: String { category.name.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    HStack(spacing: Theme.Spacing.m) {
+                        CategoryIcon(category: category, kind: .expense)
+                        TextField("Namn", text: $category.name)
+                    }
+                }
+                Section("Färg") {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 8)) {
+                        ForEach(Self.colors, id: \.self) { name in
+                            Button { category.colorName = name } label: {
+                                Circle()
+                                    .fill(Theme.Colors.category(name))
+                                    .frame(width: 28, height: 28)
+                                    .overlay {
+                                        if category.colorName == name {
+                                            Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(.white)
+                                        }
+                                    }
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(Text(name))
+                            .accessibilityAddTraits(category.colorName == name ? .isSelected : [])
+                        }
+                    }
+                }
+                Section("Symbol") {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: Theme.Spacing.m) {
+                        ForEach(Self.symbols, id: \.self) { symbol in
+                            Button { category.symbolName = symbol } label: {
+                                Image(systemName: symbol)
+                                    .frame(width: 36, height: 36)
+                                    .background(
+                                        category.symbolName == symbol ? Theme.Colors.brand.opacity(0.2) : .clear,
+                                        in: .rect(cornerRadius: 8)
+                                    )
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(Text(symbol))
+                            .accessibilityAddTraits(category.symbolName == symbol ? .isSelected : [])
+                        }
+                    }
+                }
+                Section {
+                    Toggle("Kräver beskrivning", isOn: $category.requiresNote)
+                    if !isNew {
+                        Toggle("Arkiverad", isOn: $category.isArchived)
+                    }
+                } footer: {
+                    Text("En arkiverad kategori går inte att välja för nya utgifter, men gamla behåller den.")
+                }
+            }
+            .navigationTitle(isNew ? "Ny kategori" : "Kategori")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Avbryt", role: .cancel) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Spara") {
+                        Task {
+                            var saved = category
+                            saved.name = trimmedName
+                            if await categoryStore.save([saved]) { dismiss() }
+                        }
+                    }
+                    .disabled(trimmedName.isEmpty)
+                }
+            }
+        }
+    }
+}

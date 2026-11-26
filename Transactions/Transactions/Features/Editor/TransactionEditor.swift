@@ -82,7 +82,13 @@ struct TransactionEditor: View {
                     }
                     DatePicker("Datum", selection: dateBinding, displayedComponents: .date)
                 } footer: {
-                    if draft.kind == .expense { errorText(for: [.categoryMissing]) }
+                    if draft.kind == .expense {
+                        if categoryStore.pickerCategories().isEmpty {
+                            Text(categoryStore.canManage ? "Lägg till kategorier under Inställningar." : "Kategorierna hämtas från hushållet.")
+                        } else {
+                            errorText(for: [.categoryMissing])
+                        }
+                    }
                 }
 
                 Section {

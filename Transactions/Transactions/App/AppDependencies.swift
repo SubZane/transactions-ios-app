@@ -18,6 +18,10 @@ final class AppDependencies {
     let memberStore: MemberStore
     private(set) var isLoaded = false
 
+    /// The joined household, or `nil` for the user's own.
+    @ObservationIgnored let membership: HouseholdMembership?
+    /// Called when a joined household is gone (the owner stopped sharing or removed the user). Set by `AppSession`.
+    @ObservationIgnored var onHouseholdRemoved: (() -> Void)?
     @ObservationIgnored let modelContainer: ModelContainer
     @ObservationIgnored let repositories: Repositories
     /// `nil` in previews and tests.
@@ -36,13 +40,14 @@ final class AppDependencies {
 
     private init(
         modelContainer: ModelContainer, role: HouseholdRole, userRecordName: String = HouseholdSeeder.ownerUserRecordName,
-        syncsWithICloud: Bool = false
+        membership: HouseholdMembership? = nil, syncsWithICloud: Bool = false
     ) {
         let context = modelContainer.mainContext
         let errors = AppErrorCenter()
         self.modelContainer = modelContainer
         self.role = role
         self.userRecordName = userRecordName
+        self.membership = membership
         self.errors = errors
 
         var transactions: TransactionRepository = SwiftDataTransactionRepository(context: context)
@@ -52,7 +57,8 @@ final class AppDependencies {
         if syncsWithICloud {
             let container = CKContainer(identifier: CloudSyncEngine.containerIdentifier)
             let local = CloudLocalStore(context: context, role: role)
-            let engine = CloudSyncEngine(scope: .own(in: container), local: local, errors: errors)
+            let scope: CloudSyncEngine.Scope = membership.map { .joined($0, in: container) } ?? .own(in: container)
+            let engine = CloudSyncEngine(scope: scope, local: local, errors: errors)
             transactions = SyncingTransactionRepository(inner: transactions, local: local, queue: engine)
             categories = SyncingCategoryRepository(inner: categories, local: local, queue: engine)
             members = SyncingMemberRepository(inner: members, local: local, queue: engine)
@@ -74,11 +80,26 @@ final class AppDependencies {
         cloudSyncEngine?.onRemoteChange = { [weak self] changed in
             await self?.didReceiveRemoteChanges(changed)
         }
+        cloudSyncEngine?.onHouseholdRemoved = { [weak self] in
+            self?.onHouseholdRemoved?()
+        }
     }
 
-    /// The real app: the user's own household in SwiftData's default file, synced with iCloud.
-    static func live() throws -> AppDependencies {
-        AppDependencies(modelContainer: try SwiftDataStack.makeContainer(), role: .owner, syncsWithICloud: true)
+    /// The real app, synced with iCloud: the user's own household in SwiftData's default file (they're its owner),
+    /// or a joined household in its own file (they're a participant).
+    static func live(membership: HouseholdMembership?) throws -> AppDependencies {
+        AppDependencies(
+            modelContainer: try SwiftDataStack.makeContainer(url: membership?.databaseURL),
+            role: membership == nil ? .owner : .participant,
+            userRecordName: membership?.userRecordName ?? HouseholdSeeder.ownerUserRecordName,
+            membership: membership,
+            syncsWithICloud: true
+        )
+    }
+
+    /// Stops syncing, before another household's dependencies are built.
+    func shutDown() async {
+        await cloudSyncEngine?.stop()
     }
 
     /// Tests: an empty database in memory, never the user's data or iCloud.
@@ -106,7 +127,10 @@ final class AppDependencies {
             cloudSyncEngine?.start()
             Task { await learnOwnerRecordName() }
             do {
-                try await HouseholdSeeder(repositories: repositories, role: role, userRecordName: userRecordName).seed()
+                try await HouseholdSeeder(
+                    repositories: repositories, role: role, userRecordName: userRecordName,
+                    displayName: membership?.displayName ?? String(localized: "Jag")
+                ).seed()
                 #if DEBUG || STAGING
                 if withExamples { try await ExampleData.add(to: repositories, userRecordName: userRecordName) }
                 #endif

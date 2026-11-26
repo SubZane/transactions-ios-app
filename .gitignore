@@ -4,3 +4,8 @@ xcuserdata/
 DerivedData/
 build/
 .build/
+# fastlane: the App Store Connect API key is a secret; reports and builds are generated.
+fastlane/app_store_connect_api_key.json
+fastlane/report.xml
+fastlane/README.md
+fastlane/test_output/

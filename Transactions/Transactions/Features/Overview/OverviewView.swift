@@ -4,6 +4,7 @@ import SwiftUI
 struct OverviewView: View {
     @Environment(TransactionStore.self) private var transactionStore
     @Environment(MemberStore.self) private var memberStore
+    @Environment(AppDependencies.self) private var dependencies
     @State private var query = TransactionQuery()
     @State private var editor: EditorRoute?
 
@@ -41,7 +42,9 @@ struct OverviewView: View {
         } else {
             HeaderAmount(
                 caption: "Netto", amount: balance.members.first?.net ?? 0,
-                subtitle: String(localized: "Bjud in din partner för att jämföra")
+                subtitle: dependencies.role == .owner
+                    ? String(localized: "Bjud in din partner under Inställningar")
+                    : String(localized: "Hämtar hushållet…")
             )
         }
     }
