@@ -210,3 +210,26 @@ struct TransactionQueryDayTests {
         #expect(query.apply(to: transactions, categories: [:], members: [:]).count == 3)
     }
 }
+
+@Suite("Swipe to delete")
+struct SwipeSettleTests {
+    let width = SwipeSettle.actionWidth
+
+    @Test func dragsLeftOnlyWithResistancePastTheButton() {
+        #expect(SwipeSettle.offset(translation: 30, wasOpen: false) == 0)
+        #expect(SwipeSettle.offset(translation: -40, wasOpen: false) == -40)
+        #expect(SwipeSettle.offset(translation: -width, wasOpen: false) == -width)
+        // Past the button the row follows at 30 %.
+        #expect(SwipeSettle.offset(translation: -width - 100, wasOpen: false) == -width - 30)
+        // An open row starts from the button's width and can be dragged back closed.
+        #expect(SwipeSettle.offset(translation: 50, wasOpen: true) == -width + 50)
+        #expect(SwipeSettle.offset(translation: 200, wasOpen: true) == 0)
+    }
+
+    @Test func settlesOpenPastHalfTheButtonOrWhenFlung() {
+        #expect(!SwipeSettle.isOpen(offset: -20, predictedEnd: -30))
+        #expect(SwipeSettle.isOpen(offset: -width / 2 - 1, predictedEnd: -width / 2 - 1))
+        #expect(SwipeSettle.isOpen(offset: -20, predictedEnd: -width))
+        #expect(!SwipeSettle.isOpen(offset: -width + 60, predictedEnd: 0))
+    }
+}

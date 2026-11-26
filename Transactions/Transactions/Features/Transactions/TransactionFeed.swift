@@ -28,6 +28,8 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
     @Environment(TransactionStore.self) private var transactionStore
     @Environment(CategoryStore.self) private var categoryStore
     @Environment(MemberStore.self) private var memberStore
+    /// The row whose delete button is showing; at most one.
+    @State private var openRowID: UUID?
 
     var body: some View {
         let visible = query.apply(to: transactions, categories: categoryStore.byID, members: memberStore.byID)
@@ -110,14 +112,18 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
         VStack(spacing: 0) {
             ForEach(Array(transactions.enumerated()), id: \.element.id) { index, transaction in
                 if index > 0 { Divider().padding(.leading, 46) }
-                Button { onSelect(transaction) } label: {
-                    TransactionRow(
-                        transaction: transaction,
-                        category: transaction.categoryID.flatMap { categoryStore.byID[$0] },
-                        member: transaction.memberID.flatMap { memberStore.byID[$0] }
-                    )
+                SwipeToDelete(id: transaction.id, openID: $openRowID) {
+                    Task { await transactionStore.delete(id: transaction.id) }
+                } content: {
+                    Button { onSelect(transaction) } label: {
+                        TransactionRow(
+                            transaction: transaction,
+                            category: transaction.categoryID.flatMap { categoryStore.byID[$0] },
+                            member: transaction.memberID.flatMap { memberStore.byID[$0] }
+                        )
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
                 .contextMenu {
                     Button("Redigera", systemImage: "pencil") { onSelect(transaction) }
                     Button("Ta bort", systemImage: "trash", role: .destructive) {
