@@ -74,7 +74,15 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
     @ViewBuilder
     private func content(_ visible: [Transaction]) -> some View {
         if visible.isEmpty {
-            if query.isActive {
+            if let day = query.day, query.searchText.allSatisfy(\.isWhitespace), query.filter == .all {
+                ContentUnavailableView {
+                    Label("Inga transaktioner \(Formatters.day(day))", systemImage: "calendar")
+                } description: {
+                    Text("Välj en annan dag, eller tryck på dagen igen för att se alla.")
+                } actions: {
+                    Button("Visa alla dagar") { query.day = nil }
+                }
+            } else if query.isActive {
                 ContentUnavailableView.search(text: query.searchText)
             } else {
                 ContentUnavailableView(

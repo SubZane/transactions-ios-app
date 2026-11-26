@@ -370,10 +370,11 @@ Ordningen följer Reseppis arbetsordning, där motsvarande steg redan är byggda
   - **CSV-export** i Inställningar (semikolon, UTF-8 med BOM för Excel/Numbers; formler i anteckningar oskadliggörs).
   - **App-ikon** (grön gradient, vit vikt) och **staging-ikon** med orange "STAGING"-band, ritade av `scripts/render_app_icon.swift`. Staging-targeten använder `AppIconStaging`.
   - **Statusraden** är vit över de gröna skärmarna (Översikt, Mina, Välkommen) och systemets standard på övriga: `DesignSystem/StatusBarStyle.swift`, ett genomskinligt fönster överst vars view controller styr stilen (SwiftUI saknar API, och `toolbarColorScheme` verkar inte med Liquid Glass). Skärmarna begär stil med `.statusBarStyle(_:)`. Ett grönt band under statusraden i Översikt och Mina gör att den vita texten aldrig hamnar på vita kort när man scrollar.
+  - **Dagremsan** i Mina (`DesignSystem/DayStrip.swift`): de senaste 8 veckorna, idag längst till höger med grön ram, prick på dagar med transaktioner. Tryck visar bara den dagen (`TransactionQuery.day`), tryck igen visar alla. Fäst ovanför sök och filter; egen tom vy för en dag utan transaktioner.
   - Haptik när en transaktion sparas eller tas bort. Debug/staging: `-initialTab statistics` öppnar en annan flik vid start.
   - 102 tester gröna.
 - **Kvar i appen** (mindre, kan tas efter första TestFlight):
-  - Dagremsan i Mina och svep för att ta bort (finns via långtryck och i editorn).
+  - Svep för att ta bort (finns via långtryck och i editorn).
   - Engelsk översättning i String Catalog (all text är svensk nu).
 - **Kvar till release** (du):
   1. `fastlane ios create_apps` (se 5.1) och engångsstegen för iCloud-containrarna.

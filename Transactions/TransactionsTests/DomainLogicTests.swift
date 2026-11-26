@@ -189,3 +189,24 @@ struct FormattersTests {
         #expect(Formatters.month(Month(year: 2025, month: 11), locale: Locale(identifier: "sv_SE")) == "November 2025")
     }
 }
+
+@Suite("TransactionQuery: day")
+struct TransactionQueryDayTests {
+    @Test func dayFilterKeepsOnlyThatDay() {
+        let nineteenth = Day(year: 2025, month: 11, day: 19)
+        let twentieth = Day(year: 2025, month: 11, day: 20)
+        let transactions = [
+            Transaction(kind: .expense, amount: 1, day: nineteenth),
+            Transaction(kind: .withdrawal, amount: 2, day: twentieth),
+            Transaction(kind: .expense, amount: 3, day: twentieth),
+        ]
+        var query = TransactionQuery(day: twentieth)
+        #expect(query.isActive)
+        #expect(query.apply(to: transactions, categories: [:], members: [:]).map(\.amount) == [2, 3])
+        query.filter = .expenses
+        #expect(query.apply(to: transactions, categories: [:], members: [:]).map(\.amount) == [3])
+        query = TransactionQuery()
+        #expect(!query.isActive)
+        #expect(query.apply(to: transactions, categories: [:], members: [:]).count == 3)
+    }
+}

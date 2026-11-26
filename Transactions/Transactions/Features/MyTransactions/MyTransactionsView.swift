@@ -19,7 +19,7 @@ struct MyTransactionsView: View {
                         .padding(.top, Theme.Spacing.s)
                 }
             } pinnedTop: {
-                EmptyView()
+                DayStrip(selection: $query.day, counts: Dictionary(grouping: mine, by: \.day).mapValues(\.count))
             }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {

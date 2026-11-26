@@ -18,8 +18,10 @@ nonisolated struct TransactionQuery: Hashable, Sendable {
 
     var filter: Filter = .all
     var searchText = ""
+    /// One day only: the day strip in Mina (docs/DESIGN.md, chapter 3). `nil` is every day.
+    var day: Day?
 
-    var isActive: Bool { filter != .all || !searchText.allSatisfy(\.isWhitespace) }
+    var isActive: Bool { filter != .all || day != nil || !searchText.allSatisfy(\.isWhitespace) }
 
     /// Search matches the note, the category name and the member's name, ignoring case and diacritics
     /// ("ovrigt" finds "Övrigt"). Every word must match somewhere.
@@ -27,6 +29,7 @@ nonisolated struct TransactionQuery: Hashable, Sendable {
         let words = searchText.split(whereSeparator: \.isWhitespace).map(String.init)
         return transactions.filter { transaction in
             if let kind = filter.kind, transaction.kind != kind { return false }
+            if let day, transaction.day != day { return false }
             guard !words.isEmpty else { return true }
             let fields = [
                 transaction.note,
