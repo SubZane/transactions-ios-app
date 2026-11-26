@@ -71,6 +71,7 @@ struct WelcomeView: View {
                 .ignoresSafeArea()
         }
         .preferredColorScheme(.dark)
+        .statusBarStyle(.lightContent)
         .sensoryFeedback(.success, trigger: hasCompleted)
     }
 

@@ -77,6 +77,8 @@ struct JoinHouseholdView: View {
             .task { await loadSummary() }
         }
         .interactiveDismissDisabled(session.isSwitching)
+        // A plain form over the green screens: back to the system's status bar style while it's shown.
+        .statusBarStyle(.default)
     }
 
     private func loadSummary() async {

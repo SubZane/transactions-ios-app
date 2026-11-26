@@ -369,10 +369,10 @@ Ordningen följer Reseppis arbetsordning, där motsvarande steg redan är byggda
   - **Välkomstskärm** i grön helskärm vid första start i eget hushåll: ange ditt namn, med hänvisning till inbjudningslänken för den som ska gå med.
   - **CSV-export** i Inställningar (semikolon, UTF-8 med BOM för Excel/Numbers; formler i anteckningar oskadliggörs).
   - **App-ikon** (grön gradient, vit vikt) och **staging-ikon** med orange "STAGING"-band, ritade av `scripts/render_app_icon.swift`. Staging-targeten använder `AppIconStaging`.
+  - **Statusraden** är vit över de gröna skärmarna (Översikt, Mina, Välkommen) och systemets standard på övriga: `DesignSystem/StatusBarStyle.swift`, ett genomskinligt fönster överst vars view controller styr stilen (SwiftUI saknar API, och `toolbarColorScheme` verkar inte med Liquid Glass). Skärmarna begär stil med `.statusBarStyle(_:)`. Ett grönt band under statusraden i Översikt och Mina gör att den vita texten aldrig hamnar på vita kort när man scrollar.
   - Haptik när en transaktion sparas eller tas bort. Debug/staging: `-initialTab statistics` öppnar en annan flik vid start.
   - 102 tester gröna.
 - **Kvar i appen** (mindre, kan tas efter första TestFlight):
-  - Statusradens text är svart på den gröna headern i Översikt och Mina (Liquid Glass ignorerar `toolbarColorScheme`; kräver en UIKit-lösning).
   - Dagremsan i Mina och svep för att ta bort (finns via långtryck och i editorn).
   - Engelsk översättning i String Catalog (all text är svensk nu).
 - **Kvar till release** (du):

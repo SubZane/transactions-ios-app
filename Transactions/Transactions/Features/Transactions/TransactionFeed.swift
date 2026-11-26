@@ -61,7 +61,14 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
             }
             .ignoresSafeArea()
         }
-        .toolbarColorScheme(.dark, for: .navigationBar)
+        // A solid green band under the status bar, so its white text never lands on a white card when scrolled.
+        .overlay(alignment: .top) {
+            Theme.Colors.brand
+                .frame(height: 0)
+                .ignoresSafeArea(edges: .top)
+                .accessibilityHidden(true)
+        }
+        .statusBarStyle(.lightContent)
     }
 
     @ViewBuilder
