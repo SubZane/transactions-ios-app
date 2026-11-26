@@ -303,11 +303,18 @@ Ordningen följer Reseppis arbetsordning, där motsvarande steg redan är byggda
 - `RecordMapping` + `ConflictResolution` med tester, utan nät.
 - Klart: `Data/CloudSync/RecordMapping.swift` med posttyperna `Transaction`, `Category`, `Member`, `HouseholdSettings`, zonen `Household`, systemfält (koda/återanvänd) och tolerant avkodning. En transaktion med okänd typ hoppas över i stället för att gissas, eftersom en gissning skulle ge fel saldo. `ConflictResolution.winner` (senaste vinner, lika går till servern) och `acceptsCategoryChange` (ägaren vinner, 3.5). 60 tester gröna.
 
-### Fas 3: Staging-target och synk mellan egna enheter
+### Fas 3: Staging-target och synk mellan egna enheter 🟡 kod klar (2026-11-26), ej provad mot iCloud
 
 - **Staging-target först** (5.1): target och schema `Transactions Staging`, `STAGING`-flagga, egna entitlements och container, staging-markering i Inställningar och CI-skydd. Därefter Apples engångssteg, som du gör.
 - `CloudSyncEngine` (privat scope), `CloudLocalStore`, `Syncing…Repository`, push och pull-to-refresh.
 - Kan släppas till TestFlight här för en person, **via staging-appen**.
+- Klart:
+  - Staging: target `Transactions Staging` (`com.lee-norman.transactions.staging`, `STAGING`, `TransactionsStaging.entitlements` med bara staging-containern), delat schema, `ci_scripts/ci_pre_xcodebuild.sh`, orange staging-rad i Inställningar, felsökning i `#if DEBUG || STAGING`. Kontrollerat att staging-binären bara innehåller staging-containern och produktionsbinären bara produktionscontainern.
+  - Synk (`Data/CloudSync/`): `CloudSyncEngine` (portad från Reseppi, en zon per motor, `Scope.own`; `isShared`-grenarna finns redan för fas 4), `CloudLocalStore` (inkommande/utgående, konflikter per post, ägarens data), `SyncingRepositories` (köar bara verkliga ändringar). `AppDelegate` registrerar för push. Hämtar när appen blir aktiv, vid dra-för-att-uppdatera och via Inställningar → Felsökning.
+  - Ägarens data = kategorier **och** hushållsinställningar (beslut 2026-11-26). Deltagare skickar dem aldrig och tar alltid emot ägarens version. Ägaren avvisar andras ändringar och gör om borttagningar.
+  - Dubbletter av "Jag" från två egna enheter slås ihop deterministiskt (minsta id behålls, transaktionerna flyttas).
+  - iCloud-status i Inställningar. 75 tester gröna.
+- **Kvar:** Apples engångssteg (5.1) och att prova synk mellan två riktiga enheter med samma Apple-ID, med staging-appen. Simulatorn som användes var inte inloggad i iCloud, så ingen post har gått till CloudKit än.
 
 ### Fas 4: Delning
 
@@ -345,7 +352,7 @@ Ordningen följer Reseppis arbetsordning, där motsvarande steg redan är byggda
 | Kategorin "Deposit" i produktionsdata | Bestäm vid import: behåll som utgiftskategori eller konvertera till uttag. |
 | Flikar | Föreslaget: Översikt · Mina · Statistik · Inställningar (DESIGN.md). Bekräftas i Fas 1. |
 | Deltagare kan tekniskt skriva kategoriposter (zonvid share är `.readWrite`) | Spärr i appen + "ägaren vinner" på ägarens enheter. Egen zon med `.readOnly`-share om det inte räcker (3.5). |
-| Ska även `HouseholdSettings` (namn, valuta) vara ägarens? | Förslag: ja, samma regel som för kategorier. |
+| Ska även `HouseholdSettings` (namn, valuta) vara ägarens? | Ja (beslut 2026-11-26), samma regel som för kategorier. |
 
 ---
 

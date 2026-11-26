@@ -1,3 +1,4 @@
+import CloudKit
 import Foundation
 import Observation
 import SwiftData
@@ -5,8 +6,9 @@ import SwiftUI
 
 /// Composition root: builds the repositories and stores for one household.
 ///
-/// Phase 1 has only the user's own household and no sync. Phase 3 wraps the repositories in sync decorators, and
-/// phase 4 builds new dependencies when the user switches household (`AppSession`), as in Reseppi.
+/// The real app syncs with iCloud: the SwiftData repositories are wrapped in decorators that queue each change for
+/// the sync engine (docs/PLAN.md, 3.2). Previews and tests have no engine. Phase 4 builds new dependencies when the
+/// user switches household (`AppSession`), as in Reseppi.
 @Observable
 final class AppDependencies {
     let errors: AppErrorCenter
@@ -18,6 +20,9 @@ final class AppDependencies {
 
     @ObservationIgnored let modelContainer: ModelContainer
     @ObservationIgnored let repositories: Repositories
+    /// `nil` in previews and tests.
+    @ObservationIgnored let cloudSyncEngine: CloudSyncEngine?
+    @ObservationIgnored private let cloudLocalStore: CloudLocalStore?
     @ObservationIgnored private let userRecordName: String
     /// The first load, shared by everyone who waits for it.
     @ObservationIgnored private var bootstrapTask: Task<Void, Never>?
@@ -29,28 +34,51 @@ final class AppDependencies {
         let householdSettings: HouseholdSettingsRepository
     }
 
-    private init(modelContainer: ModelContainer, role: HouseholdRole, userRecordName: String = HouseholdSeeder.ownerUserRecordName) {
+    private init(
+        modelContainer: ModelContainer, role: HouseholdRole, userRecordName: String = HouseholdSeeder.ownerUserRecordName,
+        syncsWithICloud: Bool = false
+    ) {
         let context = modelContainer.mainContext
         let errors = AppErrorCenter()
         self.modelContainer = modelContainer
         self.role = role
         self.userRecordName = userRecordName
         self.errors = errors
+
+        var transactions: TransactionRepository = SwiftDataTransactionRepository(context: context)
+        var categories: CategoryRepository = SwiftDataCategoryRepository(context: context)
+        var members: MemberRepository = SwiftDataMemberRepository(context: context)
+        var householdSettings: HouseholdSettingsRepository = SwiftDataHouseholdSettingsRepository(context: context)
+        if syncsWithICloud {
+            let container = CKContainer(identifier: CloudSyncEngine.containerIdentifier)
+            let local = CloudLocalStore(context: context, role: role)
+            let engine = CloudSyncEngine(scope: .own(in: container), local: local, errors: errors)
+            transactions = SyncingTransactionRepository(inner: transactions, local: local, queue: engine)
+            categories = SyncingCategoryRepository(inner: categories, local: local, queue: engine)
+            members = SyncingMemberRepository(inner: members, local: local, queue: engine)
+            householdSettings = SyncingHouseholdSettingsRepository(inner: householdSettings, local: local, queue: engine)
+            cloudLocalStore = local
+            cloudSyncEngine = engine
+        } else {
+            cloudLocalStore = nil
+            cloudSyncEngine = nil
+        }
         let repositories = Repositories(
-            transactions: SwiftDataTransactionRepository(context: context),
-            categories: SwiftDataCategoryRepository(context: context),
-            members: SwiftDataMemberRepository(context: context),
-            householdSettings: SwiftDataHouseholdSettingsRepository(context: context)
+            transactions: transactions, categories: categories, members: members, householdSettings: householdSettings
         )
         self.repositories = repositories
         transactionStore = TransactionStore(repository: repositories.transactions, errors: errors)
         categoryStore = CategoryStore(repository: repositories.categories, role: role, errors: errors)
         memberStore = MemberStore(repository: repositories.members, userRecordName: userRecordName, errors: errors)
+
+        cloudSyncEngine?.onRemoteChange = { [weak self] changed in
+            await self?.didReceiveRemoteChanges(changed)
+        }
     }
 
-    /// The real app: the user's own household in SwiftData's default file.
+    /// The real app: the user's own household in SwiftData's default file, synced with iCloud.
     static func live() throws -> AppDependencies {
-        AppDependencies(modelContainer: try SwiftDataStack.makeContainer(), role: .owner)
+        AppDependencies(modelContainer: try SwiftDataStack.makeContainer(), role: .owner, syncsWithICloud: true)
     }
 
     /// Tests: an empty database in memory, never the user's data or iCloud.
@@ -69,13 +97,17 @@ final class AppDependencies {
         return dependencies
     }()
 
-    /// Seeds what the household needs and loads every store. Runs once; later callers wait for the first run.
+    /// Starts sync, seeds what the household needs and loads every store. Runs once; later callers wait for the
+    /// first run.
     func bootstrap(withExamples: Bool = false) async {
         if let bootstrapTask { return await bootstrapTask.value }
         let task = Task {
+            // Started first, so the seeded rows are queued for iCloud like any other change.
+            cloudSyncEngine?.start()
+            Task { await learnOwnerRecordName() }
             do {
                 try await HouseholdSeeder(repositories: repositories, role: role, userRecordName: userRecordName).seed()
-                #if DEBUG
+                #if DEBUG || STAGING
                 if withExamples { try await ExampleData.add(to: repositories, userRecordName: userRecordName) }
                 #endif
             } catch {
@@ -92,6 +124,58 @@ final class AppDependencies {
         await categoryStore.load()
         await memberStore.load()
         await transactionStore.load()
+    }
+
+    /// Fetches what changed in iCloud now: when the app becomes active and on pull-to-refresh.
+    func refreshFromCloud() async {
+        await cloudSyncEngine?.fetchNow()
+    }
+
+    /// Changes from iCloud were written locally: reload what they touched.
+    private func didReceiveRemoteChanges(_ changed: Set<CloudRecordType>) async {
+        if changed.contains(.member) {
+            await deduplicateMembers()
+        }
+        if changed.contains(.category) { await categoryStore.load() }
+        if changed.contains(.member) { await memberStore.load() }
+        if changed.contains(.transaction) || changed.contains(.member) { await transactionStore.load() }
+    }
+
+    /// Two of the user's own devices each create a member for the user before they've synced. They're merged as
+    /// soon as both are here: every device keeps the same one (the smallest id), moves the other's transactions to
+    /// it and deletes the other, so all devices end up the same.
+    func deduplicateMembers() async {
+        do {
+            let members = try await repositories.members.fetchAll()
+            let duplicates = Dictionary(grouping: members.filter { !$0.userRecordName.isEmpty }, by: \.userRecordName)
+                .values.filter { $0.count > 1 }
+            guard !duplicates.isEmpty else { return }
+            let transactions = try await repositories.transactions.fetchAll()
+            for group in duplicates {
+                let sorted = group.sorted { $0.id.uuidString < $1.id.uuidString }
+                let keep = sorted[0]
+                let dropped = Set(sorted.dropFirst().map(\.id))
+                let moved = transactions.filter { $0.memberID.map(dropped.contains) == true }.map { transaction in
+                    var transaction = transaction
+                    transaction.memberID = keep.id
+                    return transaction
+                }
+                try await repositories.transactions.save(moved)
+                for id in dropped { try await repositories.members.delete(id: id) }
+            }
+        } catch {
+            errors.report(error, while: String(localized: "Kunde inte slå ihop personer"))
+        }
+    }
+
+    /// The owner's real user record name, so the owner's own category changes are recognised whichever way
+    /// CloudKit names the author (docs/PLAN.md, 3.5).
+    private func learnOwnerRecordName() async {
+        guard role == .owner, let cloudLocalStore else { return }
+        let container = CKContainer(identifier: CloudSyncEngine.containerIdentifier)
+        if let id = try? await container.userRecordID() {
+            cloudLocalStore.ownerRecordNames.insert(id.recordName)
+        }
     }
 }
 

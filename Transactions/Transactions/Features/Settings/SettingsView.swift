@@ -1,16 +1,26 @@
+import CloudKit
 import SwiftUI
 
-/// Phase 1: the user's name, and example data in debug builds. Household sharing, categories and import come in
-/// later phases (docs/PLAN.md, chapter 8).
+/// The user's name, iCloud status, and debug tools in debug and staging builds. Household sharing, categories and
+/// import come in later phases (docs/PLAN.md, chapter 8).
 struct SettingsView: View {
     @Environment(AppDependencies.self) private var dependencies
     @Environment(MemberStore.self) private var memberStore
     @State private var name = ""
+    @State private var accountStatus: CKAccountStatus?
     @FocusState private var isEditingName: Bool
 
     var body: some View {
         NavigationStack {
             Form {
+                #if STAGING
+                Section {
+                    Label("Staging – testdata, inte den riktiga appen", systemImage: "testtube.2")
+                        .foregroundStyle(.orange)
+                        .font(.subheadline.weight(.semibold))
+                }
+                #endif
+
                 Section {
                     TextField("Ditt namn", text: $name)
                         .textContentType(.givenName)
@@ -23,13 +33,24 @@ struct SettingsView: View {
                     Text("Visas för din partner vid dina transaktioner.")
                 }
 
-                #if DEBUG
+                Section {
+                    LabeledContent("iCloud", value: iCloudText)
+                } header: {
+                    Text("Synk")
+                } footer: {
+                    Text("Transaktionerna sparas på telefonen och synkas med ditt iCloud-konto.")
+                }
+
+                #if DEBUG || STAGING
                 Section("Felsökning") {
                     Button("Lägg till exempeldata") {
                         Task {
                             try? await ExampleData.add(to: dependencies.repositories, userRecordName: HouseholdSeeder.ownerUserRecordName)
                             await dependencies.reload()
                         }
+                    }
+                    Button("Hämta från iCloud nu") {
+                        Task { await dependencies.refreshFromCloud() }
                     }
                 }
                 #endif
@@ -39,6 +60,22 @@ struct SettingsView: View {
             .onChange(of: isEditingName) { _, editing in
                 if !editing { Task { await saveName() } }
             }
+            .task {
+                guard dependencies.cloudSyncEngine != nil else { return }
+                accountStatus = try? await CKContainer(identifier: CloudSyncEngine.containerIdentifier).accountStatus()
+            }
+        }
+    }
+
+    private var iCloudText: String {
+        guard dependencies.cloudSyncEngine != nil else { return String(localized: "Av") }
+        return switch accountStatus {
+        case .available: String(localized: "Synkar")
+        case .noAccount: String(localized: "Inte inloggad")
+        case .restricted: String(localized: "Begränsad")
+        case .temporarilyUnavailable: String(localized: "Inte tillgänglig just nu")
+        case .couldNotDetermine, nil: String(localized: "Okänd")
+        @unknown default: String(localized: "Okänd")
         }
     }
 

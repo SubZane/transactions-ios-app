@@ -24,6 +24,7 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
     /// Extra content at the top of the pinned bar, e.g. the balance bar.
     @ViewBuilder var pinnedTop: PinnedTop
 
+    @Environment(AppDependencies.self) private var dependencies
     @Environment(TransactionStore.self) private var transactionStore
     @Environment(CategoryStore.self) private var categoryStore
     @Environment(MemberStore.self) private var memberStore
@@ -50,6 +51,7 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
             }
         }
         .scrollDismissesKeyboard(.immediately)
+        .refreshable { await dependencies.refreshFromCloud() }
         // Green behind the (glass) navigation bar and status bar, so the header continues up to the top edge;
         // the rest of the screen has the normal background.
         .background {

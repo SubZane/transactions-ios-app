@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct TransactionsApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var launch = Launch.start()
 
     var body: some Scene {

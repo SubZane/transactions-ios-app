@@ -4,6 +4,7 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppDependencies.self) private var dependencies
     @Environment(AppErrorCenter.self) private var errors
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
@@ -27,11 +28,17 @@ struct RootView: View {
             }
         }
         .task {
-            #if DEBUG
+            #if DEBUG || STAGING
             await dependencies.bootstrap(withExamples: ExampleData.isRequestedAtLaunch)
             #else
             await dependencies.bootstrap()
             #endif
+        }
+        // Silent pushes aren't guaranteed, so the app also fetches when it becomes active.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, dependencies.isLoaded {
+                Task { await dependencies.refreshFromCloud() }
+            }
         }
         .alert(
             "Något gick fel",

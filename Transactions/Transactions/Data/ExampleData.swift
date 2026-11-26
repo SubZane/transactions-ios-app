@@ -1,9 +1,9 @@
-#if DEBUG
+#if DEBUG || STAGING
 import Foundation
 
 /// Example household for previews and for trying the app before sharing works (Inställningar → Felsökning).
 /// Adds a partner placeholder and a couple of months of transactions, once: nothing happens if the example partner
-/// already exists. Debug builds only; also at launch with `-exampleData YES` (screenshots, a fresh simulator).
+/// already exists. Debug and staging builds only; also at launch with `-exampleData YES` (screenshots, a fresh simulator).
 enum ExampleData {
     static let partnerUserRecordName = "_examplePartner"
 
