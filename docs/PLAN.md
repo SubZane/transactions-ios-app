@@ -372,10 +372,10 @@ Ordningen följer Reseppis arbetsordning, där motsvarande steg redan är byggda
   - **Statusraden** är vit över de gröna skärmarna (Översikt, Mina, Välkommen) och systemets standard på övriga: `DesignSystem/StatusBarStyle.swift`, ett genomskinligt fönster överst vars view controller styr stilen (SwiftUI saknar API, och `toolbarColorScheme` verkar inte med Liquid Glass). Skärmarna begär stil med `.statusBarStyle(_:)`. Ett grönt band under statusraden i Översikt och Mina gör att den vita texten aldrig hamnar på vita kort när man scrollar.
   - **Dagremsan** i Mina (`DesignSystem/DayStrip.swift`): de senaste 8 veckorna, idag längst till höger med grön ram, prick på dagar med transaktioner. Tryck visar bara den dagen (`TransactionQuery.day`), tryck igen visar alla. Fäst ovanför sök och filter; egen tom vy för en dag utan transaktioner.
   - **Svep för att ta bort** (`DesignSystem/SwipeToDelete.swift`): svep åt vänster på en rad visar en röd "Ta bort"-knapp, tryck på den tar bort. Ett helt svep tar inte bort av sig självt (det går inte att ångra). En rad öppen åt gången; tryck på en öppen rad stänger den. VoiceOver-åtgärd "Ta bort". Egen komponent eftersom flödet inte är en `List`.
+  - **Engelska** (`Localizable.xcstrings`, källspråk svenska): alla 219 strängar översatta, med pluralformer på båda språken där antal ingår. Inbyggda kategorier skapas på ägarens språk (sedan lagrad data som delas). CSV-rubriker och färgnamn för VoiceOver översätts. Testerna körs alltid på svenska (`-AppleLanguages (sv)` i schemat).
   - Haptik när en transaktion sparas eller tas bort. Debug/staging: `-initialTab statistics` öppnar en annan flik vid start.
   - 102 tester gröna.
-- **Kvar i appen** (mindre, kan tas efter första TestFlight):
-  - Engelsk översättning i String Catalog (all text är svensk nu).
+- **Kvar i appen:** inget planerat. Nya önskemål läggs här.
 - **Kvar till release** (du):
   1. `fastlane ios create_apps` (se 5.1) och engångsstegen för iCloud-containrarna.
   2. Kör staging-appen på en enhet, kontrollera schemat i CloudKit Console och driftsätt till staging-containerns Production.

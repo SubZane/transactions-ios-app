@@ -5,13 +5,16 @@ import UniformTypeIdentifiers
 /// The household's transactions as CSV, for a spreadsheet (docs/PLAN.md, chapter 7). Semicolons and a UTF-8 byte
 /// order mark, so Excel and Numbers with Swedish settings open it in columns with å, ä and ö intact.
 nonisolated enum CSVExport {
-    static let header = ["Datum", "Typ", "Belopp", "Kategori", "Beskrivning", "Person"]
+    static var header: [String] {
+        [String(localized: "Datum"), String(localized: "Typ"), String(localized: "Belopp"),
+         String(localized: "Kategori"), String(localized: "Beskrivning"), String(localized: "Person")]
+    }
 
     static func csv(_ transactions: [Transaction], categories: [String: TransactionCategory], members: [UUID: Member]) -> String {
         let sorted = transactions.sorted { $0.day != $1.day ? $0.day < $1.day : $0.createdAt < $1.createdAt }
         var lines = [line(header)]
         for transaction in sorted {
-            let kind = transaction.kind == .expense ? String(localized: "Utgift") : String(localized: "Uttag")
+            let kind = transaction.kind.displayName
             let category = transaction.categoryID.flatMap { categories[$0]?.name } ?? ""
             let member = transaction.memberID.flatMap { members[$0]?.displayName } ?? ""
             lines.append(line([transaction.day.string, kind, String(transaction.amount), category, transaction.note, member]))

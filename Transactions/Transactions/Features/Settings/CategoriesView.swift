@@ -92,7 +92,7 @@ private struct CategoryEditor: View {
                                     }
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel(Text(name))
+                            .accessibilityLabel(Text(Theme.Colors.categoryColorName(name)))
                             .accessibilityAddTraits(category.colorName == name ? .isSelected : [])
                         }
                     }

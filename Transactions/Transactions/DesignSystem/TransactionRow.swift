@@ -55,9 +55,7 @@ struct TransactionRow: View {
         .accessibilityLabel(accessibilityText)
     }
 
-    private var kindName: String {
-        transaction.kind == .expense ? String(localized: "Utgift") : String(localized: "Uttag")
-    }
+    private var kindName: String { transaction.kind.displayName }
 
     /// "Livsmedel · ICA Maxi". A withdrawal is named as such; a missing category reads "Okänd kategori".
     private var title: String {

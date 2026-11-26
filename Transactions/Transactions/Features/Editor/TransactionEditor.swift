@@ -45,8 +45,8 @@ struct TransactionEditor: View {
             Form {
                 Section {
                     Picker("Typ", selection: $draft.kind) {
-                        Text("Utgift").tag(TransactionKind.expense)
-                        Text("Uttag").tag(TransactionKind.withdrawal)
+                        Text(TransactionKind.expense.displayName).tag(TransactionKind.expense)
+                        Text(TransactionKind.withdrawal.displayName).tag(TransactionKind.withdrawal)
                     }
                     .pickerStyle(.segmented)
                     .listRowBackground(Color.clear)

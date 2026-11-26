@@ -44,6 +44,20 @@ enum Theme {
             members[((index % members.count) + members.count) % members.count]
         }
 
+        /// What VoiceOver says for a category colour.
+        static func categoryColorName(_ name: String) -> String {
+            switch name {
+            case "primary": String(localized: "Grön")
+            case "secondary": String(localized: "Lila")
+            case "accent": String(localized: "Turkos")
+            case "info": String(localized: "Blå")
+            case "success": String(localized: "Ljusgrön")
+            case "warning": String(localized: "Orange")
+            case "error": String(localized: "Röd")
+            default: String(localized: "Grå")
+            }
+        }
+
         /// The web app's palette names ("primary", "info" …) for categories.
         static func category(_ name: String) -> Color {
             switch name {

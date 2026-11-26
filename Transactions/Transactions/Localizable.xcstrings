@@ -1,0 +1,2218 @@
+{
+  "sourceLanguage": "sv",
+  "strings": {
+    "%@ förlorar tillgången till ditt hushåll om du går med.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ will lose access to your household if you join."
+          }
+        }
+      }
+    },
+    "%@ isär": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ apart"
+          }
+        }
+      }
+    },
+    "%@ ligger %@ före": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is %2$@ ahead"
+          }
+        }
+      }
+    },
+    "%@ ligger före": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is ahead"
+          }
+        }
+      }
+    },
+    "%@ och %@ är jämna": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ and %2$@ are even"
+          }
+        }
+      }
+    },
+    "%@, %@": {
+      "shouldTranslate": false
+    },
+    "%lld": {
+      "shouldTranslate": false
+    },
+    "%lld transaktioner": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld transaction"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld transactions"
+                }
+              }
+            }
+          }
+        },
+        "sv": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld transaktion"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld transaktioner"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "0": {
+      "shouldTranslate": false
+    },
+    "12 mån": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 mo"
+          }
+        }
+      }
+    },
+    "6 mån": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 mo"
+          }
+        }
+      }
+    },
+    "Alla hushållets transaktioner som en fil för Numbers eller Excel.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All of the household's transactions as a file for Numbers or Excel."
+          }
+        }
+      }
+    },
+    "Alla transaktioner": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All transactions"
+          }
+        }
+      }
+    },
+    "Allt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        }
+      }
+    },
+    "Allt synkas till din iCloud. Din partner ser det när hen har gått med i hushållet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything syncs to your iCloud. Your partner sees it once they've joined the household."
+          }
+        }
+      }
+    },
+    "Ange ditt namn under Inställningar först, så att din partner ser vem du är.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter your name under Settings first, so your partner sees who you are."
+          }
+        }
+      }
+    },
+    "Ange ett belopp.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter an amount."
+          }
+        }
+      }
+    },
+    "Anteckning eller butik": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note or shop"
+          }
+        }
+      }
+    },
+    "Arkiverad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived"
+          }
+        }
+      }
+    },
+    "Arkiverade": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived"
+          }
+        }
+      }
+    },
+    "Av": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        }
+      }
+    },
+    "Avbryt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Barn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Children"
+          }
+        }
+      }
+    },
+    "Begränsad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restricted"
+          }
+        }
+      }
+    },
+    "Belopp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount"
+          }
+        }
+      }
+    },
+    "Belopp i kronor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount in kronor"
+          }
+        }
+      }
+    },
+    "Beloppet måste vara minst %lld kr.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The amount must be at least %lld kr."
+          }
+        }
+      }
+    },
+    "Beloppet ska vara hela kronor.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The amount must be whole kronor."
+          }
+        }
+      }
+    },
+    "Beskriv vad det gällde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe what it was for"
+          }
+        }
+      }
+    },
+    "Beskrivning": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Description"
+          }
+        }
+      }
+    },
+    "Beskrivning (krävs)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Description (required)"
+          }
+        }
+      }
+    },
+    "Bil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Car"
+          }
+        }
+      }
+    },
+    "Bjud in din partner": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite your partner"
+          }
+        }
+      }
+    },
+    "Bjud in din partner under Inställningar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite your partner under Settings"
+          }
+        }
+      }
+    },
+    "Blir uttag": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Becomes withdrawals"
+          }
+        }
+      }
+    },
+    "Blå": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blue"
+          }
+        }
+      }
+    },
+    "Byter hushåll…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switching household…"
+          }
+        }
+      }
+    },
+    "Databasen kunde inte öppnas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The database couldn't be opened"
+          }
+        }
+      }
+    },
+    "Datum": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      }
+    },
+    "Dela med din partner": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share with your partner"
+          }
+        }
+      }
+    },
+    "Den du bjuder in ser och lägger till transaktioner i ditt hushåll. Kategorierna hanterar du. Datan ligger i din iCloud.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The person you invite sees and adds transactions in your household. You manage the categories. The data is stored in your iCloud."
+          }
+        }
+      }
+    },
+    "Det går inte att ångra.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This can't be undone."
+          }
+        }
+      }
+    },
+    "Det här finns kvar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This stays"
+          }
+        }
+      }
+    },
+    "Det här är ditt eget hushåll. Skicka inbjudan till den du vill dela med.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is your own household. Send the invitation to the person you want to share with."
+          }
+        }
+      }
+    },
+    "Din partner ser namnet vid dina transaktioner.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your partner sees the name on your transactions."
+          }
+        }
+      }
+    },
+    "Din partners transaktioner sparas på en platshållare. När hen går med i hushållet kopplar hen ihop sig med den.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your partner's transactions are kept on a placeholder. When they join the household, they link themselves to it."
+          }
+        }
+      }
+    },
+    "Dina %lld transaktioner i ditt eget hushåll finns kvar på telefonen och i din iCloud, men syns inte medan du är med i %@s hushåll.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Your %1$lld transaction in your own household stays on the phone and in your iCloud, but isn't shown while you're in %2$@'s household."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Your %1$lld transactions in your own household stay on the phone and in your iCloud, but aren't shown while you're in %2$@'s household."
+                }
+              }
+            }
+          }
+        },
+        "sv": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Din %lld transaktion i ditt eget hushåll finns kvar på telefonen och i din iCloud, men syns inte medan du är med i %@s hushåll."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dina %lld transaktioner i ditt eget hushåll finns kvar på telefonen och i din iCloud, men syns inte medan du är med i %@s hushåll."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Ditt eget hushåll finns kvar och visas igen om du lämnar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your own household is still there and is shown again if you leave."
+          }
+        }
+      }
+    },
+    "Ditt förnamn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your first name"
+          }
+        }
+      }
+    },
+    "Ditt namn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your name"
+          }
+        }
+      }
+    },
+    "Du": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You"
+          }
+        }
+      }
+    },
+    "Du hanterar hushållets kategorier. Din partner kan välja dem men inte ändra dem.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You manage the household's categories. Your partner can choose them but not change them."
+          }
+        }
+      }
+    },
+    "Du lämnar hushållet du är med i nu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You'll leave the household you're in now."
+          }
+        }
+      }
+    },
+    "Du är med i ett delat hushåll.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're in a shared household."
+          }
+        }
+      }
+    },
+    "Du är med i hushållet som %@ delar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're in the household %@ shares."
+          }
+        }
+      }
+    },
+    "Då kopplas dina gamla transaktioner till dig.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then your old transactions are linked to you."
+          }
+        }
+      }
+    },
+    "En arkiverad kategori går inte att välja för nya utgifter, men gamla behåller den.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An archived category can't be chosen for new expenses, but old ones keep it."
+          }
+        }
+      }
+    },
+    "Exporten: netto %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export: net %@"
+          }
+        }
+      }
+    },
+    "Exportera transaktioner (CSV)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export transactions (CSV)"
+          }
+        }
+      }
+    },
+    "Exportera webbappens databas med `scripts/export_webapp.php` och välj JSON-filen här. Importen kan köras flera gånger utan dubbletter.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export the web app's database with `scripts/export_webapp.php` and choose the JSON file here. The import can be run several times without duplicates."
+          }
+        }
+      }
+    },
+    "Felsökning": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debugging"
+          }
+        }
+      }
+    },
+    "Filen kommer från en nyare version av exportskriptet. Uppdatera appen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file comes from a newer version of the export script. Update the app."
+          }
+        }
+      }
+    },
+    "Filen är inte en export från webbappen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file isn't an export from the web app."
+          }
+        }
+      }
+    },
+    "Filter": {
+      "shouldTranslate": false
+    },
+    "Filter: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter: %@"
+          }
+        }
+      }
+    },
+    "Färg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colour"
+          }
+        }
+      }
+    },
+    "Försök igen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        }
+      }
+    },
+    "Grå": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grey"
+          }
+        }
+      }
+    },
+    "Grön": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Green"
+          }
+        }
+      }
+    },
+    "Gå med": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join"
+          }
+        }
+      }
+    },
+    "Gå med i hushållet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join the household"
+          }
+        }
+      }
+    },
+    "Gå med i hushållet som %@ delar?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join the household %@ shares?"
+          }
+        }
+      }
+    },
+    "Gå med ändå": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join anyway"
+          }
+        }
+      }
+    },
+    "Hantera deltagare": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage participants"
+          }
+        }
+      }
+    },
+    "Har du fått en inbjudan? Öppna länken från din partner, så går du med i hushållet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Got an invitation? Open the link from your partner to join their household."
+          }
+        }
+      }
+    },
+    "Hoppa över": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        }
+      }
+    },
+    "Hoppade över": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped"
+          }
+        }
+      }
+    },
+    "Housebalance": {
+      "shouldTranslate": false
+    },
+    "Hushåll": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Household"
+          }
+        }
+      }
+    },
+    "Hushållet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The household"
+          }
+        }
+      }
+    },
+    "Hushållet delas inte längre med dig": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The household is no longer shared with you"
+          }
+        }
+      }
+    },
+    "Hushållet delas via iCloud. Logga in i inställningarna på telefonen. Appen fungerar utan iCloud, men utan delning.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The household is shared through iCloud. Sign in in the phone's Settings. The app works without iCloud, but without sharing."
+          }
+        }
+      }
+    },
+    "Hushållets ekonomi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Household finances"
+          }
+        }
+      }
+    },
+    "Hushållets transaktioner finns kvar hos ägaren. Ditt eget hushåll visas igen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The household's transactions stay with the owner. Your own household is shown again."
+          }
+        }
+      }
+    },
+    "Hushållsägarens iCloud är fullt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The household owner's iCloud is full"
+          }
+        }
+      }
+    },
+    "Hämta från iCloud nu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fetch from iCloud now"
+          }
+        }
+      }
+    },
+    "Hämtar hushållet…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading the household…"
+          }
+        }
+      }
+    },
+    "Här syns utgifterna per månad och kategori när ni har loggat några.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expenses per month and category show up here once you've logged some."
+          }
+        }
+      }
+    },
+    "Håll koll tillsammans": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep track together"
+          }
+        }
+      }
+    },
+    "Idag, ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today, "
+          }
+        }
+      }
+    },
+    "Importera %lld transaktioner": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Import %lld transaction"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Import %lld transactions"
+                }
+              }
+            }
+          }
+        },
+        "sv": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Importera %lld transaktion"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Importera %lld transaktioner"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Importera från webbappen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import from the web app"
+          }
+        }
+      }
+    },
+    "Importerade": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imported"
+          }
+        }
+      }
+    },
+    "Inbjuden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invited"
+          }
+        }
+      }
+    },
+    "Inga transaktioner %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No transactions on %@"
+          }
+        }
+      }
+    },
+    "Inga transaktioner än": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No transactions yet"
+          }
+        }
+      }
+    },
+    "Inga utgifter i perioden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No expenses in this period."
+          }
+        }
+      }
+    },
+    "Ingen statistik än": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No statistics yet"
+          }
+        }
+      }
+    },
+    "Inställningar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "Inte inloggad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not signed in"
+          }
+        }
+      }
+    },
+    "Inte tillgänglig just nu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not available right now"
+          }
+        }
+      }
+    },
+    "Ja, det är jag": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, that's me"
+          }
+        }
+      }
+    },
+    "Jag": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me"
+          }
+        }
+      }
+    },
+    "Kategori": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category"
+          }
+        }
+      }
+    },
+    "Kategorier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categories"
+          }
+        }
+      }
+    },
+    "Kategorier som saknas i appen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categories missing in the app"
+          }
+        }
+      }
+    },
+    "Kategorierna hanteras av hushållets ägare": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categories are managed by the household's owner"
+          }
+        }
+      }
+    },
+    "Kategorierna hämtas från hushållet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The categories are loading from the household."
+          }
+        }
+      }
+    },
+    "Kom igång": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get started"
+          }
+        }
+      }
+    },
+    "Kräver beskrivning": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requires a description"
+          }
+        }
+      }
+    },
+    "Kunde inte förbereda hushållet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't prepare the household"
+          }
+        }
+      }
+    },
+    "Kunde inte gå med i hushållet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't join the household"
+          }
+        }
+      }
+    },
+    "Kunde inte importera": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't import"
+          }
+        }
+      }
+    },
+    "Kunde inte koppla ihop": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't link"
+          }
+        }
+      }
+    },
+    "Kunde inte lämna hushållet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't leave the household"
+          }
+        }
+      }
+    },
+    "Kunde inte läsa kategorierna": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't read the categories"
+          }
+        }
+      }
+    },
+    "Kunde inte läsa personerna i hushållet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't read the people in the household"
+          }
+        }
+      }
+    },
+    "Kunde inte läsa transaktionerna": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't read the transactions"
+          }
+        }
+      }
+    },
+    "Kunde inte slå ihop personer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't merge people"
+          }
+        }
+      }
+    },
+    "Kunde inte spara": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save"
+          }
+        }
+      }
+    },
+    "Kunde inte spara kategorin": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save the category"
+          }
+        }
+      }
+    },
+    "Kunde inte spara transaktionen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save the transaction"
+          }
+        }
+      }
+    },
+    "Kunde inte ta bort transaktionen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't delete the transaction"
+          }
+        }
+      }
+    },
+    "Lika": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Even"
+          }
+        }
+      }
+    },
+    "Lila": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purple"
+          }
+        }
+      }
+    },
+    "Livsmedel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groceries"
+          }
+        }
+      }
+    },
+    "Ljusgrön": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light green"
+          }
+        }
+      }
+    },
+    "Logga in på iCloud för att dela": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to iCloud to share"
+          }
+        }
+      }
+    },
+    "Logga utgifter och uttag tillsammans och se vem som ligger före.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log expenses and withdrawals together and see who's ahead."
+          }
+        }
+      }
+    },
+    "Lägg till": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        }
+      }
+    },
+    "Lägg till en beskrivning när kategorin är %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a description when the category is %@."
+          }
+        }
+      }
+    },
+    "Lägg till exempeldata": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add example data"
+          }
+        }
+      }
+    },
+    "Lägg till kategorier under Inställningar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add categories under Settings."
+          }
+        }
+      }
+    },
+    "Lämna": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave"
+          }
+        }
+      }
+    },
+    "Lämna hushållet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave the household"
+          }
+        }
+      }
+    },
+    "Lämna hushållet?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave the household?"
+          }
+        }
+      }
+    },
+    "Med": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joined"
+          }
+        }
+      }
+    },
+    "Med i hushållet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the household"
+          }
+        }
+      }
+    },
+    "Min partner": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My partner"
+          }
+        }
+      }
+    },
+    "Mina": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mine"
+          }
+        }
+      }
+    },
+    "Mitt namn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My name"
+          }
+        }
+      }
+    },
+    "Mitt netto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My net"
+          }
+        }
+      }
+    },
+    "Månad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Month"
+          }
+        }
+      }
+    },
+    "Namn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "Nej": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No"
+          }
+        }
+      }
+    },
+    "Netto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Net"
+          }
+        }
+      }
+    },
+    "Netto %@ · utgifter %@ · uttag %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Net %1$@ · expenses %2$@ · withdrawals %3$@"
+          }
+        }
+      }
+    },
+    "Ni loggar utgifter och uttag tillsammans och ser vem som ligger före.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You log expenses and withdrawals together and see who's ahead."
+          }
+        }
+      }
+    },
+    "Ni ser samma transaktioner och vem som ligger före. Ändringar synkas via iCloud.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You both see the same transactions and who's ahead. Changes sync through iCloud."
+          }
+        }
+      }
+    },
+    "Ni är jämna": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're even"
+          }
+        }
+      }
+    },
+    "Ny kategori": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New category"
+          }
+        }
+      }
+    },
+    "Ny transaktion": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New transaction"
+          }
+        }
+      }
+    },
+    "Nya kategorier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New categories"
+          }
+        }
+      }
+    },
+    "Något gick fel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something went wrong"
+          }
+        }
+      }
+    },
+    "OK": {
+      "shouldTranslate": false
+    },
+    "Okänd": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown"
+          }
+        }
+      }
+    },
+    "Okänd kategori": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown category"
+          }
+        }
+      }
+    },
+    "Orange": {
+      "shouldTranslate": false
+    },
+    "Period": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Period"
+          }
+        }
+      }
+    },
+    "Person": {
+      "shouldTranslate": false
+    },
+    "Redigera": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        }
+      }
+    },
+    "Renovering": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renovation"
+          }
+        }
+      }
+    },
+    "Rensa sökning": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear search"
+          }
+        }
+      }
+    },
+    "Resor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travel"
+          }
+        }
+      }
+    },
+    "Restaurang": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurants"
+          }
+        }
+      }
+    },
+    "Resultat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Result"
+          }
+        }
+      }
+    },
+    "Räkningar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bills"
+          }
+        }
+      }
+    },
+    "Röd": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red"
+          }
+        }
+      }
+    },
+    "Shopping": {
+      "shouldTranslate": false
+    },
+    "Skapas som kategori": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Created as a category"
+          }
+        }
+      }
+    },
+    "Skillnad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Difference"
+          }
+        }
+      }
+    },
+    "Slå på för att göra kategorins utgifter till uttag i stället. Övriga kategorier kopplas till appens egna.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on to make the category's expenses withdrawals instead. Other categories are linked to the app's own."
+          }
+        }
+      }
+    },
+    "Snitt per månad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average per month"
+          }
+        }
+      }
+    },
+    "Spara": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "Statistik": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistics"
+          }
+        }
+      }
+    },
+    "Summorna skiljer sig från exporten. Kontrollera innan webbappen stängs.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The totals differ from the export. Check before the web app is shut down."
+          }
+        }
+      }
+    },
+    "Summorna stämmer med exporten. Jämför gärna med webbappen innan den stängs.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The totals match the export. Compare with the web app before it's shut down."
+          }
+        }
+      }
+    },
+    "Symbol": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbol"
+          }
+        }
+      }
+    },
+    "Synk": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync"
+          }
+        }
+      }
+    },
+    "Synkar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Syncing"
+          }
+        }
+      }
+    },
+    "Sök": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search"
+          }
+        }
+      }
+    },
+    "Ta bort": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "Ta bort transaktionen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete transaction"
+          }
+        }
+      }
+    },
+    "Ta bort transaktionen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the transaction?"
+          }
+        }
+      }
+    },
+    "Transaktioner (CSV)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transactions (CSV)"
+          }
+        }
+      }
+    },
+    "Transaktionerna sparas på telefonen och synkas med ditt iCloud-konto.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transactions are stored on the phone and synced with your iCloud account."
+          }
+        }
+      }
+    },
+    "Tryck på Lägg till för att logga en utgift eller ett uttag.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Add to log an expense or a withdrawal."
+          }
+        }
+      }
+    },
+    "Tryck på en månad för att se beloppen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a month to see the amounts."
+          }
+        }
+      }
+    },
+    "Turkos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turquoise"
+          }
+        }
+      }
+    },
+    "Typ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
+          }
+        }
+      }
+    },
+    "Utgift": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expense"
+          }
+        }
+      }
+    },
+    "Utgifter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expenses"
+          }
+        }
+      }
+    },
+    "Utgifter %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expenses %@"
+          }
+        }
+      }
+    },
+    "Utgifter denna månad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expenses this month"
+          }
+        }
+      }
+    },
+    "Utgifter per kategori": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expenses per category"
+          }
+        }
+      }
+    },
+    "Utgifter per månad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expenses per month"
+          }
+        }
+      }
+    },
+    "Uttag": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Withdrawals"
+          }
+        }
+      }
+    },
+    "Uttag i perioden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Withdrawals in period"
+          }
+        }
+      }
+    },
+    "Vad heter du?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What's your name?"
+          }
+        }
+      }
+    },
+    "Vem är vem": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who is who"
+          }
+        }
+      }
+    },
+    "Visa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show"
+          }
+        }
+      }
+    },
+    "Visa alla dagar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show every day"
+          }
+        }
+      }
+    },
+    "Visar alla dagar igen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows every day again"
+          }
+        }
+      }
+    },
+    "Visar bara den dagen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows only that day"
+          }
+        }
+      }
+    },
+    "Visas för %@ vid dina transaktioner.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shown to %@ on your transactions."
+          }
+        }
+      }
+    },
+    "Visas för din partner vid dina transaktioner.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shown to your partner on your transactions."
+          }
+        }
+      }
+    },
+    "Välj en annan dag, eller tryck på dagen igen för att se alla.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose another day, or tap the day again to see them all."
+          }
+        }
+      }
+    },
+    "Välj en annan fil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose another file"
+          }
+        }
+      }
+    },
+    "Välj en kategori för utgiften.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a category for the expense."
+          }
+        }
+      }
+    },
+    "Välj exportfil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose export file"
+          }
+        }
+      }
+    },
+    "Välj kategori": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose category"
+          }
+        }
+      }
+    },
+    "iCloud": {
+      "shouldTranslate": false
+    },
+    "kind.withdrawal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Withdrawal"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uttag"
+          }
+        }
+      }
+    },
+    "kr": {
+      "shouldTranslate": false
+    },
+    "·": {
+      "shouldTranslate": false
+    },
+    "Ägare": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Owner"
+          }
+        }
+      }
+    },
+    "Ägaren har slutat dela eller tagit bort dig. Ditt eget hushåll visas igen, med det du hade där.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The owner stopped sharing or removed you. Your own household is shown again, with what you had there."
+          }
+        }
+      }
+    },
+    "Är du %@ från webbappen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Are you %@ from the web app?"
+          }
+        }
+      }
+    },
+    "Översikt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overview"
+          }
+        }
+      }
+    },
+    "Övrigt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

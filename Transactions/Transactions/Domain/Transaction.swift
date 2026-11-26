@@ -7,6 +7,15 @@ import Foundation
 nonisolated enum TransactionKind: String, Codable, CaseIterable, Sendable {
     case expense
     case withdrawal
+
+    /// One transaction's type ("Utgift", "Uttag"). Swedish uses "Uttag" for one and many; English doesn't, so the
+    /// singular has its own key.
+    var displayName: String {
+        switch self {
+        case .expense: String(localized: "Utgift")
+        case .withdrawal: String(localized: "kind.withdrawal", defaultValue: "Uttag")
+        }
+    }
 }
 
 /// One logged expense or withdrawal. Amounts are whole Swedish kronor.
