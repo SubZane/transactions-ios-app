@@ -44,12 +44,12 @@ final class SwiftDataCategoryRepository: CategoryRepository {
         self.context = context
     }
 
-    func fetchAll() async throws -> [Category] {
+    func fetchAll() async throws -> [TransactionCategory] {
         let descriptor = FetchDescriptor<CategoryEntity>(sortBy: [SortDescriptor(\.sortOrder), SortDescriptor(\.name)])
         return try context.fetch(descriptor).map { $0.toDomain() }
     }
 
-    func save(_ categories: [Category]) async throws {
+    func save(_ categories: [TransactionCategory]) async throws {
         guard !categories.isEmpty else { return }
         let ids = categories.map(\.id)
         let existing = try context.fetch(FetchDescriptor<CategoryEntity>(predicate: #Predicate { ids.contains($0.id) }))

@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Built-in categories have fixed, readable ids ("groceries"), so two devices that create the defaults don't make
 /// duplicates when their data meets in iCloud. Categories the owner adds get a UUID string.
-nonisolated struct Category: Identifiable, Hashable, Codable, Sendable {
+nonisolated struct TransactionCategory: Identifiable, Hashable, Codable, Sendable {
     var id: String
     var name: String
     /// Today always `.expense`: withdrawals have no category.

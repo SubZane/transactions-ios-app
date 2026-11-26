@@ -22,8 +22,8 @@ extension TransactionRepository {
 /// No delete: categories are archived, so old transactions keep theirs (docs/PLAN.md, chapter 4).
 protocol CategoryRepository: AnyObject {
     /// By `sortOrder`, archived ones included.
-    func fetchAll() async throws -> [Category]
-    func save(_ categories: [Category]) async throws
+    func fetchAll() async throws -> [TransactionCategory]
+    func save(_ categories: [TransactionCategory]) async throws
 }
 
 protocol MemberRepository: AnyObject {

@@ -256,11 +256,19 @@ Ordningen följer Reseppis arbetsordning, där motsvarande steg redan är byggda
 - Domänmodeller, repository-protokoll, SwiftData `SchemaV1` och `AppDependencies` (live + preview i minnet).
 - Klart: `Domain/` (`Transaction`, `TransactionKind`, `Category`, `Member`, `HouseholdSettings`, `HouseholdRole`, `Day`), `Data/Repositories`, `Data/SwiftData` (entiteter med `cloudSystemFields`/`modifiedAt` redan i V1, `SwiftDataStack` med `cloudKitDatabase: .none`), `AppDependencies`, `RootView` med fyra platshållarflikar, `DatabaseErrorView` och `Theme`. 16 tester gröna.
 
-### Fas 1: Lokal app
+### Fas 1: Lokal app ✅ (2026-11-26)
 
 - Seed: inbyggda kategorier med stabila id:n, hushållsinställningar och min Member.
 - Stores, Editor, Översikt och Mina.
 - `BalanceCalculator` och `Validation` med Swift Testing (porta `getUserStats`, `MyTransactionsPage` och `validation.ts`).
+- Klart:
+  - Domän: `BuiltInCategories` (svenska namn, stabila id:n, `legacyNames` för importen), `BalanceCalculator`, `TransactionDraft` (validering), `TransactionQuery` (filter, sök utan hänsyn till skiftläge/diakritiska tecken, gruppering per månad). Domäntypen heter `TransactionCategory` (inte `Category`, som krockar med Objective-C-runtime).
+  - `HouseholdSeeder`: bara ägaren seedar kategorier och inställningar; alla får sin egen Member (`CKCurrentUserDefaultName` i eget hushåll).
+  - Stores: `TransactionStore`, `CategoryStore` (spärr för deltagare), `MemberStore`. `AppDependencies.bootstrap()` seedar och laddar.
+  - UI: Översikt (grön header med skillnad, personkort, `BalanceBar`, fäst sök/filter, lista per månad), Mina (mitt netto), Editor (sheet med validering och ta bort), Inställningar (mitt namn, exempeldata i DEBUG).
+  - DEBUG: `-exampleData YES` vid start lägger in en exempelpartner ("Kim") och transaktioner, en gång.
+  - 44 tester gröna.
+- Kvar till senare: statusradens text är svart på den gröna headern (fixas i Fas 6), dagremsan i Mina (Fas 6), kategoriadministration för ägaren (Fas 4 tillsammans med rollerna), svep för att ta bort (nu: kontextmeny och i editorn).
 
 ### Fas 2: RecordMapping
 

@@ -1,23 +1,37 @@
 import SwiftUI
 
-/// The tabs (docs/DESIGN.md, "Flikar"). The screens themselves come in phase 1.
+/// The tabs (docs/DESIGN.md, "Flikar"). Seeds and loads the household on first appearance.
 struct RootView: View {
+    @Environment(AppDependencies.self) private var dependencies
     @Environment(AppErrorCenter.self) private var errors
 
     var body: some View {
-        TabView {
-            Tab("Översikt", systemImage: "house") {
-                PlaceholderScreen(title: "Översikt")
+        Group {
+            if dependencies.isLoaded {
+                TabView {
+                    Tab("Översikt", systemImage: "house") {
+                        OverviewView()
+                    }
+                    Tab("Mina", systemImage: "person") {
+                        MyTransactionsView()
+                    }
+                    Tab("Statistik", systemImage: "chart.bar") {
+                        PlaceholderScreen(title: "Statistik", phase: "Byggs i fas 6.")
+                    }
+                    Tab("Inställningar", systemImage: "gearshape") {
+                        SettingsView()
+                    }
+                }
+            } else {
+                ProgressView()
             }
-            Tab("Mina", systemImage: "person") {
-                PlaceholderScreen(title: "Mina")
-            }
-            Tab("Statistik", systemImage: "chart.bar") {
-                PlaceholderScreen(title: "Statistik")
-            }
-            Tab("Inställningar", systemImage: "gearshape") {
-                PlaceholderScreen(title: "Inställningar")
-            }
+        }
+        .task {
+            #if DEBUG
+            await dependencies.bootstrap(withExamples: ExampleData.isRequestedAtLaunch)
+            #else
+            await dependencies.bootstrap()
+            #endif
         }
         .alert(
             "Något gick fel",
@@ -34,10 +48,11 @@ struct RootView: View {
 /// Temporary content for a tab until its screen is built.
 private struct PlaceholderScreen: View {
     let title: LocalizedStringKey
+    let phase: LocalizedStringKey
 
     var body: some View {
         NavigationStack {
-            ContentUnavailableView(title, systemImage: "hammer", description: Text("Byggs i fas 1."))
+            ContentUnavailableView(title, systemImage: "hammer", description: Text(phase))
                 .navigationTitle(title)
         }
     }
@@ -45,6 +60,5 @@ private struct PlaceholderScreen: View {
 
 #Preview {
     RootView()
-        .environment(AppDependencies.preview)
-        .environment(AppDependencies.preview.errors)
+        .appEnvironment(.preview)
 }

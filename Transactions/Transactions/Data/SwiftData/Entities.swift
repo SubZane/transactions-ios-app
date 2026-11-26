@@ -85,22 +85,22 @@ final class CategoryEntity {
     var cloudSystemFields: Data?
     var modifiedAt = Date.distantPast
 
-    init(category: Category) {
+    init(category: TransactionCategory) {
         id = category.id
         apply(category)
     }
 
-    func update(from category: Category) {
+    func update(from category: TransactionCategory) {
         guard toDomain() != category else { return }
         apply(category)
         modifiedAt = .now
     }
 
-    func overwrite(with category: Category) {
+    func overwrite(with category: TransactionCategory) {
         apply(category)
     }
 
-    private func apply(_ category: Category) {
+    private func apply(_ category: TransactionCategory) {
         name = category.name
         kindRaw = category.kind.rawValue
         colorName = category.colorName
@@ -111,8 +111,8 @@ final class CategoryEntity {
         legacyID = category.legacyID
     }
 
-    func toDomain() -> Category {
-        Category(
+    func toDomain() -> TransactionCategory {
+        TransactionCategory(
             id: id, name: name, kind: TransactionKind(rawValue: kindRaw) ?? .expense, colorName: colorName,
             symbolName: symbolName, requiresNote: requiresNote, isArchived: isArchived, sortOrder: sortOrder,
             legacyID: legacyID

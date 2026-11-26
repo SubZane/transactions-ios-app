@@ -1,0 +1,175 @@
+import SwiftUI
+
+/// Add, edit or delete a transaction (the web app's `AddTransactionPage`). Validation follows the web app:
+/// amount at least 1 kr, a category for expenses, and a note when the category requires one ("Övrigt").
+struct TransactionEditor: View {
+    let route: EditorRoute
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(TransactionStore.self) private var transactionStore
+    @Environment(CategoryStore.self) private var categoryStore
+    @Environment(MemberStore.self) private var memberStore
+
+    @State private var draft: TransactionDraft
+    /// Errors are shown once the user has tried to save, not while they're still typing.
+    @State private var hasTriedToSave = false
+    @State private var isSaving = false
+    @State private var isConfirmingDelete = false
+    @FocusState private var focusedField: Field?
+
+    private enum Field { case amount, note }
+
+    init(route: EditorRoute) {
+        self.route = route
+        switch route {
+        case .new: _draft = State(initialValue: TransactionDraft())
+        case .edit(let transaction): _draft = State(initialValue: TransactionDraft(transaction))
+        }
+    }
+
+    private var original: Transaction? {
+        if case .edit(let transaction) = route { transaction } else { nil }
+    }
+
+    private var errors: [TransactionValidationError] {
+        draft.validationErrors(categories: categoryStore.byID)
+    }
+
+    private var selectedCategory: TransactionCategory? {
+        draft.categoryID.flatMap { categoryStore.byID[$0] }
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker("Typ", selection: $draft.kind) {
+                        Text("Utgift").tag(TransactionKind.expense)
+                        Text("Uttag").tag(TransactionKind.withdrawal)
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                }
+
+                Section {
+                    HStack {
+                        TextField("0", text: $draft.amountText)
+                            .keyboardType(.numberPad)
+                            .focused($focusedField, equals: .amount)
+                            .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                            .monospacedDigit()
+                        Text("kr")
+                            .font(.title2.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(Text("Belopp i kronor"))
+                } header: {
+                    Text("Belopp")
+                } footer: {
+                    errorText(for: [.amountMissing, .amountInvalid, .amountTooSmall])
+                }
+
+                Section {
+                    if draft.kind == .expense {
+                        Picker("Kategori", selection: $draft.categoryID) {
+                            Text("Välj kategori").tag(String?.none)
+                            ForEach(categoryStore.pickerCategories(including: original?.categoryID)) { category in
+                                Label(category.name, systemImage: category.symbolName).tag(Optional(category.id))
+                            }
+                        }
+                    }
+                    DatePicker("Datum", selection: dateBinding, displayedComponents: .date)
+                } footer: {
+                    if draft.kind == .expense { errorText(for: [.categoryMissing]) }
+                }
+
+                Section {
+                    TextField(notePlaceholder, text: $draft.note, axis: .vertical)
+                        .lineLimit(2...5)
+                        .focused($focusedField, equals: .note)
+                } header: {
+                    Text(noteIsRequired ? "Beskrivning (krävs)" : "Beskrivning")
+                } footer: {
+                    if hasTriedToSave, let error = errors.first(where: { if case .noteRequired = $0 { true } else { false } }) {
+                        Text(error.message).foregroundStyle(.red)
+                    }
+                }
+
+                if original != nil {
+                    Section {
+                        Button("Ta bort transaktionen", role: .destructive) { isConfirmingDelete = true }
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+            }
+            .navigationTitle(original == nil ? "Ny transaktion" : "Redigera")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Avbryt", role: .cancel) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Spara") { Task { await save() } }
+                        .disabled(isSaving)
+                }
+            }
+            .confirmationDialog("Ta bort transaktionen?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+                Button("Ta bort", role: .destructive) { Task { await delete() } }
+            } message: {
+                Text("Det går inte att ångra.")
+            }
+            .onAppear {
+                if original == nil { focusedField = .amount }
+            }
+            .sensoryFeedback(.error, trigger: hasTriedToSave && !errors.isEmpty)
+        }
+        .interactiveDismissDisabled(draft != initialDraft)
+    }
+
+    private var initialDraft: TransactionDraft {
+        original.map(TransactionDraft.init) ?? TransactionDraft()
+    }
+
+    private var noteIsRequired: Bool {
+        draft.kind == .expense && selectedCategory?.requiresNote == true
+    }
+
+    private var notePlaceholder: LocalizedStringKey {
+        noteIsRequired ? "Beskriv vad det gällde" : "Anteckning eller butik"
+    }
+
+    private var dateBinding: Binding<Date> {
+        Binding(
+            get: { draft.day.date() ?? .now },
+            set: { draft.day = Day($0) }
+        )
+    }
+
+    @ViewBuilder
+    private func errorText(for kinds: [TransactionValidationError]) -> some View {
+        if hasTriedToSave, let error = errors.first(where: kinds.contains) {
+            Text(error.message).foregroundStyle(.red)
+        }
+    }
+
+    private func save() async {
+        hasTriedToSave = true
+        guard errors.isEmpty,
+              let transaction = draft.transaction(editing: original, memberID: memberStore.me?.id) else { return }
+        isSaving = true
+        defer { isSaving = false }
+        if await transactionStore.save(transaction) { dismiss() }
+    }
+
+    private func delete() async {
+        guard let original else { return }
+        if await transactionStore.delete(id: original.id) { dismiss() }
+    }
+}
+
+#Preview("Ny") {
+    TransactionEditor(route: .new)
+        .appEnvironment(.preview)
+}

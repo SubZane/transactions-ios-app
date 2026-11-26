@@ -9,8 +9,7 @@ struct TransactionsApp: App {
             switch launch {
             case .ready(let dependencies):
                 RootView()
-                    .environment(dependencies)
-                    .environment(dependencies.errors)
+                    .appEnvironment(dependencies)
             case .failed(let message):
                 DatabaseErrorView(message: message) { launch = Launch.start() }
             }

@@ -74,15 +74,15 @@ struct SwiftDataRepositoryTests {
     }
 
     @Test func categoriesBySortOrderIncludingArchived() async throws {
-        let other = Category(id: "other", name: "Other", requiresNote: true, sortOrder: 2)
-        let groceries = Category(id: "groceries", name: "Groceries", colorName: "primary", symbolName: "cart", sortOrder: 1)
-        let archived = Category(name: "Old", isArchived: true, sortOrder: 3)
+        let other = TransactionCategory(id: "other", name: "Other", requiresNote: true, sortOrder: 2)
+        let groceries = TransactionCategory(id: "groceries", name: "Groceries", colorName: "primary", symbolName: "cart", sortOrder: 1)
+        let archived = TransactionCategory(name: "Old", isArchived: true, sortOrder: 3)
         try await repositories.categories.save([other, groceries, archived])
         #expect(try await repositories.categories.fetchAll() == [groceries, other, archived])
     }
 
     @Test func savingACategoryAgainUpdatesIt() async throws {
-        var category = Category(id: "car", name: "Car")
+        var category = TransactionCategory(id: "car", name: "Car")
         try await repositories.categories.save([category])
         category.isArchived = true
         try await repositories.categories.save([category])
