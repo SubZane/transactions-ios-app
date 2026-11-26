@@ -5,21 +5,37 @@ struct RootView: View {
     @Environment(AppDependencies.self) private var dependencies
     @Environment(AppErrorCenter.self) private var errors
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(MemberStore.self) private var memberStore
+    @AppStorage(WelcomeView.completedKey) private var hasCompletedWelcome = false
+    @State private var tab = RootView.initialTab
+
+    enum AppTab: String { case overview, mine, statistics, settings }
+
+    /// Debug and staging: `-initialTab statistics` opens another tab at launch (screenshots).
+    private static var initialTab: AppTab {
+        #if DEBUG || STAGING
+        UserDefaults.standard.string(forKey: "initialTab").flatMap(AppTab.init(rawValue:)) ?? .overview
+        #else
+        .overview
+        #endif
+    }
 
     var body: some View {
         Group {
-            if dependencies.isLoaded {
-                TabView {
-                    Tab("Översikt", systemImage: "house") {
+            if showsWelcome {
+                WelcomeView()
+            } else if dependencies.isLoaded {
+                TabView(selection: $tab) {
+                    Tab("Översikt", systemImage: "house", value: AppTab.overview) {
                         OverviewView()
                     }
-                    Tab("Mina", systemImage: "person") {
+                    Tab("Mina", systemImage: "person", value: AppTab.mine) {
                         MyTransactionsView()
                     }
-                    Tab("Statistik", systemImage: "chart.bar") {
-                        PlaceholderScreen(title: "Statistik", phase: "Byggs i fas 6.")
+                    Tab("Statistik", systemImage: "chart.bar", value: AppTab.statistics) {
+                        StatisticsView()
                     }
-                    Tab("Inställningar", systemImage: "gearshape") {
+                    Tab("Inställningar", systemImage: "gearshape", value: AppTab.settings) {
                         SettingsView()
                     }
                 }
@@ -41,6 +57,7 @@ struct RootView: View {
                 Task { await dependencies.refreshFromCloud() }
             }
         }
+        .animation(.smooth, value: showsWelcome)
         .alert(
             "Något gick fel",
             isPresented: Binding(get: { errors.current != nil }, set: { if !$0 { errors.dismissCurrent() } }),
@@ -51,18 +68,15 @@ struct RootView: View {
             Text(message)
         }
     }
-}
 
-/// Temporary content for a tab until its screen is built.
-private struct PlaceholderScreen: View {
-    let title: LocalizedStringKey
-    let phase: LocalizedStringKey
-
-    var body: some View {
-        NavigationStack {
-            ContentUnavailableView(title, systemImage: "hammer", description: Text(phase))
-                .navigationTitle(title)
-        }
+    /// Once, in the user's own household, until they've given their name. Someone who joined a household chose
+    /// their name on the join screen; someone who already renamed themselves skips it.
+    private var showsWelcome: Bool {
+        guard dependencies.isLoaded, dependencies.membership == nil, !hasCompletedWelcome else { return false }
+        #if DEBUG || STAGING
+        if ExampleData.isRequestedAtLaunch { return false }
+        #endif
+        return memberStore.me?.displayName == String(localized: "Jag")
     }
 }
 

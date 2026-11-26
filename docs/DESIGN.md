@@ -30,7 +30,7 @@ Färgerna är uppmätta ungefärligt ur konceptbilden och justeras när de prova
 | `textPrimary` | systemets `.primary` | Rubriker, belopp |
 | `textSecondary` | systemets `.secondary` | Datum, hjälptext |
 | `expense` / `withdrawal` | röd / grön (systemets) | Beloppsfärg, som efter webbappens senaste byte |
-| `memberA` / `memberB` | amber / teal | Personfärger i stapel, kort och diagram (som i webbappen) |
+| `memberA` / `memberB` | amber `#f2a600` / aqua `#00b894` (mörkt: `#d28e05` / `#00a888`) | Personfärger i stapel, kort och diagram. Webbappens `#FBBF24`/`#2DD4BF` var för ljusa för diagram och byttes (validerat med dataviz-metoden 2026-11-26). |
 
 - **Mörkt läge:** headern behåller den gröna gradienten (något mörkare), `background` blir systemets grupperade bakgrund och korten `secondarySystemGroupedBackground`.
 - **Typografi:** systemtypsnittet (SF Pro) med Dynamic Type. Stora siffror i `.largeTitle`/`.system(size:weight: .bold, design: .rounded)` med `monospacedDigit()` så att de inte hoppar när de ändras.
@@ -44,7 +44,7 @@ Färgerna är uppmätta ungefärligt ur konceptbilden och justeras när de prova
 | **Login** (grön helskärm) | **Välkommen / Gå med i hushåll** | Inget lösenord, för iCloud sköter identiteten. Samma gröna helskärm med logotyp, kort förklaring och en vit knapp ("Kom igång" / "Gå med i Andreas hushåll"). Används också för iCloud saknas. |
 | **Home** (saldo + Last transactions) | **Översikt** | Den stora siffran är *skillnaden* ("1 250 kr") med text under ("Andreas ligger före" / "Ni är jämna"). Pill-knappen "+ Lägg till" i headern. Under vågen: `BalanceBar` och sedan "Senaste transaktioner" med "Filter" till höger, som i konceptet. |
 | **Cards** (kortkarusell + lista) | **Personkort** överst i Översikt eller i Mina | Karusell med ett kort per person (`memberA`/`memberB`-färg) som visar netto, utgifter och uttag. Sidindikator med prickar. Webbappens två `UserBalanceCard` blir alltså svepbara kort. "Delete"-pillen används inte; borttagning sker med svep i listan. |
-| **Statistics** (staplar + ringar) | **Statistik** | Swift Charts: kapselstaplar per månad (utgifter, staplade per person) och ringar för andel per kategori. Var tidigare "Framtid" i planen, men är billig med Swift Charts och kan tas med i v1 (se PLAN, Fas 6). |
+| **Statistics** (staplar + ringar) | **Statistik** | Swift Charts: grupperade staplar per månad och person, och liggande staplar per kategori i stället för ringar (lättare att jämföra storlekar). Nyckeltal överst som i konceptet. |
 | **Search** (dagremsa + kortlista) | Sök via `.searchable` och dagremsa i **Mina** | Veckoremsan med vald dag i grön ruta används som snabbfilter per dag/vecka i transaktionslistan. Ingen egen sökflik: sök ligger i listan. |
 
 ### Listrad (transaktion)

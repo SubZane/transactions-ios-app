@@ -17,14 +17,28 @@ enum Theme {
         static let surface = Color(uiColor: .secondarySystemGroupedBackground)
         /// Chart tracks and dividers.
         static let track = Color(uiColor: .systemFill)
+        /// Text inks as concrete colours, for places where a hierarchical style would pick up the tint (chart axes).
+        static let primaryText = Color(uiColor: .label)
+        static let secondaryText = Color(uiColor: .secondaryLabel)
         static let expense = Color.red
         static let withdrawal = Color.green
 
-        /// Member colours, as in the web app: amber, teal.
+        /// Member colours: amber and aqua, the web app's identities stepped so they pass the dataviz checks
+        /// (lightness band, colour-blind separation) on both surfaces. Light: #f2a600, #00b894. Dark: #d28e05, #00a888.
         static let members: [Color] = [
-            Color(red: 0xFB / 255, green: 0xBF / 255, blue: 0x24 / 255),
-            Color(red: 0x2D / 255, green: 0xD4 / 255, blue: 0xBF / 255),
+            adaptive(light: 0xF2A600, dark: 0xD28E05),
+            adaptive(light: 0x00B894, dark: 0x00A888),
         ]
+
+        private static func adaptive(light: UInt32, dark: UInt32) -> Color {
+            Color(uiColor: UIColor { traits in
+                let hex = traits.userInterfaceStyle == .dark ? dark : light
+                return UIColor(
+                    red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                    blue: CGFloat(hex & 0xFF) / 255, alpha: 1
+                )
+            })
+        }
 
         static func member(_ index: Int) -> Color {
             members[((index % members.count) + members.count) % members.count]

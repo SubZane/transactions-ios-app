@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Add, edit or delete a transaction (the web app's `AddTransactionPage`). Validation follows the web app:
 /// amount at least 1 kr, a category for expenses, and a note when the category requires one ("Övrigt").
@@ -166,12 +167,18 @@ struct TransactionEditor: View {
               let transaction = draft.transaction(editing: original, memberID: memberStore.me?.id) else { return }
         isSaving = true
         defer { isSaving = false }
-        if await transactionStore.save(transaction) { dismiss() }
+        if await transactionStore.save(transaction) {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            dismiss()
+        }
     }
 
     private func delete() async {
         guard let original else { return }
-        if await transactionStore.delete(id: original.id) { dismiss() }
+        if await transactionStore.delete(id: original.id) {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            dismiss()
+        }
     }
 }
 

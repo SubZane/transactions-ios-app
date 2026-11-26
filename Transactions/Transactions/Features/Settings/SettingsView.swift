@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(AppDependencies.self) private var dependencies
     @Environment(MemberStore.self) private var memberStore
     @Environment(CategoryStore.self) private var categoryStore
+    @Environment(TransactionStore.self) private var transactionStore
     @State private var name = ""
     @State private var accountStatus: CKAccountStatus?
     @FocusState private var isEditingName: Bool
@@ -57,6 +58,21 @@ struct SettingsView: View {
                     }
                 } header: {
                     Text("Hushåll")
+                }
+
+                Section {
+                    ShareLink(
+                        item: CSVFile(
+                            data: CSVExport.data(transactionStore.transactions, categories: categoryStore.byID, members: memberStore.byID),
+                            name: "Housebalance \(Day.today.string).csv"
+                        ),
+                        preview: SharePreview(Text("Transaktioner (CSV)"))
+                    ) {
+                        Label("Exportera transaktioner (CSV)", systemImage: "tablecells")
+                    }
+                    .disabled(transactionStore.transactions.isEmpty)
+                } footer: {
+                    Text("Alla hushållets transaktioner som en fil för Numbers eller Excel.")
                 }
 
                 Section {

@@ -356,13 +356,30 @@ Ordningen följer Reseppis arbetsordning, där motsvarande steg redan är byggda
   - 95 tester gröna.
 - **Kvar:** exportera produktionsdatabasen på servern, importera i staging-appen först och sedan i produktionsappen, jämföra summorna med webbappen, och låta partnern koppla ihop sig.
 
-### Fas 6: Polish och release
+### Fas 6: Polish och release 🟡 appen klar (2026-11-26), release återstår
 
 - Statistikfliken (Swift Charts).
 - Välkomst-/Gå med-skärm i grön helskärm enligt DESIGN.md.
 - App-ikon (ny, i den gröna paletten), tomma lägen, haptik, Dynamic Type och VoiceOver.
 - CSV-export.
 - Testa med båda via staging-appen i TestFlight. Driftsätt sedan CloudKit-schemat till produktionscontainern, gör en sista icke-destruktiv kontroll med produktions-TestFlight, kör parallellt och avveckla webbappen.
+- Klart:
+  - **Statistik** (`Features/Statistics`, `Domain/Statistics`): period 6 mån / 12 mån / allt; nyckeltal (utgifter denna månad, snitt per månad, uttag i perioden); utgifter per månad som grupperade staplar per person med förklaring och tryck-för-att-läsa; utgifter per kategori som liggande staplar i en färg med belopp. Följer dataviz-metoden; granskad i ljust och mörkt läge.
+  - **Personfärgerna** bytta till amber `#f2a600`/`#d28e05` och aqua `#00b894`/`#00a888` (ljust/mörkt). Webbappens `#FBBF24`/`#2DD4BF` underkändes av palettvalideringen (för ljusa, kontrast ~1.7:1). Alla kontroller passerar; i ljust läge kompenseras kontrasten med förklaring, etiketter och värden i text.
+  - **Välkomstskärm** i grön helskärm vid första start i eget hushåll: ange ditt namn, med hänvisning till inbjudningslänken för den som ska gå med.
+  - **CSV-export** i Inställningar (semikolon, UTF-8 med BOM för Excel/Numbers; formler i anteckningar oskadliggörs).
+  - **App-ikon** (grön gradient, vit vikt) och **staging-ikon** med orange "STAGING"-band, ritade av `scripts/render_app_icon.swift`. Staging-targeten använder `AppIconStaging`.
+  - Haptik när en transaktion sparas eller tas bort. Debug/staging: `-initialTab statistics` öppnar en annan flik vid start.
+  - 102 tester gröna.
+- **Kvar i appen** (mindre, kan tas efter första TestFlight):
+  - Statusradens text är svart på den gröna headern i Översikt och Mina (Liquid Glass ignorerar `toolbarColorScheme`; kräver en UIKit-lösning).
+  - Dagremsan i Mina och svep för att ta bort (finns via långtryck och i editorn).
+  - Engelsk översättning i String Catalog (all text är svensk nu).
+- **Kvar till release** (du):
+  1. `fastlane ios create_apps` (se 5.1) och engångsstegen för iCloud-containrarna.
+  2. Kör staging-appen på en enhet, kontrollera schemat i CloudKit Console och driftsätt till staging-containerns Production.
+  3. `fastlane ios staging_beta`, testa allt med två Apple-ID:n (synk, inbjudan, kategorier, lämna), importera webbappens export.
+  4. Driftsätt schemat till produktionscontainern, `fastlane ios beta` för en sista kontroll, importera i produktionsappen, kör parallellt med webbappen och stäng den.
 
 ---
 
