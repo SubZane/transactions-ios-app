@@ -23,6 +23,9 @@ struct OverviewView: View {
                     }
                 }
             } pinnedTop: {
+                ForEach(dependencies.claimablePlaceholders) { placeholder in
+                    ClaimPlaceholderBanner(placeholder: placeholder)
+                }
                 BalanceBar(balance: balance)
             }
             .toolbar {
@@ -55,6 +58,33 @@ struct OverviewView: View {
         } else {
             String(localized: "Ni är jämna")
         }
+    }
+}
+
+/// Shown to the partner after joining when the owner imported the web app's data: "Är du Kim från webbappen?"
+/// (docs/PLAN.md, chapter 6).
+private struct ClaimPlaceholderBanner: View {
+    let placeholder: Member
+    @Environment(AppDependencies.self) private var dependencies
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+            Text("Är du \(placeholder.displayName) från webbappen?")
+                .font(.subheadline.weight(.semibold))
+            Text("Då kopplas dina gamla transaktioner till dig.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            HStack {
+                Button("Ja, det är jag") { Task { await dependencies.claim(placeholder) } }
+                    .buttonStyle(.borderedProminent)
+                Button("Nej") { dependencies.dismissClaim(placeholder) }
+                    .buttonStyle(.bordered)
+            }
+            .controlSize(.small)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Theme.Spacing.m)
+        .background(Theme.Colors.surface, in: .rect(cornerRadius: Theme.Radius.row))
     }
 }
 

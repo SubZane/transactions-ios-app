@@ -2,7 +2,7 @@ import CloudKit
 import SwiftUI
 
 /// The user's name, the household (sharing, categories), iCloud status, and debug tools in debug and staging
-/// builds. Import comes in phase 5 (docs/PLAN.md, chapter 8).
+/// builds (docs/PLAN.md, chapter 8).
 struct SettingsView: View {
     @Environment(AppDependencies.self) private var dependencies
     @Environment(MemberStore.self) private var memberStore
@@ -45,6 +45,11 @@ struct SettingsView: View {
                             CategoriesView()
                         } label: {
                             Label("Kategorier", systemImage: "tag")
+                        }
+                        NavigationLink {
+                            WebAppImportView()
+                        } label: {
+                            Label("Importera från webbappen", systemImage: "square.and.arrow.down")
                         }
                     } else {
                         Label("Kategorierna hanteras av hushållets ägare", systemImage: "tag")

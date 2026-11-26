@@ -344,9 +344,17 @@ Ordningen följer Reseppis arbetsordning, där motsvarande steg redan är byggda
   - Exempeldata aldrig i ett anslutet hushåll. 81 tester gröna.
 - **Kvar:** prova hela flödet med två olika Apple-ID:n på två enheter via staging-appen (efter Apples engångssteg i 5.1): bjuda in, gå med, båda lägger till, ägaren byter kategorinamn, deltagaren lämnar, ägaren slutar dela.
 
-### Fas 5: Migrering
+### Fas 5: Migrering 🟡 kod klar (2026-11-26), riktig import ej gjord
 
 - Exportskript i webbappen, import-UI med personkoppling och verifiering mot produktion.
+- Klart:
+  - `scripts/export_webapp.php`: läser webbappens SQLite (skrivskyddat, `PRAGMA query_only`) och skriver JSON (`format: housebalance-webapp-export`, `version: 1`) utan e-post och auth-id. Normaliserar `deposit` till `withdrawal`. Skriver en sammanfattning per person på stderr att jämföra med. Provat mot den lokala kopian av `database-server.sqlite`.
+  - `Import/WebAppImport.swift`: avkodning med formatkontroll och en ren plan (`WebAppImporter.plan`). Kategorier mappas till de inbyggda via namn, övriga skapas som `legacy-<id>` (eller görs till uttag om ägaren väljer det, t.ex. "Deposit"). Personer blir "Jag", "Min partner" (platshållare med `legacyUserID`) eller hoppas över. Transaktioner matchas på `legacyID`, så importen kan köras om utan dubbletter. Rader med oläsbart datum hoppas över och räknas.
+  - `AppDependencies+Import`: sparar via de synkande repona (allt går till iCloud) och stämmer av netto, utgifter och uttag per person mot exporten.
+  - Inställningar → Importera från webbappen (bara ägaren): välj fil, vem är vem, kategorier som saknas, importera, resultat med ✓/⚠ per person.
+  - Partnern: efter att ha gått med visas "Är du Kim från webbappen?" i Översikt. "Ja" gör platshållaren till partnerns person, med historiken, och slår ihop den nya personen in i den.
+  - 95 tester gröna.
+- **Kvar:** exportera produktionsdatabasen på servern, importera i staging-appen först och sedan i produktionsappen, jämföra summorna med webbappen, och låta partnern koppla ihop sig.
 
 ### Fas 6: Polish och release
 
