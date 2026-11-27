@@ -76,7 +76,7 @@ struct BalanceBar: View {
                     }
                     .clipShape(.capsule)
                 }
-                .frame(height: 22)
+                .frame(height: 28)
                 .animation(.smooth, value: shares.first)
             }
             .accessibilityElement(children: .ignore)
@@ -90,7 +90,7 @@ struct BalanceBar: View {
             .overlay {
                 if share > 0.15 {
                     Text(share, format: .percent.precision(.fractionLength(0)))
-                        .font(.caption2.weight(.bold))
+                        .font(.caption.weight(.bold))
                         .foregroundStyle(.black.opacity(0.7))
                 }
             }

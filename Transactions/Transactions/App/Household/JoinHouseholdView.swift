@@ -16,61 +16,66 @@ struct JoinHouseholdView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-                        Text("Gå med i hushållet som \(invitation.ownerName) delar?")
-                            .font(.title2.bold())
-                        Text("Ni loggar utgifter och uttag tillsammans och ser vem som ligger före.")
-                            .foregroundStyle(.secondary)
+                Group {
+                    Section {
+                        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                            Text("Gå med i hushållet som \(invitation.ownerName) delar?")
+                                .font(.title2.bold())
+                            Text("Ni loggar utgifter och uttag tillsammans och ser vem som ligger före.")
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.vertical, Theme.Spacing.xs)
                     }
-                    .padding(.vertical, Theme.Spacing.xs)
-                }
-
-                Section {
-                    TextField("Ditt namn", text: $name)
-                        .textContentType(.givenName)
-                } header: {
-                    Text("Ditt namn")
-                } footer: {
-                    Text("Visas för \(invitation.ownerName) vid dina transaktioner.")
-                }
-
-                if session.membership == nil {
-                    if !ownParticipants.isEmpty {
-                        Section {
-                            Label {
-                                Text("\(ownParticipants.formatted(.list(type: .and))) förlorar tillgången till ditt hushåll om du går med.")
-                            } icon: {
-                                Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange)
+    
+                    Section {
+                        TextField("Ditt namn", text: $name)
+                            .textContentType(.givenName)
+                    } header: {
+                        Text("Ditt namn")
+                    } footer: {
+                        Text("Visas för \(invitation.ownerName) vid dina transaktioner.")
+                    }
+    
+                    if session.membership == nil {
+                        if !ownParticipants.isEmpty {
+                            Section {
+                                Label {
+                                    Text("\(ownParticipants.formatted(.list(type: .and))) förlorar tillgången till ditt hushåll om du går med.")
+                                } icon: {
+                                    Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange)
+                                }
                             }
                         }
-                    }
-                    if ownTransactions > 0 {
+                        if ownTransactions > 0 {
+                            Section {
+                                Text("Dina \(ownTransactions) transaktioner i ditt eget hushåll finns kvar på telefonen och i din iCloud, men syns inte medan du är med i \(invitation.ownerName)s hushåll.")
+                            } header: {
+                                Text("Det här finns kvar")
+                            }
+                        }
+                    } else {
                         Section {
-                            Text("Dina \(ownTransactions) transaktioner i ditt eget hushåll finns kvar på telefonen och i din iCloud, men syns inte medan du är med i \(invitation.ownerName)s hushåll.")
-                        } header: {
-                            Text("Det här finns kvar")
+                            Text("Du lämnar hushållet du är med i nu.")
                         }
                     }
-                } else {
+    
                     Section {
-                        Text("Du lämnar hushållet du är med i nu.")
+                        Button(ownParticipants.isEmpty ? "Gå med" : "Gå med ändå") {
+                            Task { await session.join(invitation, displayName: trimmedName) }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .disabled(!isReady || trimmedName.isEmpty || session.isSwitching)
                     }
                 }
-
-                Section {
-                    Button(ownParticipants.isEmpty ? "Gå med" : "Gå med ändå") {
-                        Task { await session.join(invitation, displayName: trimmedName) }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .disabled(!isReady || trimmedName.isEmpty || session.isSwitching)
-                }
+                .warmRows()
             }
+            .warmGroupedBackground()
             .navigationTitle("Gå med i hushållet")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Avbryt", role: .cancel) { session.invitation = nil }
+                    Button(role: .cancel) { session.invitation = nil }
+                        .accessibilityLabel(Text("Avbryt"))
                         .disabled(session.isSwitching)
                 }
             }

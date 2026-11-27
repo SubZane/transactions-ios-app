@@ -13,13 +13,15 @@ enum EditorRoute: Identifiable, Hashable {
     }
 }
 
-/// The scrolling screen shared by Översikt and Mina: a green header that scrolls away, a pinned bar with search
-/// and filter (the web app's sticky section), and the transactions grouped by month.
+/// The scrolling screen shared by Översikt and Mina: a green header that scrolls away, a dark green bar that pins
+/// right under the status bar (the web app's sticky section: balance bar or day strip, search, filter, add), and the
+/// transactions grouped by month on the sand background.
 struct TransactionFeed<Header: View, PinnedTop: View>: View {
     /// Already limited to the screen's scope (everyone, or only the user).
     let transactions: [Transaction]
     @Binding var query: TransactionQuery
     let onSelect: (Transaction) -> Void
+    let onAdd: () -> Void
     @ViewBuilder var header: Header
     /// Extra content at the top of the pinned bar, e.g. the balance bar.
     @ViewBuilder var pinnedTop: PinnedTop
@@ -30,32 +32,36 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
     @Environment(MemberStore.self) private var memberStore
     /// The row whose delete button is showing; at most one.
     @State private var openRowID: UUID?
+    /// The scroll view's top safe area, and whether the bar sits pinned against it.
+    @State private var safeTop: CGFloat = 0
+    @State private var isPinned = false
+    @FocusState private var isSearching: Bool
 
     var body: some View {
         let visible = query.apply(to: transactions, categories: categoryStore.byID, members: memberStore.byID)
         ScrollView {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
                 header
+                    .overlay { dismissSearchLayer }
                 Section {
                     content(visible)
                         .padding(.horizontal, Theme.Spacing.l)
-                        .padding(.top, Theme.Spacing.l)
+                        .padding(.top, Theme.Spacing.s)
                         .padding(.bottom, Theme.Spacing.xxl)
+                        // Fills the screen, so the green behind the scroll view never shows under a short list.
+                        .frame(maxWidth: .infinity, minHeight: 520, alignment: .top)
+                        .background(Theme.Colors.background)
+                        .overlay { dismissSearchLayer }
                 } header: {
-                    VStack(spacing: Theme.Spacing.m) {
-                        pinnedTop
-                        FilterBar(query: $query)
-                    }
-                    .padding(.horizontal, Theme.Spacing.l)
-                    .padding(.vertical, Theme.Spacing.m)
-                    .background(.bar)
+                    pinnedBar
                 }
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { safeTop = $0 }
         .scrollDismissesKeyboard(.immediately)
+        .defaultScrollAnchor(Self.startsScrolledToEnd ? .bottom : nil)
         .refreshable { await dependencies.refreshFromCloud() }
-        // Green behind the (glass) navigation bar and status bar, so the header continues up to the top edge;
-        // the rest of the screen has the normal background.
+        // Green when pulling down past the top; the content has its own backgrounds.
         .background {
             VStack(spacing: 0) {
                 Theme.Colors.brand.frame(height: 360)
@@ -63,14 +69,58 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
             }
             .ignoresSafeArea()
         }
-        // A solid green band under the status bar, so its white text never lands on a white card when scrolled.
-        .overlay(alignment: .top) {
-            Theme.Colors.brand
-                .frame(height: 0)
-                .ignoresSafeArea(edges: .top)
+        // No navigation bar: the bar pins right under the status bar. Adding is in the header and the pinned bar.
+        .toolbar(.hidden, for: .navigationBar)
+        .statusBarStyle(.lightContent)
+    }
+
+    /// While the search field has the keyboard, a tap anywhere outside the bar lets go of it (and does nothing else).
+    @ViewBuilder
+    private var dismissSearchLayer: some View {
+        if isSearching {
+            Color.clear
+                .contentShape(.rect)
+                .onTapGesture { isSearching = false }
                 .accessibilityHidden(true)
         }
-        .statusBarStyle(.lightContent)
+    }
+
+    /// Debug and staging: `-scrolledToEnd YES` opens the list scrolled to the end, with the bar pinned (screenshots).
+    private static var startsScrolledToEnd: Bool {
+        #if DEBUG || STAGING
+        UserDefaults.standard.bool(forKey: "scrolledToEnd")
+        #else
+        false
+        #endif
+    }
+
+    /// The bar that pins under the status bar. Dark green like the bottom of the header, so they meet without a
+    /// seam, with the header's wave as its lower edge. White controls (dark colour scheme) on the green.
+    private var pinnedBar: some View {
+        VStack(spacing: Theme.Spacing.m) {
+            pinnedTop
+            FilterBar(query: $query, isSearching: $isSearching, onAdd: onAdd)
+        }
+        .padding(.horizontal, Theme.Spacing.l)
+        .padding(.top, Theme.Spacing.s)
+        .padding(.bottom, Theme.Spacing.m + WaveShape.pinnedDepth)
+        .environment(\.colorScheme, .dark)
+        .background {
+            Theme.Colors.brandDeep
+                .clipShape(WaveShape(depth: WaveShape.pinnedDepth))
+                // Reaches up under the status bar once pinned. Only then, so at rest it doesn't cover the header.
+                .overlay(alignment: .top) {
+                    if isPinned {
+                        Theme.Colors.brandDeep
+                            .frame(height: 64)
+                            .offset(y: -64)
+                    }
+                }
+                .accessibilityHidden(true)
+        }
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.frame(in: .global).minY <= safeTop + 1
+        } action: { isPinned = $0 }
     }
 
     @ViewBuilder
@@ -138,17 +188,18 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
     }
 }
 
-/// Search field and filter menu, like the web app's `FilterTabs`.
+/// Search field, filter menu and add button, like the web app's `FilterTabs`. Made for the dark green pinned bar.
 struct FilterBar: View {
     @Binding var query: TransactionQuery
-    @FocusState private var isSearching: Bool
+    var isSearching: FocusState<Bool>.Binding
+    let onAdd: () -> Void
 
     var body: some View {
         HStack(spacing: Theme.Spacing.s) {
             HStack(spacing: Theme.Spacing.s) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 TextField("Sök", text: $query.searchText)
-                    .focused($isSearching)
+                    .focused(isSearching)
                     .submitLabel(.search)
                     .autocorrectionDisabled()
                 if !query.searchText.isEmpty {
@@ -159,7 +210,10 @@ struct FilterBar: View {
             }
             .padding(.horizontal, Theme.Spacing.m)
             .padding(.vertical, Theme.Spacing.s + 2)
-            .background(Theme.Colors.track, in: .capsule)
+            .background(.white.opacity(0.15), in: .capsule)
+            // The whole capsule starts a search, not just the text line in it.
+            .contentShape(.capsule)
+            .onTapGesture { isSearching.wrappedValue = true }
 
             Menu {
                 Picker("Visa", selection: $query.filter) {
@@ -168,14 +222,25 @@ struct FilterBar: View {
                     Text("Utgifter").tag(TransactionQuery.Filter.expenses)
                 }
             } label: {
+                // Glass like the search field; wheat while a filter is on, so it's visible that one is.
                 Label(filterTitle, systemImage: "line.3.horizontal.decrease")
                     .font(.subheadline.weight(.semibold))
                     .padding(.horizontal, Theme.Spacing.m)
                     .padding(.vertical, Theme.Spacing.s + 2)
-                    .background(Theme.Colors.brand, in: .capsule)
-                    .foregroundStyle(.white)
+                    .background(query.filter == .all ? AnyShapeStyle(.white.opacity(0.15)) : AnyShapeStyle(Theme.Colors.wheat), in: .capsule)
+                    .foregroundStyle(query.filter == .all ? .white : Theme.Colors.brandDeep)
             }
             .accessibilityLabel(Text("Filter: \(filterTitle)"))
+
+            Button(action: onAdd) {
+                Image(systemName: "plus")
+                    .font(.headline)
+                    .frame(width: 40, height: 40)
+                    .background(Theme.Colors.wheat, in: .circle)
+                    .foregroundStyle(Theme.Colors.brandDeep)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Lägg till"))
         }
     }
 

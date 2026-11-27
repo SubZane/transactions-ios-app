@@ -15,91 +15,102 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                #if STAGING
-                Section {
-                    Label("Staging – testdata, inte den riktiga appen", systemImage: "testtube.2")
-                        .foregroundStyle(.orange)
-                        .font(.subheadline.weight(.semibold))
-                }
-                #endif
-
-                Section {
-                    TextField("Ditt namn", text: $name)
-                        .textContentType(.givenName)
-                        .focused($isEditingName)
-                        .submitLabel(.done)
-                        .onSubmit { Task { await saveName() } }
-                } header: {
-                    Text("Mitt namn")
-                } footer: {
-                    Text("Visas för din partner vid dina transaktioner.")
-                }
-
-                Section {
-                    NavigationLink {
-                        HouseholdView()
-                    } label: {
-                        Label(dependencies.membership == nil ? "Dela med din partner" : "Hushåll", systemImage: "person.2")
+                Group {
+                    #if STAGING
+                    Section {
+                        Label("Staging – testdata, inte den riktiga appen", systemImage: "testtube.2")
+                            .foregroundStyle(.orange)
+                            .font(.subheadline.weight(.semibold))
                     }
-                    if categoryStore.canManage {
+                    #endif
+    
+                    Section {
+                        TextField("Ditt namn", text: $name)
+                            .textContentType(.givenName)
+                            .focused($isEditingName)
+                            .submitLabel(.done)
+                            .onSubmit { Task { await saveName() } }
+                    } header: {
+                        Text("Mitt namn")
+                    } footer: {
+                        Text("Visas för din partner vid dina transaktioner.")
+                    }
+    
+                    Section {
                         NavigationLink {
-                            CategoriesView()
+                            HouseholdView()
                         } label: {
-                            Label("Kategorier", systemImage: "tag")
+                            Label(dependencies.membership == nil ? "Dela med din partner" : "Hushåll", systemImage: "person.2")
                         }
-                        NavigationLink {
-                            WebAppImportView()
-                        } label: {
-                            Label("Importera från webbappen", systemImage: "square.and.arrow.down")
-                        }
-                    } else {
-                        Label("Kategorierna hanteras av hushållets ägare", systemImage: "tag")
-                            .foregroundStyle(.secondary)
-                    }
-                } header: {
-                    Text("Hushåll")
-                }
-
-                Section {
-                    ShareLink(
-                        item: CSVFile(
-                            data: CSVExport.data(transactionStore.transactions, categories: categoryStore.byID, members: memberStore.byID),
-                            name: "Housebalance \(Day.today.string).csv"
-                        ),
-                        preview: SharePreview(Text("Transaktioner (CSV)"))
-                    ) {
-                        Label("Exportera transaktioner (CSV)", systemImage: "tablecells")
-                    }
-                    .disabled(transactionStore.transactions.isEmpty)
-                } footer: {
-                    Text("Alla hushållets transaktioner som en fil för Numbers eller Excel.")
-                }
-
-                Section {
-                    LabeledContent("iCloud", value: iCloudText)
-                } header: {
-                    Text("Synk")
-                } footer: {
-                    Text("Transaktionerna sparas på telefonen och synkas med ditt iCloud-konto.")
-                }
-
-                #if DEBUG || STAGING
-                Section("Felsökning") {
-                    // Never in a joined household: that data is someone else's.
-                    if dependencies.membership == nil {
-                        Button("Lägg till exempeldata") {
-                            Task {
-                                try? await ExampleData.add(to: dependencies.repositories, userRecordName: HouseholdSeeder.ownerUserRecordName)
-                                await dependencies.reload()
+                        if categoryStore.canManage {
+                            NavigationLink {
+                                CategoriesView()
+                            } label: {
+                                Label("Kategorier", systemImage: "tag")
                             }
+                            NavigationLink {
+                                WebAppImportView()
+                            } label: {
+                                Label("Importera från webbappen", systemImage: "square.and.arrow.down")
+                            }
+                        } else {
+                            Label("Kategorierna hanteras av hushållets ägare", systemImage: "tag")
+                                .foregroundStyle(.secondary)
+                        }
+                    } header: {
+                        Text("Hushåll")
+                    }
+    
+                    Section {
+                        ShareLink(
+                            item: CSVFile(
+                                data: CSVExport.data(transactionStore.transactions, categories: categoryStore.byID, members: memberStore.byID),
+                                name: "Housebalance \(Day.today.string).csv"
+                            ),
+                            preview: SharePreview(Text("Transaktioner (CSV)"))
+                        ) {
+                            Label("Exportera transaktioner (CSV)", systemImage: "tablecells")
+                        }
+                        .disabled(transactionStore.transactions.isEmpty)
+                    } footer: {
+                        Text("Alla hushållets transaktioner som en fil för Numbers eller Excel.")
+                    }
+    
+                    Section {
+                        LabeledContent("iCloud", value: iCloudText)
+                    } header: {
+                        Text("Synk")
+                    } footer: {
+                        Text("Transaktionerna sparas på telefonen och synkas med ditt iCloud-konto.")
+                    }
+    
+                    #if DEBUG || STAGING
+                    Section("Felsökning") {
+                        // Never in a joined household: that data is someone else's.
+                        if dependencies.membership == nil {
+                            Button("Lägg till exempeldata") {
+                                Task {
+                                    try? await ExampleData.add(to: dependencies.repositories, userRecordName: HouseholdSeeder.ownerUserRecordName)
+                                    await dependencies.reload()
+                                }
+                            }
+                        }
+                        // Never in a joined household: the welcome screen is for the own one.
+                    if dependencies.membership == nil {
+                        Button("Visa välkomstskärmen") {
+                            UserDefaults.standard.set(false, forKey: WelcomeView.completedKey)
+                            UserDefaults.standard.set(true, forKey: WelcomeView.debugShowAgainKey)
                         }
                     }
                     Button("Hämta från iCloud nu") {
-                        Task { await dependencies.refreshFromCloud() }
+                            Task { await dependencies.refreshFromCloud() }
+                        }
                     }
+                    #endif
                 }
-                #endif
+                .warmRows()
             }
+            .warmGroupedBackground()
             .navigationTitle("Inställningar")
             .onAppear { name = memberStore.me?.displayName ?? "" }
             .onChange(of: isEditingName) { _, editing in

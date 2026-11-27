@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The concept's day strip (docs/DESIGN.md, chapter 3): the last weeks as a scrolling row, today at the end, the
-/// selected day in a green tile. Tapping a day shows only that day; tapping it again shows every day. A dot marks
+/// selected day in a wheat tile. Made for the dark green pinned bar. Tapping a day shows only that day; tapping it again shows every day. A dot marks
 /// days that have transactions.
 struct DayStrip: View {
     @Binding var selection: Day?
@@ -50,24 +50,24 @@ struct DayStrip: View {
                 Text(date.formatted(Date.FormatStyle(locale: locale).weekday(.abbreviated)))
                     .font(.caption2)
                     .textCase(.uppercase)
-                    .foregroundStyle(isSelected ? .white.opacity(0.85) : .secondary)
+                    .foregroundStyle(isSelected ? Theme.Colors.brandDeep.opacity(0.8) : .white.opacity(0.7))
                 Text("\(day.day)")
                     .font(.headline)
                     .monospacedDigit()
-                    .foregroundStyle(isSelected ? .white : (isToday ? Theme.Colors.brand : .primary))
+                    .foregroundStyle(isSelected ? Theme.Colors.brandDeep : .white)
                 Circle()
-                    .fill(isSelected ? .white : Theme.Colors.brand)
+                    .fill(isSelected ? Theme.Colors.brandDeep : .white)
                     .frame(width: 5, height: 5)
                     .opacity(count > 0 ? 1 : 0)
             }
             .frame(width: 44, height: 60)
             .background {
                 RoundedRectangle(cornerRadius: Theme.Radius.row)
-                    .fill(isSelected ? Theme.Colors.brand : Theme.Colors.surface)
+                    .fill(isSelected ? AnyShapeStyle(Theme.Colors.wheat) : AnyShapeStyle(.white.opacity(0.12)))
             }
             .overlay {
                 if isToday && !isSelected {
-                    RoundedRectangle(cornerRadius: Theme.Radius.row).strokeBorder(Theme.Colors.brand.opacity(0.5))
+                    RoundedRectangle(cornerRadius: Theme.Radius.row).strokeBorder(.white.opacity(0.6))
                 }
             }
         }

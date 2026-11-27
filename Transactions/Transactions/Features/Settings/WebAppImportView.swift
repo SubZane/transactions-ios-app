@@ -15,38 +15,42 @@ struct WebAppImportView: View {
 
     var body: some View {
         Form {
-            Section {
-                Text("Exportera webbappens databas med `scripts/export_webapp.php` och välj JSON-filen här. Importen kan köras flera gånger utan dubbletter.")
-                    .font(.subheadline)
-                Button(export == nil ? "Välj exportfil" : "Välj en annan fil", systemImage: "doc.badge.arrow.up") {
-                    isPickingFile = true
-                }
-            } footer: {
-                if let loadError { Text(loadError).foregroundStyle(.red) }
-            }
-
-            if let export {
-                peopleSection(export)
-                categoriesSection(export)
+            Group {
                 Section {
-                    Button {
-                        Task { await runImport(export) }
-                    } label: {
-                        HStack {
-                            Text("Importera \(export.transactions.count) transaktioner")
-                            if isImporting { Spacer(); ProgressView() }
-                        }
+                    Text("Exportera webbappens databas med `scripts/export_webapp.php` och välj JSON-filen här. Importen kan köras flera gånger utan dubbletter.")
+                        .font(.subheadline)
+                    Button(export == nil ? "Välj exportfil" : "Välj en annan fil", systemImage: "doc.badge.arrow.up") {
+                        isPickingFile = true
                     }
-                    .disabled(isImporting || !options.targets.values.contains(.me))
                 } footer: {
-                    Text("Allt synkas till din iCloud. Din partner ser det när hen har gått med i hushållet.")
+                    if let loadError { Text(loadError).foregroundStyle(.red) }
+                }
+    
+                if let export {
+                    peopleSection(export)
+                    categoriesSection(export)
+                    Section {
+                        Button {
+                            Task { await runImport(export) }
+                        } label: {
+                            HStack {
+                                Text("Importera \(export.transactions.count) transaktioner")
+                                if isImporting { Spacer(); ProgressView() }
+                            }
+                        }
+                        .disabled(isImporting || !options.targets.values.contains(.me))
+                    } footer: {
+                        Text("Allt synkas till din iCloud. Din partner ser det när hen har gått med i hushållet.")
+                    }
+                }
+    
+                if let result {
+                    resultSection(result)
                 }
             }
-
-            if let result {
-                resultSection(result)
-            }
+            .warmRows()
         }
+        .warmGroupedBackground()
         .navigationTitle("Importera från webbappen")
         .navigationBarTitleDisplayMode(.inline)
         .fileImporter(isPresented: $isPickingFile, allowedContentTypes: [.json]) { picked in

@@ -9,3 +9,5 @@ fastlane/app_store_connect_api_key.json
 fastlane/report.xml
 fastlane/README.md
 fastlane/test_output/
+# Personal Claude Code settings (simulator hook).
+.claude/settings.local.json

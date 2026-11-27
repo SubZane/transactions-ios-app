@@ -44,7 +44,7 @@ struct TransactionRow: View {
                 .lineLimit(1)
             }
             Spacer(minLength: Theme.Spacing.s)
-            Text(Formatters.kronor(transaction.amount))
+            Text(signedAmount)
                 .font(.subheadline.weight(.bold))
                 .monospacedDigit()
                 .foregroundStyle(transaction.kind == .expense ? Theme.Colors.expense : Theme.Colors.withdrawal)
@@ -56,6 +56,11 @@ struct TransactionRow: View {
     }
 
     private var kindName: String { transaction.kind.displayName }
+
+    /// "+1 254 kr" for an expense (counts for you), "−2 000 kr" for a withdrawal (counts against).
+    private var signedAmount: String {
+        (transaction.kind == .expense ? "+" : "−") + Formatters.kronor(transaction.amount)
+    }
 
     /// "Livsmedel · ICA Maxi". A withdrawal is named as such; a missing category reads "Okänd kategori".
     private var title: String {

@@ -11,10 +11,9 @@ struct OverviewView: View {
     var body: some View {
         let balance = BalanceCalculator.balance(of: transactionStore.transactions, members: memberStore.members)
         NavigationStack {
-            TransactionFeed(transactions: transactionStore.transactions, query: $query, onSelect: { editor = .edit($0) }) {
+            TransactionFeed(transactions: transactionStore.transactions, query: $query, onSelect: { editor = .edit($0) }, onAdd: { editor = .new }) {
                 BrandHeader {
                     headerAmount(balance)
-                    PillButton(title: "Lägg till") { editor = .new }
                     if !balance.members.isEmpty {
                         HStack(alignment: .top, spacing: Theme.Spacing.m) {
                             ForEach(balance.members) { MemberBalanceCard(balance: $0) }
@@ -28,12 +27,11 @@ struct OverviewView: View {
                 }
                 BalanceBar(balance: balance)
             }
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Lägg till", systemImage: "plus") { editor = .new }
-                }
-            }
             .sheet(item: $editor) { TransactionEditor(route: $0) }
+            #if DEBUG || STAGING
+            // `-openEditor YES` opens a new transaction at launch (screenshots).
+            .onAppear { if UserDefaults.standard.bool(forKey: "openEditor") { editor = .new } }
+            #endif
         }
     }
 

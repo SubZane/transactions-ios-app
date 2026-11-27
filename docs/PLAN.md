@@ -228,10 +228,10 @@ Precis som Reseppi (`../cookbookapp/docs/testflight.md`) ska vanlig testning ske
 Engångssteg hos Apple, med fastlane där det går (`fastlane/Fastfile`, se nedan):
 
 1. ✅ App ID `com.lee-norman.transactions` och `com.lee-norman.transactions.staging` finns, båda med iCloud (CloudKit) och Push (registrerade av Xcodes automatiska signering, kontrollerat 2026-11-26).
-2. ☐ iCloud-containrarna `iCloud.com.lee-norman.transactions` och `iCloud.com.lee-norman.transactions.staging`: kan inte läsas eller skapas med API-nyckeln. Skapas av Xcode vid första bygget till en riktig enhet (som i Reseppi), eller i Apple Developer → Identifiers → iCloud Containers. Kontrollera att varje App ID bara använder sin egen.
-3. ☐ App Store Connect-apparna Housebalance och Housebalance Staging: `fastlane ios create_apps`. Apples API kan inte skapa appar (svarar "The resource 'apps' does not allow 'CREATE'"), så lanen loggar in med Apple ID och ber om tvåstegskoden. Måste köras av dig i terminalen.
+2. ✅ (staging) iCloud-containrarna `iCloud.com.lee-norman.transactions` och `iCloud.com.lee-norman.transactions.staging`: kan inte läsas eller skapas med API-nyckeln. Skapas av Xcode vid första bygget till en riktig enhet (som i Reseppi), eller i Apple Developer → Identifiers → iCloud Containers. Kontrollera att varje App ID bara använder sin egen.
+3. ✅ App Store Connect-apparna Housebalance (6839777894) och Housebalance Staging (6839778243), skapade 2026-11-26: `fastlane ios create_apps`. Apples API kan inte skapa appar (svarar "The resource 'apps' does not allow 'CREATE'"), så lanen loggar in med Apple ID och ber om tvåstegskoden. Måste köras av dig i terminalen.
 4. ☐ Kör staging-appen på en enhet så att schemat skapas i Development. Kontrollera det i CloudKit Console och driftsätt det till staging-containerns Production.
-5. ☐ `fastlane ios staging_beta` och kontrollera att bygget hamnar på Housebalance Staging i TestFlight.
+5. ✅ `fastlane ios staging_beta`: bygge 1 uppladdat 2026-11-26. Kontrollera att det dyker upp under Housebalance Staging → TestFlight efter Apples bearbetning.
 
 fastlane-lanes (API-nyckel: `fastlane/app_store_connect_api_key.json`, git-ignorerad, eller `ASC_API_KEY_PATH`; samma nyckel som Reseppi fungerar):
 

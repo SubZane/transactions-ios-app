@@ -27,34 +27,38 @@ struct HouseholdView: View {
 
     var body: some View {
         List {
-            Section {
-                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-                    Label("Håll koll tillsammans", systemImage: "person.2.fill")
-                        .font(.headline)
-                    Text("Ni ser samma transaktioner och vem som ligger före. Ändringar synkas via iCloud.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.vertical, Theme.Spacing.xs)
-            }
-
-            switch state {
-            case .loading:
-                Section { HStack { Spacer(); ProgressView(); Spacer() } }
-            case .noAccount:
+            Group {
                 Section {
-                    Label("Logga in på iCloud för att dela", systemImage: "icloud.slash")
-                } footer: {
-                    Text("Hushållet delas via iCloud. Logga in i inställningarna på telefonen. Appen fungerar utan iCloud, men utan delning.")
+                    VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                        Label("Håll koll tillsammans", systemImage: "person.2.fill")
+                            .font(.headline)
+                        Text("Ni ser samma transaktioner och vem som ligger före. Ändringar synkas via iCloud.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, Theme.Spacing.xs)
                 }
-            case .loaded(let share):
-                if let membership = session.membership {
-                    joinedSections(share: share, membership: membership)
-                } else {
-                    ownSections(share: share)
+    
+                switch state {
+                case .loading:
+                    Section { HStack { Spacer(); ProgressView(); Spacer() } }
+                case .noAccount:
+                    Section {
+                        Label("Logga in på iCloud för att dela", systemImage: "icloud.slash")
+                    } footer: {
+                        Text("Hushållet delas via iCloud. Logga in i inställningarna på telefonen. Appen fungerar utan iCloud, men utan delning.")
+                    }
+                case .loaded(let share):
+                    if let membership = session.membership {
+                        joinedSections(share: share, membership: membership)
+                    } else {
+                        ownSections(share: share)
+                    }
                 }
             }
+            .warmRows()
         }
+        .warmGroupedBackground()
         .navigationTitle("Hushåll")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }

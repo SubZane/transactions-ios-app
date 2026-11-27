@@ -10,17 +10,21 @@ struct CategoriesView: View {
         let active = categoryStore.categories.filter { !$0.isArchived }
         let archived = categoryStore.categories.filter(\.isArchived)
         List {
-            Section {
-                ForEach(active) { row($0) }
-            } footer: {
-                Text("Du hanterar hushållets kategorier. Din partner kan välja dem men inte ändra dem.")
-            }
-            if !archived.isEmpty {
-                Section("Arkiverade") {
-                    ForEach(archived) { row($0) }
+            Group {
+                Section {
+                    ForEach(active) { row($0) }
+                } footer: {
+                    Text("Du hanterar hushållets kategorier. Din partner kan välja dem men inte ändra dem.")
+                }
+                if !archived.isEmpty {
+                    Section("Arkiverade") {
+                        ForEach(archived) { row($0) }
+                    }
                 }
             }
+            .warmRows()
         }
+        .warmGroupedBackground()
         .navigationTitle("Kategorier")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -72,71 +76,77 @@ private struct CategoryEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    HStack(spacing: Theme.Spacing.m) {
-                        CategoryIcon(category: category, kind: .expense)
-                        TextField("Namn", text: $category.name)
+                Group {
+                    Section {
+                        HStack(spacing: Theme.Spacing.m) {
+                            CategoryIcon(category: category, kind: .expense)
+                            TextField("Namn", text: $category.name)
+                        }
                     }
-                }
-                Section("Färg") {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 8)) {
-                        ForEach(Self.colors, id: \.self) { name in
-                            Button { category.colorName = name } label: {
-                                Circle()
-                                    .fill(Theme.Colors.category(name))
-                                    .frame(width: 28, height: 28)
-                                    .overlay {
-                                        if category.colorName == name {
-                                            Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(.white)
+                    Section("Färg") {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 8)) {
+                            ForEach(Self.colors, id: \.self) { name in
+                                Button { category.colorName = name } label: {
+                                    Circle()
+                                        .fill(Theme.Colors.category(name))
+                                        .frame(width: 28, height: 28)
+                                        .overlay {
+                                            if category.colorName == name {
+                                                Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(.white)
+                                            }
                                         }
-                                    }
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(Text(Theme.Colors.categoryColorName(name)))
+                                .accessibilityAddTraits(category.colorName == name ? .isSelected : [])
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(Text(Theme.Colors.categoryColorName(name)))
-                            .accessibilityAddTraits(category.colorName == name ? .isSelected : [])
                         }
                     }
-                }
-                Section("Symbol") {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: Theme.Spacing.m) {
-                        ForEach(Self.symbols, id: \.self) { symbol in
-                            Button { category.symbolName = symbol } label: {
-                                Image(systemName: symbol)
-                                    .frame(width: 36, height: 36)
-                                    .background(
-                                        category.symbolName == symbol ? Theme.Colors.brand.opacity(0.2) : .clear,
-                                        in: .rect(cornerRadius: 8)
-                                    )
+                    Section("Symbol") {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: Theme.Spacing.m) {
+                            ForEach(Self.symbols, id: \.self) { symbol in
+                                Button { category.symbolName = symbol } label: {
+                                    Image(systemName: symbol)
+                                        .frame(width: 36, height: 36)
+                                        .background(
+                                            category.symbolName == symbol ? Theme.Colors.brand.opacity(0.2) : .clear,
+                                            in: .rect(cornerRadius: 8)
+                                        )
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(Text(symbol))
+                                .accessibilityAddTraits(category.symbolName == symbol ? .isSelected : [])
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(Text(symbol))
-                            .accessibilityAddTraits(category.symbolName == symbol ? .isSelected : [])
                         }
                     }
-                }
-                Section {
-                    Toggle("Kräver beskrivning", isOn: $category.requiresNote)
-                    if !isNew {
-                        Toggle("Arkiverad", isOn: $category.isArchived)
+                    Section {
+                        Toggle("Kräver beskrivning", isOn: $category.requiresNote)
+                        if !isNew {
+                            Toggle("Arkiverad", isOn: $category.isArchived)
+                        }
+                    } footer: {
+                        Text("En arkiverad kategori går inte att välja för nya utgifter, men gamla behåller den.")
                     }
-                } footer: {
-                    Text("En arkiverad kategori går inte att välja för nya utgifter, men gamla behåller den.")
                 }
+                .warmRows()
             }
+            .warmGroupedBackground()
             .navigationTitle(isNew ? "Ny kategori" : "Kategori")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Avbryt", role: .cancel) { dismiss() }
+                    Button(role: .cancel) { dismiss() }
+                        .accessibilityLabel(Text("Avbryt"))
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Spara") {
+                    Button(role: .confirm) {
                         Task {
                             var saved = category
                             saved.name = trimmedName
                             if await categoryStore.save([saved]) { dismiss() }
                         }
                     }
+                    .accessibilityLabel(Text("Spara"))
                     .disabled(trimmedName.isEmpty)
                 }
             }

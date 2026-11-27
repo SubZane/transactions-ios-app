@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The green header with one big number (docs/DESIGN.md, "Header med våg"). The gradient reaches up under the
-/// status bar and ends in a soft wave.
+/// status bar and ends in the pinned bar's dark green, which carries the wave (`TransactionFeed`).
 struct BrandHeader<Content: View>: View {
     @ViewBuilder var content: Content
 
@@ -12,19 +12,26 @@ struct BrandHeader<Content: View>: View {
         .frame(maxWidth: .infinity)
         .padding(.horizontal, Theme.Spacing.l)
         .padding(.top, Theme.Spacing.s)
-        .padding(.bottom, Theme.Spacing.xxl + WaveShape.depth)
+        // The pinned bar follows right after; its reach above itself only shows once it's pinned.
+        .padding(.bottom, Theme.Spacing.m)
         .foregroundStyle(.white)
         .background {
-            LinearGradient(colors: [Theme.Colors.brand, Theme.Colors.brandDeep], startPoint: .top, endPoint: .bottom)
-                .clipShape(WaveShape())
-                .ignoresSafeArea(edges: .top)
+            // Solid dark green at the bottom, where the pinned bar continues it.
+            LinearGradient(
+                stops: [.init(color: Theme.Colors.brand, location: 0), .init(color: Theme.Colors.brandDeep, location: 0.8)],
+                startPoint: .top, endPoint: .bottom
+            )
+            .ignoresSafeArea(edges: .top)
         }
     }
 }
 
-/// The header's lower edge: a gentle wave that's higher on the left, like the concept.
+/// A gentle wave as the lower edge of a green area, higher on the left, like the concept.
 struct WaveShape: Shape {
-    static let depth: CGFloat = 36
+    /// The pinned bar's wave.
+    static let pinnedDepth: CGFloat = 22
+
+    var depth: CGFloat = 36
 
     func path(in rect: CGRect) -> Path {
         var path = Path()
@@ -33,9 +40,9 @@ struct WaveShape: Shape {
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
         path.addLine(to: CGPoint(x: rect.maxX, y: bottom))
         path.addCurve(
-            to: CGPoint(x: rect.minX, y: bottom - Self.depth),
-            control1: CGPoint(x: rect.width * 0.55, y: bottom + Self.depth * 0.2),
-            control2: CGPoint(x: rect.width * 0.35, y: bottom - Self.depth * 1.4)
+            to: CGPoint(x: rect.minX, y: bottom - depth),
+            control1: CGPoint(x: rect.width * 0.55, y: bottom + depth * 0.2),
+            control2: CGPoint(x: rect.width * 0.35, y: bottom - depth * 1.4)
         )
         path.closeSubpath()
         return path
@@ -69,30 +76,10 @@ struct HeaderAmount: View {
     }
 }
 
-/// A capsule button on the green header ("+ Lägg till").
-struct PillButton: View {
-    let title: LocalizedStringKey
-    var systemImage = "plus"
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Label(title, systemImage: systemImage)
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, Theme.Spacing.l)
-                .padding(.vertical, Theme.Spacing.s)
-                .background(.white.opacity(0.22), in: .capsule)
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(.white)
-    }
-}
-
 #Preview {
     ScrollView {
         BrandHeader {
             HeaderAmount(caption: "Skillnad", amount: 1_250, subtitle: "Andreas ligger före")
-            PillButton(title: "Lägg till") {}
         }
     }
     .background(Theme.Colors.background)

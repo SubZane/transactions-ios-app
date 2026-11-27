@@ -233,3 +233,4 @@ struct SwipeSettleTests {
         #expect(!SwipeSettle.isOpen(offset: -width + 60, predictedEnd: 0))
     }
 }
+

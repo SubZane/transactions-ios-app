@@ -24,15 +24,17 @@ Färgerna är uppmätta ungefärligt ur konceptbilden och justeras när de prova
 | `brand` | `#178A51` | Primär grön: header (överkant), valda tillstånd, knappar, aktiv flik |
 | `brandDeep` | `#1A462B` | Headerns gradient (nederkant), vågform |
 | `brandChart` | `#146238` | Staplar och ringar i diagram |
-| `background` | `#F1F5F8` | Skärmbakgrund under headern |
-| `surface` | `#FFFFFF` | Kort och listor |
-| `track` | `#E9EAEA` | Diagrammens bakgrundsspår, avdelare |
+| `background` | sand `#F4EEE4` (mörkt: `#1C1A17`) | Skärmbakgrund under headern, i formulär och listor (`warmGroupedBackground()`) |
+| `surface` | varmvitt `#FFFCF7` (mörkt: `#2A2723`) | Kort, listrader och formulärrader (`warmRows()`) |
+| `wheat` | vetebeige `#E9D7AE` (mörkt: `#D8C397`) | Kontroller på den mörkgröna raden: plusknappen, aktivt filter, vald dag. Mörkgrön text/ikon. |
+| `track` | beige `#EAE2D5` (mörkt: `#3A3631`) | Sökfält, diagrammens bakgrundsspår, avdelare |
 | `textPrimary` | systemets `.primary` | Rubriker, belopp |
 | `textSecondary` | systemets `.secondary` | Datum, hjälptext |
-| `expense` / `withdrawal` | röd / grön (systemets) | Beloppsfärg, som efter webbappens senaste byte |
+| `expense` / `withdrawal` | grön / röd (systemets) | Beloppsfärg i listan, med tecken: utgift `+1 254 kr` (räknas till din fördel), uttag `−2 000 kr` |
 | `memberA` / `memberB` | amber `#f2a600` / aqua `#00b894` (mörkt: `#d28e05` / `#00a888`) | Personfärger i stapel, kort och diagram. Webbappens `#FBBF24`/`#2DD4BF` var för ljusa för diagram och byttes (validerat med dataviz-metoden 2026-11-26). |
 
-- **Mörkt läge:** headern behåller den gröna gradienten (något mörkare), `background` blir systemets grupperade bakgrund och korten `secondarySystemGroupedBackground`.
+- **Varm ton** (beslut 2026-11-27): sand och varmvitt i stället för konceptets kalla grå, även i mörkt läge (varm nästan-svart och varm mörkgrå). Personfärgerna är validerade mot de varma ytorna.
+- **Mörkt läge:** headern behåller den gröna gradienten.
 - **Typografi:** systemtypsnittet (SF Pro) med Dynamic Type. Stora siffror i `.largeTitle`/`.system(size:weight: .bold, design: .rounded)` med `monospacedDigit()` så att de inte hoppar när de ändras.
 - **Hörnradie:** kort 16, listrader i kort 12, pill-knappar kapsel. Ikoner i listor ligger i en rundad ruta på 32×32.
 - **Spacing:** 4-punktsskala (4, 8, 12, 16, 24, 32).
@@ -66,10 +68,10 @@ Konceptet har en platt flikrad med grön markering. På iOS 26+ använder vi **s
 
 ### Header med våg
 
-- Grön `LinearGradient` (`brand` → `brandDeep`) bakom headern, som sträcker sig in under statusraden (`ignoresSafeArea(edges: .top)`).
-- Övergången till innehållet är en `Shape` med mjuk kurva, likt konceptets diagonala våg.
-- När man scrollar krymper headern och siffran flyttar upp i navigationsfältet, så att `BalanceBar` och filtret kan ligga kvar fästa (webbappens sticky-sektion).
-
+- Grön gradient (`brand` → `brandDeep`, helt mörkgrön längst ner) bakom headern, som sträcker sig in under statusraden.
+- Under headern ligger den **fästa raden** (stapeln eller dagremsan, sök, Filter och +) i `brandDeep`, med vågen som nederkant. Headern går sömlöst över i raden. **Plus är det enda sättet att lägga till** (ingen "Lägg till" i headern): vetebeige cirkel. Sök och Filter är halvgenomskinligt glas; Filter blir vetebeige när ett filter är aktivt.
+- Översikt och Mina har inget navigationsfält, så raden fastnar dikt an mot statusraden när man scrollar (som webbappens sticky-sektion). Raden sträcker sig upp under statusraden när den sitter fast. Kontrollerna är vita på det gröna.
+- Listan har egen sandbakgrund; grönt syns bara när man drar ner förbi toppen.
 ## 4. Principer
 
 - **Systemkomponenter först**: `List`, `Form`, `TabView`, `.searchable`, `.sheet`, `DatePicker`. Egna komponenter bara där konceptet tillför något: header, personkort, listrad och diagram.

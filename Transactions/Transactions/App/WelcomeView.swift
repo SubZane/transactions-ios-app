@@ -4,11 +4,12 @@ import SwiftUI
 /// iCloud handles that, just the name the partner will see. Green full screen, like the concept's login.
 struct WelcomeView: View {
     static let completedKey = "hasCompletedWelcome"
+    /// Debug and staging: Inställningar → Felsökning shows the screen again, whatever the name is.
+    static let debugShowAgainKey = "debugShowWelcomeAgain"
 
     @Environment(MemberStore.self) private var memberStore
     @AppStorage(WelcomeView.completedKey) private var hasCompleted = false
     @State private var name = ""
-    @FocusState private var isEditing: Bool
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -28,35 +29,38 @@ struct WelcomeView: View {
                     .font(.body)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.white.opacity(0.85))
+                    // Never cut short when the keyboard takes the space.
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
             VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                 Text("Vad heter du?")
                     .font(.subheadline.weight(.semibold))
-                TextField("", text: $name, prompt: Text("Ditt förnamn").foregroundStyle(.white.opacity(0.6)))
-                    .textContentType(.givenName)
-                    .submitLabel(.done)
-                    .focused($isEditing)
-                    .onSubmit { Task { await finish() } }
-                    .padding(Theme.Spacing.m)
-                    .background(.white.opacity(0.18), in: .rect(cornerRadius: Theme.Radius.row))
+                HStack(spacing: Theme.Spacing.s) {
+                    TextField("", text: $name, prompt: Text("Ditt förnamn").foregroundStyle(.white.opacity(0.6)))
+                        .textContentType(.givenName)
+                        .submitLabel(.done)
+                        .onSubmit { Task { await finish() } }
+                        .padding(Theme.Spacing.m)
+                        .background(.white.opacity(0.18), in: .rect(cornerRadius: Theme.Radius.row))
+                    Button {
+                        Task { await finish() }
+                    } label: {
+                        Image(systemName: "arrow.right")
+                            .font(.headline)
+                            .frame(width: 50, height: 50)
+                            .background(Theme.Colors.wheat, in: .rect(cornerRadius: Theme.Radius.row))
+                            .foregroundStyle(Theme.Colors.brandDeep)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(trimmedName.isEmpty)
+                    .opacity(trimmedName.isEmpty ? 0.5 : 1)
+                    .accessibilityLabel(Text("Kom igång"))
+                }
                 Text("Din partner ser namnet vid dina transaktioner.")
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.75))
             }
-            Button {
-                Task { await finish() }
-            } label: {
-                Text("Kom igång")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, Theme.Spacing.m)
-                    .background(.white, in: .rect(cornerRadius: Theme.Radius.row))
-                    .foregroundStyle(Theme.Colors.brandDeep)
-            }
-            .buttonStyle(.plain)
-            .disabled(trimmedName.isEmpty)
-            .opacity(trimmedName.isEmpty ? 0.6 : 1)
             Text("Har du fått en inbjudan? Öppna länken från din partner, så går du med i hushållet.")
                 .font(.caption)
                 .multilineTextAlignment(.center)
@@ -77,6 +81,7 @@ struct WelcomeView: View {
 
     private func finish() async {
         guard !trimmedName.isEmpty, await memberStore.renameMe(to: trimmedName) else { return }
+        UserDefaults.standard.removeObject(forKey: Self.debugShowAgainKey)
         hasCompleted = true
     }
 }

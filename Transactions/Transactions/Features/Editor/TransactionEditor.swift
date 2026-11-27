@@ -43,82 +43,89 @@ struct TransactionEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    Picker("Typ", selection: $draft.kind) {
-                        Text(TransactionKind.expense.displayName).tag(TransactionKind.expense)
-                        Text(TransactionKind.withdrawal.displayName).tag(TransactionKind.withdrawal)
+                Group {
+                    Section {
+                        Picker("Typ", selection: $draft.kind) {
+                            Text(TransactionKind.expense.displayName).tag(TransactionKind.expense)
+                            Text(TransactionKind.withdrawal.displayName).tag(TransactionKind.withdrawal)
+                        }
+                        .pickerStyle(.segmented)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
                     }
-                    .pickerStyle(.segmented)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                }
-
-                Section {
-                    HStack {
-                        TextField("0", text: $draft.amountText)
-                            .keyboardType(.numberPad)
-                            .focused($focusedField, equals: .amount)
-                            .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                            .monospacedDigit()
-                        Text("kr")
-                            .font(.title2.weight(.semibold))
-                            .foregroundStyle(.secondary)
+    
+                    Section {
+                        HStack {
+                            TextField("0", text: $draft.amountText)
+                                .keyboardType(.numberPad)
+                                .focused($focusedField, equals: .amount)
+                                .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                                .monospacedDigit()
+                            Text("kr")
+                                .font(.title2.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel(Text("Belopp i kronor"))
+                    } header: {
+                        Text("Belopp")
+                    } footer: {
+                        errorText(for: [.amountMissing, .amountInvalid, .amountTooSmall])
                     }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel(Text("Belopp i kronor"))
-                } header: {
-                    Text("Belopp")
-                } footer: {
-                    errorText(for: [.amountMissing, .amountInvalid, .amountTooSmall])
-                }
-
-                Section {
-                    if draft.kind == .expense {
-                        Picker("Kategori", selection: $draft.categoryID) {
-                            Text("Välj kategori").tag(String?.none)
-                            ForEach(categoryStore.pickerCategories(including: original?.categoryID)) { category in
-                                Label(category.name, systemImage: category.symbolName).tag(Optional(category.id))
+    
+                    Section {
+                        if draft.kind == .expense {
+                            Picker("Kategori", selection: $draft.categoryID) {
+                                Text("Välj kategori").tag(String?.none)
+                                ForEach(categoryStore.pickerCategories(including: original?.categoryID)) { category in
+                                    Label(category.name, systemImage: category.symbolName).tag(Optional(category.id))
+                                }
+                            }
+                        }
+                        DatePicker("Datum", selection: dateBinding, displayedComponents: .date)
+                    } footer: {
+                        if draft.kind == .expense {
+                            if categoryStore.pickerCategories().isEmpty {
+                                Text(categoryStore.canManage ? "Lägg till kategorier under Inställningar." : "Kategorierna hämtas från hushållet.")
+                            } else {
+                                errorText(for: [.categoryMissing])
                             }
                         }
                     }
-                    DatePicker("Datum", selection: dateBinding, displayedComponents: .date)
-                } footer: {
-                    if draft.kind == .expense {
-                        if categoryStore.pickerCategories().isEmpty {
-                            Text(categoryStore.canManage ? "Lägg till kategorier under Inställningar." : "Kategorierna hämtas från hushållet.")
-                        } else {
-                            errorText(for: [.categoryMissing])
+    
+                    Section {
+                        TextField(notePlaceholder, text: $draft.note, axis: .vertical)
+                            .lineLimit(2...5)
+                            .focused($focusedField, equals: .note)
+                    } header: {
+                        Text(noteIsRequired ? "Beskrivning (krävs)" : "Beskrivning")
+                    } footer: {
+                        if hasTriedToSave, let error = errors.first(where: { if case .noteRequired = $0 { true } else { false } }) {
+                            Text(error.message).foregroundStyle(.red)
+                        }
+                    }
+    
+                    if original != nil {
+                        Section {
+                            Button("Ta bort transaktionen", role: .destructive) { isConfirmingDelete = true }
+                                .frame(maxWidth: .infinity)
                         }
                     }
                 }
-
-                Section {
-                    TextField(notePlaceholder, text: $draft.note, axis: .vertical)
-                        .lineLimit(2...5)
-                        .focused($focusedField, equals: .note)
-                } header: {
-                    Text(noteIsRequired ? "Beskrivning (krävs)" : "Beskrivning")
-                } footer: {
-                    if hasTriedToSave, let error = errors.first(where: { if case .noteRequired = $0 { true } else { false } }) {
-                        Text(error.message).foregroundStyle(.red)
-                    }
-                }
-
-                if original != nil {
-                    Section {
-                        Button("Ta bort transaktionen", role: .destructive) { isConfirmingDelete = true }
-                            .frame(maxWidth: .infinity)
-                    }
-                }
+                .warmRows()
             }
+            .warmGroupedBackground()
             .navigationTitle(original == nil ? "Ny transaktion" : "Redigera")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Avbryt", role: .cancel) { dismiss() }
+                    // The system's X and checkmark (iOS 26 button roles); the words stay for VoiceOver.
+                    Button(role: .cancel) { dismiss() }
+                        .accessibilityLabel(Text("Avbryt"))
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Spara") { Task { await save() } }
+                    Button(role: .confirm) { Task { await save() } }
+                        .accessibilityLabel(Text("Spara"))
                         .disabled(isSaving)
                 }
             }

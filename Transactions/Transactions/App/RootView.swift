@@ -7,6 +7,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(MemberStore.self) private var memberStore
     @AppStorage(WelcomeView.completedKey) private var hasCompletedWelcome = false
+    @AppStorage(WelcomeView.debugShowAgainKey) private var showsWelcomeAgain = false
     @State private var tab = RootView.initialTab
 
     enum AppTab: String { case overview, mine, statistics, settings }
@@ -72,10 +73,12 @@ struct RootView: View {
     /// Once, in the user's own household, until they've given their name. Someone who joined a household chose
     /// their name on the join screen; someone who already renamed themselves skips it.
     private var showsWelcome: Bool {
-        guard dependencies.isLoaded, dependencies.membership == nil, !hasCompletedWelcome else { return false }
+        guard dependencies.isLoaded, dependencies.membership == nil else { return false }
         #if DEBUG || STAGING
+        if showsWelcomeAgain { return true }
         if ExampleData.isRequestedAtLaunch { return false }
         #endif
+        guard !hasCompletedWelcome else { return false }
         return memberStore.me?.displayName == String(localized: "Jag")
     }
 }

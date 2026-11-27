@@ -11,17 +11,21 @@ enum Theme {
         static let brandDeep = Color(red: 0x1A / 255, green: 0x46 / 255, blue: 0x2B / 255)
         /// Bars and rings in charts.
         static let brandChart = Color(red: 0x14 / 255, green: 0x62 / 255, blue: 0x38 / 255)
-        /// Screen background under the header.
-        static let background = Color(uiColor: .systemGroupedBackground)
-        /// Cards and lists.
-        static let surface = Color(uiColor: .secondarySystemGroupedBackground)
-        /// Chart tracks and dividers.
-        static let track = Color(uiColor: .systemFill)
+        /// Screen background under the header: warm sand, a warm near-black in dark mode (docs/DESIGN.md).
+        static let background = adaptive(light: 0xF4EEE4, dark: 0x1C1A17)
+        /// Cards, list rows and form rows: warm white, a warm dark grey in dark mode.
+        static let surface = adaptive(light: 0xFFFCF7, dark: 0x2A2723)
+        /// Warm wheat for controls on the dark green bar (the add button, an active filter, the selected day): it
+        /// echoes the sand background and stands out on the green without the glare of white. Dark green on top.
+        static let wheat = adaptive(light: 0xE9D7AE, dark: 0xD8C397)
+        /// Search field, chart tracks and dividers: beige.
+        static let track = adaptive(light: 0xEAE2D5, dark: 0x3A3631)
         /// Text inks as concrete colours, for places where a hierarchical style would pick up the tint (chart axes).
         static let primaryText = Color(uiColor: .label)
         static let secondaryText = Color(uiColor: .secondaryLabel)
-        static let expense = Color.red
-        static let withdrawal = Color.green
+        /// Expenses count in your favour: green, with "+". Withdrawals count against: red, with "−".
+        static let expense = Color.green
+        static let withdrawal = Color.red
 
         /// Member colours: amber and aqua, the web app's identities stepped so they pass the dataviz checks
         /// (lightness band, colour-blind separation) on both surfaces. Light: #f2a600, #00b894. Dark: #d28e05, #00a888.
@@ -30,7 +34,7 @@ enum Theme {
             adaptive(light: 0x00B894, dark: 0x00A888),
         ]
 
-        private static func adaptive(light: UInt32, dark: UInt32) -> Color {
+        static func adaptive(light: UInt32, dark: UInt32) -> Color {
             Color(uiColor: UIColor { traits in
                 let hex = traits.userInterfaceStyle == .dark ? dark : light
                 return UIColor(
@@ -86,5 +90,19 @@ enum Theme {
     enum Radius {
         static let card: CGFloat = 16
         static let row: CGFloat = 12
+    }
+}
+
+extension View {
+    /// The warm background behind a `Form` or `List`, instead of the system's cool grey. Rows get the surface
+    /// colour through `warmRows()`.
+    func warmGroupedBackground() -> some View {
+        scrollContentBackground(.hidden)
+            .background(Theme.Colors.background)
+    }
+
+    /// Warm row backgrounds for the rows (or sections) it's applied to.
+    func warmRows() -> some View {
+        listRowBackground(Theme.Colors.surface)
     }
 }
