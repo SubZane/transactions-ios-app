@@ -10,7 +10,7 @@ Senast uppdaterad: 2026-11-26
 
 ## 1. Känsla
 
-- **Lugn, trygg, "bank".** Djupgrön som bärande färg, mycket luft och vita kort på ljusgrå bakgrund.
+- **Lugn, trygg, "bank".** Djupgrön som bärande färg, mycket luft och ljusa kort på varm sandbakgrund.
 - **En stor siffra i fokus.** Varje huvudskärm har *en* viktig siffra högst upp i den gröna headern (i konceptet saldot "4056.56 $", hos oss skillnaden mellan er).
 - **Mjuka former:** rundade kort, kapselformade staplar och pill-knappar, och en mjuk våg där den gröna headern möter innehållet.
 - **Tydlig hierarki i listor:** rubrik i fetstil, datum litet och grått under, belopp högerställt och fett.
@@ -43,8 +43,8 @@ Färgerna är uppmätta ungefärligt ur konceptbilden och justeras när de prova
 
 | Konceptskärm | Hos oss | Anpassning |
 | --- | --- | --- |
-| **Login** (grön helskärm) | **Välkommen / Gå med i hushåll** | Inget lösenord, för iCloud sköter identiteten. Samma gröna helskärm med logotyp, kort förklaring och en vit knapp ("Kom igång" / "Gå med i Andreas hushåll"). Används också för iCloud saknas. |
-| **Home** (saldo + Last transactions) | **Översikt** | Den stora siffran är *skillnaden* ("1 250 kr") med text under ("Andreas ligger före" / "Ni är jämna"). Pill-knappen "+ Lägg till" i headern. Under vågen: `BalanceBar` och sedan "Senaste transaktioner" med "Filter" till höger, som i konceptet. |
+| **Login** (grön helskärm) | **Välkommen / Gå med i hushåll** | Inget lösenord, för iCloud sköter identiteten. Grön helskärm med logotyp, kort förklaring, namnfält och en vetebeige pilknapp ("Kom igång"). Att gå med i ett hushåll är ett formulär med namn och "Gå med". |
+| **Home** (saldo + Last transactions) | **Översikt** | Den stora siffran är *skillnaden* ("1 250 kr") med text under ("Andreas ligger före" / "Ni är jämna"). I den fästa raden: `BalanceBar`, en dragkampsstapel där mitten är jämnt och en stapel i ledarens färg växer från mitten mot den som ligger före. Utslaget är skillnaden delad med båda nettona tillsammans (kvadratroten, så små skillnader syns). Det stämmer även med negativt netto. |
 | **Cards** (kortkarusell + lista) | **Personkort** överst i Översikt eller i Mina | Karusell med ett kort per person (`memberA`/`memberB`-färg) som visar netto, utgifter och uttag. Sidindikator med prickar. Webbappens två `UserBalanceCard` blir alltså svepbara kort. "Delete"-pillen används inte; borttagning sker med svep i listan. |
 | **Statistics** (staplar + ringar) | **Statistik** | Swift Charts: grupperade staplar per månad och person, och liggande staplar per kategori i stället för ringar (lättare att jämföra storlekar). Nyckeltal överst som i konceptet. |
 | **Search** (dagremsa + kortlista) | Sök via `.searchable` och dagremsa i **Mina** | Veckoremsan med vald dag i grön ruta används som snabbfilter per dag/vecka i transaktionslistan. Ingen egen sökflik: sök ligger i listan. |
@@ -75,6 +75,6 @@ Konceptet har en platt flikrad med grön markering. På iOS 26+ använder vi **s
 ## 4. Principer
 
 - **Systemkomponenter först**: `List`, `Form`, `TabView`, `.searchable`, `.sheet`, `DatePicker`. Egna komponenter bara där konceptet tillför något: header, personkort, listrad och diagram.
-- **Tillgänglighet:** belopp läses upp som "minus 254 kronor, utgift". Färg är aldrig enda bäraren av information (utgift/uttag har också tecken eller ikon). Kontrasten mellan vit text och `brand` ska klara WCAG AA (mät med verkliga värden).
-- **Komponenter att bygga** (`DesignSystem/`): `BrandHeader`, `WaveShape`, `MemberBalanceCard`, `BalanceBar`, `TransactionRow`, `CategoryIcon`, `PillButton`, `DayStrip`, `SectionHeader` (titel + åtgärd till höger, som "Filter" och "2/3").
+- **Tillgänglighet:** belopp läses upp med typ ("Utgift, Livsmedel, 254 kr"). Färg är aldrig enda bäraren av information: utgift har `+`, uttag `−` och en egen ikon. Kontrasten mellan vit text och `brand` ska klara WCAG AA (mät med verkliga värden).
+- **Komponenter att bygga** (`DesignSystem/`): `BrandHeader`, `WaveShape`, `MemberBalanceCard`, `BalanceBar` med `TugOfWarBar`, `TransactionRow`, `CategoryIcon`, `DayStrip`, `SectionHeader` (titel + åtgärd till höger, som "Filter" och "2/3").
 - Alla komponenter får `#Preview` i ljust och mörkt läge, och med stor textstorlek.

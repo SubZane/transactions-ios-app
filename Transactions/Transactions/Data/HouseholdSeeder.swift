@@ -32,7 +32,8 @@ struct HouseholdSeeder {
         if role == .owner {
             try await seedCategories()
             if try await repositories.householdSettings.fetch() == nil {
-                try await repositories.householdSettings.save(HouseholdSettings())
+                // The phone's currency to start with; the welcome screen lets the user pick another.
+                try await repositories.householdSettings.save(HouseholdSettings(currencyCode: Currency.suggested))
             }
         }
         try await seedMember()

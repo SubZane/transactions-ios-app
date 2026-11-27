@@ -1,5 +1,6 @@
 import CloudKit
 import Foundation
+import Observation
 import OSLog
 
 /// Syncs the household's zone in one CloudKit database with `CKSyncEngine` (docs/PLAN.md, 3.2). Ported from
@@ -11,6 +12,29 @@ import OSLog
 /// Local changes are sent right away (`enqueue`). Otherwise the engine fetches and sends by itself: at launch, on
 /// CloudKit's silent pushes and when the network comes back. Without iCloud it just waits; the app works locally,
 /// and everything is sent once an account is signed in.
+/// When the household last synced, and whether changes are waiting to be sent, for Inställningar → Synk.
+@Observable
+final class SyncStatus {
+    private(set) var lastSync: Date?
+    private(set) var hasPendingChanges = false
+    @ObservationIgnored private let defaultsKey: String
+
+    init(key: String) {
+        defaultsKey = "lastSync." + key
+        lastSync = UserDefaults.standard.object(forKey: defaultsKey) as? Date
+    }
+
+    func didSync(pending: Bool) {
+        lastSync = .now
+        hasPendingChanges = pending
+        UserDefaults.standard.set(lastSync, forKey: defaultsKey)
+    }
+
+    func update(pending: Bool) {
+        if hasPendingChanges != pending { hasPendingChanges = pending }
+    }
+}
+
 final class CloudSyncEngine: CloudChangeQueue {
     #if STAGING
     static let containerIdentifier = "iCloud.com.lee-norman.transactions.staging"
@@ -47,6 +71,7 @@ final class CloudSyncEngine: CloudChangeQueue {
     /// A joined household is gone: the owner stopped sharing, removed the user, or the user signed out (phase 4).
     var onHouseholdRemoved: (() async -> Void)?
 
+    let status: SyncStatus
     private let scope: Scope
     private let local: CloudLocalStore
     private let errors: AppErrorCenter
@@ -61,6 +86,7 @@ final class CloudSyncEngine: CloudChangeQueue {
         self.scope = scope
         self.local = local
         self.errors = errors
+        status = SyncStatus(key: scope.stateURL.deletingPathExtension().lastPathComponent + "-" + scope.zoneID.ownerName)
     }
 
     func start() {
@@ -110,6 +136,7 @@ final class CloudSyncEngine: CloudChangeQueue {
             case .delete: .deleteRecord(id)
             }
         })
+        status.update(pending: true)
         return true
     }
 
@@ -185,8 +212,10 @@ final class CloudSyncEngine: CloudChangeQueue {
                 log.error("Couldn't create zone \(failure.zone.zoneID.zoneName, privacy: .public): \(failure.error, privacy: .public)")
             }
 
-        case .willFetchChanges, .willFetchRecordZoneChanges, .didFetchRecordZoneChanges, .didFetchChanges,
-             .willSendChanges, .didSendChanges:
+        case .didFetchChanges, .didSendChanges:
+            status.didSync(pending: !syncEngine.state.pendingRecordZoneChanges.isEmpty)
+
+        case .willFetchChanges, .willFetchRecordZoneChanges, .didFetchRecordZoneChanges, .willSendChanges:
             break
 
         @unknown default:
@@ -242,9 +271,11 @@ final class CloudSyncEngine: CloudChangeQueue {
                 retry.append(.save(name))
 
             case .unknownItem:
-                // Deleted in iCloud meanwhile: send it as a new record.
-                local.forgetSystemFields(for: record.recordID)
-                retry.append(.save(name))
+                // Someone deleted it in iCloud while it was changed here. Deleting wins, so a removed transaction
+                // never comes back; the owner's categories and settings are sent again (`applyDeletions`).
+                let outcome = local.applyDeletions([(record.recordID, record.recordType)])
+                retry += outcome.reupload
+                changed.formUnion(outcome.changed)
 
             case .quotaExceeded:
                 retry.append(.save(name))
@@ -281,9 +312,15 @@ final class CloudSyncEngine: CloudChangeQueue {
         await onRemoteChange?(changed)
     }
 
-    fileprivate func record(for recordID: CKRecord.ID, from syncEngine: CKSyncEngine) -> CKRecord? {
-        guard syncEngine === engine else { return nil }
-        return local.record(for: recordID)
+    /// Records per batch, below CloudKit's limit of 400 per request.
+    nonisolated static let batchSize = 350
+
+    fileprivate func records(for changes: [CKSyncEngine.PendingRecordZoneChange], from syncEngine: CKSyncEngine) -> [CKRecord.ID: CKRecord] {
+        guard syncEngine === engine else { return [:] }
+        let ids = changes.compactMap { change -> CKRecord.ID? in
+            if case .saveRecord(let id) = change { id } else { nil }
+        }
+        return local.records(for: ids)
     }
 
     // MARK: State
@@ -319,9 +356,13 @@ extension CloudSyncEngine: CKSyncEngineDelegate {
         let scope = context.options.scope
         let pending = syncEngine.state.pendingRecordZoneChanges.filter { scope.contains($0) }
         guard !pending.isEmpty else { return nil }
+        // A batch holds a few hundred records; the rest go in the next. Their rows are read in one go per kind of
+        // data instead of per record (docs/ANALYS.md, P1).
+        let slice = Array(pending.prefix(Self.batchSize))
+        let records = await self.records(for: slice, from: syncEngine)
         // A pending save whose row is gone (or that this device may not send) gets `nil` and is dropped.
-        return await CKSyncEngine.RecordZoneChangeBatch(pendingChanges: pending) { recordID in
-            await self.record(for: recordID, from: syncEngine)
+        return await CKSyncEngine.RecordZoneChangeBatch(pendingChanges: slice) { recordID in
+            records[recordID]
         }
     }
 }

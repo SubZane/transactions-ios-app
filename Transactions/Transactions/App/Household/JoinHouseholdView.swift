@@ -89,7 +89,7 @@ struct JoinHouseholdView: View {
     private func loadSummary() async {
         if name.isEmpty {
             name = invitation.suggestedName
-            if name.isEmpty, let me = session.dependencies?.memberStore.me, me.displayName != String(localized: "Jag") {
+            if name.isEmpty, let me = session.dependencies?.memberStore.me, !me.hasDefaultName {
                 name = me.displayName
             }
         }

@@ -8,8 +8,10 @@ struct WelcomeView: View {
     static let debugShowAgainKey = "debugShowWelcomeAgain"
 
     @Environment(MemberStore.self) private var memberStore
+    @Environment(HouseholdSettingsStore.self) private var settingsStore
     @AppStorage(WelcomeView.completedKey) private var hasCompleted = false
     @State private var name = ""
+    @State private var currency = Currency.suggested
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -60,6 +62,22 @@ struct WelcomeView: View {
                 Text("Din partner ser namnet vid dina transaktioner.")
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.75))
+                // One currency for the household; it can be changed later in Inställningar.
+                Menu {
+                    Picker("Valuta", selection: $currency) {
+                        ForEach(Currency.choices(including: currency), id: \.self) { code in
+                            Text(Currency.name(of: code)).tag(code)
+                        }
+                    }
+                } label: {
+                    HStack(spacing: Theme.Spacing.xs) {
+                        Text("Valuta: \(currency)")
+                        Image(systemName: "chevron.up.chevron.down").font(.caption2)
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.Colors.wheat)
+                }
+                .padding(.top, Theme.Spacing.s)
             }
             Text("Har du fått en inbjudan? Öppna länken från din partner, så går du med i hushållet.")
                 .font(.caption)
@@ -77,10 +95,12 @@ struct WelcomeView: View {
         .preferredColorScheme(.dark)
         .statusBarStyle(.lightContent)
         .sensoryFeedback(.success, trigger: hasCompleted)
+        .onAppear { currency = settingsStore.currencyCode }
     }
 
     private func finish() async {
         guard !trimmedName.isEmpty, await memberStore.renameMe(to: trimmedName) else { return }
+        await settingsStore.setCurrency(currency)
         UserDefaults.standard.removeObject(forKey: Self.debugShowAgainKey)
         hasCompleted = true
     }

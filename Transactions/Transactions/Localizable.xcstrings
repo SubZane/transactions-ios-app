@@ -55,6 +55,16 @@
     "%@, %@": {
       "shouldTranslate": false
     },
+    "%@s transaktioner flyttas till %@, och %@ tas bort.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@'s transactions move to %2$@, and %3$@ is removed."
+          }
+        }
+      }
+    },
     "%lld": {
       "shouldTranslate": false
     },
@@ -271,12 +281,42 @@
         }
       }
     },
+    "Beloppet får vara högst %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The amount can be at most %@."
+          }
+        }
+      }
+    },
+    "Beloppet måste vara minst %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The amount must be at least %@."
+          }
+        }
+      }
+    },
     "Beloppet måste vara minst %lld kr.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "The amount must be at least %lld kr."
+          }
+        }
+      }
+    },
+    "Beloppet ska vara ett heltal.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The amount must be a whole number."
           }
         }
       }
@@ -367,6 +407,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Blue"
+          }
+        }
+      }
+    },
+    "Borttagen: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleted: %@"
           }
         }
       }
@@ -561,12 +611,32 @@
         }
       }
     },
+    "Du har inte behörighet. Be den som delar hushållet att bjuda in dig igen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You don't have access. Ask whoever shares the household to invite you again."
+          }
+        }
+      }
+    },
     "Du lämnar hushållet du är med i nu.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "You'll leave the household you're in now."
+          }
+        }
+      }
+    },
+    "Du är inte inloggad på iCloud. Logga in i inställningarna på telefonen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're not signed in to iCloud. Sign in in the phone's Settings."
           }
         }
       }
@@ -680,6 +750,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Filter: %@"
+          }
+        }
+      }
+    },
+    "Fortsätt redigera": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep editing"
+          }
+        }
+      }
+    },
+    "Från webbappen, inte kopplad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From the web app, not claimed"
           }
         }
       }
@@ -843,6 +933,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The household is shared through iCloud. Sign in in the phone's Settings. The app works without iCloud, but without sharing."
+          }
+        }
+      }
+    },
+    "Hushållet finns inte längre i iCloud.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The household is no longer in iCloud."
           }
         }
       }
@@ -1027,6 +1127,26 @@
         }
       }
     },
+    "Ingen internetanslutning.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No internet connection."
+          }
+        }
+      }
+    },
+    "Ingen kontakt med iCloud just nu. Försök igen om en stund.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't reach iCloud right now. Try again in a moment."
+          }
+        }
+      }
+    },
     "Ingen statistik än": {
       "localizations": {
         "en": {
@@ -1063,6 +1183,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Not available right now"
+          }
+        }
+      }
+    },
+    "Inte än": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not yet"
           }
         }
       }
@@ -1207,6 +1337,16 @@
         }
       }
     },
+    "Kunde inte läsa hushållets inställningar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't read the household's settings"
+          }
+        }
+      }
+    },
     "Kunde inte läsa kategorierna": {
       "localizations": {
         "en": {
@@ -1233,6 +1373,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't read the transactions"
+          }
+        }
+      }
+    },
+    "Kunde inte slå ihop": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't merge"
           }
         }
       }
@@ -1277,12 +1427,32 @@
         }
       }
     },
+    "Kunde inte spara valutan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save the currency"
+          }
+        }
+      }
+    },
     "Kunde inte ta bort transaktionen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't delete the transaction"
+          }
+        }
+      }
+    },
+    "Lades till av %@. Bara %@ kan ändra den.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added by %1$@. Only %2$@ can change it."
           }
         }
       }
@@ -1636,6 +1806,16 @@
     "Person": {
       "shouldTranslate": false
     },
+    "Personer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "People"
+          }
+        }
+      }
+    },
     "Redigera": {
       "localizations": {
         "en": {
@@ -1716,6 +1896,26 @@
         }
       }
     },
+    "Saldot jämför två personer. Finns det fler, till exempel en tidigare partner eller en person från webbappen som ingen har kopplat, slår du ihop dem här. Transaktionerna flyttas med.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The balance compares two people. If there are more, like an earlier partner or someone from the web app nobody has claimed, merge them here. Their transactions move along."
+          }
+        }
+      }
+    },
+    "Senast synkad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last synced"
+          }
+        }
+      }
+    },
     "Shopping": {
       "shouldTranslate": false
     },
@@ -1735,6 +1935,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Difference"
+          }
+        }
+      }
+    },
+    "Släng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        }
+      }
+    },
+    "Släng ändringarna?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard changes?"
+          }
+        }
+      }
+    },
+    "Slå ihop": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merge"
+          }
+        }
+      }
+    },
+    "Slå ihop %@ med %@?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merge %1$@ with %2$@?"
+          }
+        }
+      }
+    },
+    "Slå ihop %@ med…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merge %@ with…"
+          }
+        }
+      }
+    },
+    "Slå ihop med…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merge with…"
           }
         }
       }
@@ -1865,6 +2125,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete the transaction?"
+          }
+        }
+      }
+    },
+    "Transaktion": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transaction"
           }
         }
       }
@@ -2019,6 +2289,46 @@
         }
       }
     },
+    "Valuta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Currency"
+          }
+        }
+      }
+    },
+    "Valuta: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Currency: %@"
+          }
+        }
+      }
+    },
+    "Valutan gäller hela hushållet. Beloppen räknas inte om när du byter.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The currency applies to the whole household. Amounts aren't converted when you change it."
+          }
+        }
+      }
+    },
+    "Valutan väljs av hushållets ägare.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The household's owner chooses the currency."
+          }
+        }
+      }
+    },
     "Vem är vem": {
       "localizations": {
         "en": {
@@ -2152,6 +2462,16 @@
     "iCloud": {
       "shouldTranslate": false
     },
+    "iCloud är fullt. Frigör utrymme eller uppgradera lagringen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud is full. Free up space or upgrade your storage."
+          }
+        }
+      }
+    },
     "kind.withdrawal": {
       "localizations": {
         "en": {
@@ -2194,12 +2514,32 @@
         }
       }
     },
+    "Ändringar väntar på att skickas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes waiting to be sent"
+          }
+        }
+      }
+    },
     "Är du %@ från webbappen?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Are you %@ from the web app?"
+          }
+        }
+      }
+    },
+    "Ångra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
           }
         }
       }

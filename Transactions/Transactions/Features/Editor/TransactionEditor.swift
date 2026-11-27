@@ -7,6 +7,7 @@ struct TransactionEditor: View {
     let route: EditorRoute
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppDependencies.self) private var dependencies
     @Environment(TransactionStore.self) private var transactionStore
     @Environment(CategoryStore.self) private var categoryStore
     @Environment(MemberStore.self) private var memberStore
@@ -16,6 +17,7 @@ struct TransactionEditor: View {
     @State private var hasTriedToSave = false
     @State private var isSaving = false
     @State private var isConfirmingDelete = false
+    @State private var isConfirmingDiscard = false
     @FocusState private var focusedField: Field?
 
     private enum Field { case amount, note }
@@ -30,6 +32,15 @@ struct TransactionEditor: View {
 
     private var original: Transaction? {
         if case .edit(let transaction) = route { transaction } else { nil }
+    }
+
+    /// Someone else's transaction: shown, but only they can change it (docs/ANALYS.md, U3).
+    private var isReadOnly: Bool {
+        original.map { !dependencies.canEdit($0) } ?? false
+    }
+
+    private var authorName: String {
+        original?.memberID.flatMap { memberStore.byID[$0]?.displayName } ?? String(localized: "Okänd")
     }
 
     private var errors: [TransactionValidationError] {
@@ -61,16 +72,16 @@ struct TransactionEditor: View {
                                 .focused($focusedField, equals: .amount)
                                 .font(.system(.largeTitle, design: .rounded, weight: .bold))
                                 .monospacedDigit()
-                            Text("kr")
+                            Text(Formatters.currencySymbol())
                                 .font(.title2.weight(.semibold))
                                 .foregroundStyle(.secondary)
                         }
                         .accessibilityElement(children: .combine)
-                        .accessibilityLabel(Text("Belopp i kronor"))
+                        .accessibilityLabel(Text("Belopp"))
                     } header: {
                         Text("Belopp")
                     } footer: {
-                        errorText(for: [.amountMissing, .amountInvalid, .amountTooSmall])
+                        errorText(for: [.amountMissing, .amountInvalid, .amountTooSmall, .amountTooLarge])
                     }
     
                     Section {
@@ -82,7 +93,8 @@ struct TransactionEditor: View {
                                 }
                             }
                         }
-                        DatePicker("Datum", selection: dateBinding, displayedComponents: .date)
+                        // Not in the future: the balance would count it, but the statistics end today.
+                        DatePicker("Datum", selection: dateBinding, in: ...Date.now, displayedComponents: .date)
                     } footer: {
                         if draft.kind == .expense {
                             if categoryStore.pickerCategories().isEmpty {
@@ -105,7 +117,7 @@ struct TransactionEditor: View {
                         }
                     }
     
-                    if original != nil {
+                    if original != nil, !isReadOnly {
                         Section {
                             Button("Ta bort transaktionen", role: .destructive) { isConfirmingDelete = true }
                                 .frame(maxWidth: .infinity)
@@ -113,20 +125,38 @@ struct TransactionEditor: View {
                     }
                 }
                 .warmRows()
+                .disabled(isReadOnly)
+
+                if isReadOnly {
+                    Section {
+                        Label("Lades till av \(authorName). Bara \(authorName) kan ändra den.", systemImage: "lock")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .warmRows()
+                }
             }
             .warmGroupedBackground()
-            .navigationTitle(original == nil ? "Ny transaktion" : "Redigera")
+            .navigationTitle(original == nil ? "Ny transaktion" : isReadOnly ? "Transaktion" : "Redigera")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     // The system's X and checkmark (iOS 26 button roles); the words stay for VoiceOver.
-                    Button(role: .cancel) { dismiss() }
-                        .accessibilityLabel(Text("Avbryt"))
+                    Button(role: .cancel) {
+                        if draft == initialDraft { dismiss() } else { isConfirmingDiscard = true }
+                    }
+                    .accessibilityLabel(Text("Avbryt"))
+                    .confirmationDialog("Släng ändringarna?", isPresented: $isConfirmingDiscard, titleVisibility: .visible) {
+                        Button("Släng", role: .destructive) { dismiss() }
+                        Button("Fortsätt redigera", role: .cancel) {}
+                    }
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(role: .confirm) { Task { await save() } }
-                        .accessibilityLabel(Text("Spara"))
-                        .disabled(isSaving)
+                if !isReadOnly {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(role: .confirm) { Task { await save() } }
+                            .accessibilityLabel(Text("Spara"))
+                            .disabled(isSaving)
+                    }
                 }
             }
             .confirmationDialog("Ta bort transaktionen?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {

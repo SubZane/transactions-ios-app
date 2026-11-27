@@ -8,6 +8,7 @@ struct SettingsView: View {
     @Environment(MemberStore.self) private var memberStore
     @Environment(CategoryStore.self) private var categoryStore
     @Environment(TransactionStore.self) private var transactionStore
+    @Environment(HouseholdSettingsStore.self) private var settingsStore
     @State private var name = ""
     @State private var accountStatus: CKAccountStatus?
     @FocusState private var isEditingName: Bool
@@ -44,6 +45,17 @@ struct SettingsView: View {
                         }
                         if categoryStore.canManage {
                             NavigationLink {
+                                MembersView()
+                            } label: {
+                                LabeledContent {
+                                    if memberStore.members.count > 2 {
+                                        Text("\(memberStore.members.count)").foregroundStyle(.orange)
+                                    }
+                                } label: {
+                                    Label("Personer", systemImage: "person.crop.circle")
+                                }
+                            }
+                            NavigationLink {
                                 CategoriesView()
                             } label: {
                                 Label("Kategorier", systemImage: "tag")
@@ -57,15 +69,37 @@ struct SettingsView: View {
                             Label("Kategorierna hanteras av hushållets ägare", systemImage: "tag")
                                 .foregroundStyle(.secondary)
                         }
+                        if settingsStore.canManage {
+                            Picker(selection: Binding(
+                                get: { settingsStore.currencyCode },
+                                set: { code in Task { await settingsStore.setCurrency(code) } }
+                            )) {
+                                ForEach(Currency.choices(including: settingsStore.currencyCode), id: \.self) { code in
+                                    Text(Currency.name(of: code)).tag(code)
+                                }
+                            } label: {
+                                Label("Valuta", systemImage: "banknote")
+                            }
+                        } else {
+                            LabeledContent {
+                                Text(Currency.name(of: settingsStore.currencyCode))
+                            } label: {
+                                Label("Valuta", systemImage: "banknote")
+                            }
+                        }
                     } header: {
                         Text("Hushåll")
+                    } footer: {
+                        Text(settingsStore.canManage
+                             ? "Valutan gäller hela hushållet. Beloppen räknas inte om när du byter."
+                             : "Valutan väljs av hushållets ägare.")
                     }
     
                     Section {
                         ShareLink(
                             item: CSVFile(
-                                data: CSVExport.data(transactionStore.transactions, categories: categoryStore.byID, members: memberStore.byID),
-                                name: "Housebalance \(Day.today.string).csv"
+                                transactions: transactionStore.transactions, categories: categoryStore.byID,
+                                members: memberStore.byID, name: "Housebalance \(Day.today.string).csv"
                             ),
                             preview: SharePreview(Text("Transaktioner (CSV)"))
                         ) {
@@ -78,6 +112,20 @@ struct SettingsView: View {
     
                     Section {
                         LabeledContent("iCloud", value: iCloudText)
+                        if let status = dependencies.cloudSyncEngine?.status, accountStatus == .available {
+                            LabeledContent("Senast synkad") {
+                                if let lastSync = status.lastSync {
+                                    Text(lastSync, format: .relative(presentation: .named))
+                                } else {
+                                    Text("Inte än")
+                                }
+                            }
+                            if status.hasPendingChanges {
+                                Label("Ändringar väntar på att skickas", systemImage: "arrow.triangle.2.circlepath")
+                                    .font(.footnote)
+                                    .foregroundStyle(.orange)
+                            }
+                        }
                     } header: {
                         Text("Synk")
                     } footer: {
@@ -113,6 +161,10 @@ struct SettingsView: View {
             .warmGroupedBackground()
             .navigationTitle("Inställningar")
             .onAppear { name = memberStore.me?.displayName ?? "" }
+            // A name changed on another device (or loaded after the tab appeared) shows up, unless the user is typing.
+            .onChange(of: memberStore.me?.displayName) { _, newName in
+                if !isEditingName { name = newName ?? "" }
+            }
             .onChange(of: isEditingName) { _, editing in
                 if !editing { Task { await saveName() } }
             }

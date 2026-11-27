@@ -31,6 +31,8 @@ final class HouseholdSharing {
 
     /// The existing share, or a new one. The zone is created first if the sync engine hasn't yet.
     func makeOwnShare() async throws -> CKShare {
+        // Sharing again on purpose: a pending "stop sharing" from an earlier join no longer applies.
+        UserDefaults.standard.removeObject(forKey: AppSession.pendingStopSharingKey)
         if let existing = try await ownShare() { return existing }
         let database = container.privateCloudDatabase
         _ = try await database.modifyRecordZones(saving: [CKRecordZone(zoneID: CloudZone.ownHousehold)], deleting: [])

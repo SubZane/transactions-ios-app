@@ -21,8 +21,8 @@ struct HouseholdView: View {
 
     /// The partner sees the owner's name, so it has to be set before inviting.
     private var hasName: Bool {
-        guard let name = memberStore.me?.displayName else { return false }
-        return !name.isEmpty && name != String(localized: "Jag")
+        guard let me = memberStore.me else { return false }
+        return !me.hasDefaultName
     }
 
     var body: some View {

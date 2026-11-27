@@ -48,9 +48,9 @@ struct StatisticsView: View {
     private func tiles(totals: Totals, months: [Month], transactions: [Transaction]) -> some View {
         let thisMonth = Statistics.totals(transactions, months: [Month(.today)])
         return HStack(spacing: Theme.Spacing.m) {
-            tile("Utgifter denna månad", Formatters.kronor(thisMonth.expenses))
-            tile("Snitt per månad", Formatters.kronor(totals.expenses / max(1, months.count)))
-            tile("Uttag i perioden", Formatters.kronor(totals.withdrawals))
+            tile("Utgifter denna månad", Formatters.amount(thisMonth.expenses))
+            tile("Snitt per månad", Formatters.amount(totals.expenses / max(1, months.count)))
+            tile("Uttag i perioden", Formatters.amount(totals.withdrawals))
         }
     }
 
@@ -75,24 +75,27 @@ struct StatisticsView: View {
     // MARK: Per month
 
     private func monthlyCard(_ amounts: [Statistics.MonthlyAmount]) -> some View {
-        let names = memberStore.members.map(\.displayName)
+        // Keyed by the member's id, not the name: two people can have the same name (an unclaimed placeholder).
+        let ids = memberStore.members.map(\.id.uuidString)
         let colors = memberStore.members.map { Theme.Colors.member($0.colorIndex) }
         let selected = selectedMonth.map { Month(Day($0)) }
         return card(title: "Utgifter per månad") {
+            legend
             Chart(amounts) { item in
                 BarMark(
                     x: .value("Månad", item.month.firstDay.date() ?? .now, unit: .month),
                     y: .value("Utgifter", item.amount)
                 )
-                .position(by: .value("Person", name(of: item.memberID)), axis: .horizontal)
-                .foregroundStyle(by: .value("Person", name(of: item.memberID)))
+                .position(by: .value("Person", item.memberID.uuidString), axis: .horizontal)
+                .foregroundStyle(by: .value("Person", item.memberID.uuidString))
                 .cornerRadius(4)
                 .opacity(selected == nil || selected == item.month ? 1 : 0.35)
                 .accessibilityLabel("\(Formatters.month(item.month)), \(name(of: item.memberID))")
-                .accessibilityValue(Formatters.kronor(item.amount))
+                .accessibilityValue(Formatters.amount(item.amount))
             }
-            .chartForegroundStyleScale(domain: names, range: colors)
-            .chartLegend(position: .top, alignment: .leading, spacing: 14)
+            .chartForegroundStyleScale(domain: ids, range: colors)
+            // Its own legend, since the scale's values are ids.
+            .chartLegend(.hidden)
             .chartXAxis {
                 AxisMarks(values: .stride(by: .month)) { _ in
                     // Text inks, explicitly: the default axis ink is too faint on the dark surface.
@@ -104,7 +107,7 @@ struct StatisticsView: View {
                 AxisMarks(position: .leading) { value in
                     AxisGridLine().foregroundStyle(Theme.Colors.track)
                     AxisValueLabel {
-                        if let amount = value.as(Int.self) { Text(Formatters.kronor(amount)).foregroundStyle(Theme.Colors.secondaryText) }
+                        if let amount = value.as(Int.self) { Text(Formatters.amount(amount)).foregroundStyle(Theme.Colors.secondaryText) }
                     }
                 }
             }
@@ -126,7 +129,7 @@ struct StatisticsView: View {
                         Circle().fill(Theme.Colors.member(member.colorIndex)).frame(width: 8, height: 8)
                         Text(member.displayName)
                         Spacer()
-                        Text(Formatters.kronor(amounts.first { $0.month == month && $0.memberID == member.id }?.amount ?? 0))
+                        Text(Formatters.amount(amounts.first { $0.month == month && $0.memberID == member.id }?.amount ?? 0))
                             .monospacedDigit()
                     }
                     .font(.subheadline)
@@ -140,10 +143,28 @@ struct StatisticsView: View {
         }
     }
 
+    /// The members' colours and names, in the chart's order.
+    private var legend: some View {
+        HStack(spacing: Theme.Spacing.l) {
+            ForEach(memberStore.members) { member in
+                HStack(spacing: Theme.Spacing.xs) {
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(Theme.Colors.member(member.colorIndex))
+                        .frame(width: 10, height: 10)
+                    Text(member.displayName)
+                        .font(.caption)
+                        .foregroundStyle(Theme.Colors.secondaryText)
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
     // MARK: Per category
 
     private func categoryCard(_ amounts: [Statistics.CategoryAmount]) -> some View {
-        card(title: "Utgifter per kategori") {
+        let total = max(1, amounts.reduce(0) { $0 + $1.amount })
+        return card(title: "Utgifter per kategori") {
             if amounts.isEmpty {
                 Text("Inga utgifter i perioden.").font(.subheadline).foregroundStyle(.secondary)
             } else {
@@ -155,20 +176,21 @@ struct StatisticsView: View {
                     .foregroundStyle(Theme.Colors.brand)
                     .cornerRadius(4)
                     .annotation(position: .trailing, alignment: .leading, spacing: 4) {
-                        Text(Formatters.kronor(item.amount))
+                        // The share as well, so the card reads as a table without the bars.
+                        Text(verbatim: "\(Formatters.amount(item.amount)) · \((Double(item.amount) / Double(total)).formatted(.percent.precision(.fractionLength(0))))")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                     }
                     .accessibilityLabel(categoryName(item.categoryID))
-                    .accessibilityValue(Formatters.kronor(item.amount))
+                    .accessibilityValue("\(Formatters.amount(item.amount)), \((Double(item.amount) / Double(total)).formatted(.percent.precision(.fractionLength(0))))")
                 }
                 .chartXAxis(.hidden)
                 .chartYAxis {
                     AxisMarks { _ in AxisValueLabel().font(.caption).foregroundStyle(Theme.Colors.primaryText) }
                 }
                 // Room for the value labels after the longest bar.
-                .chartXScale(domain: 0...(Double(amounts.first?.amount ?? 1) * 1.35))
+                .chartXScale(domain: 0...(Double(amounts.first?.amount ?? 1) * 1.6))
                 .frame(height: CGFloat(amounts.count) * 32 + 8)
             }
         }

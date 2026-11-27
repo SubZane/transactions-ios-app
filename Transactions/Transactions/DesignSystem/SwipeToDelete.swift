@@ -25,6 +25,8 @@ nonisolated enum SwipeSettle {
 struct SwipeToDelete<ID: Hashable, Content: View>: View {
     let id: ID
     @Binding var openID: ID?
+    /// `false` for a row the user may not delete: it doesn't swipe at all.
+    var isEnabled = true
     let onDelete: () -> Void
     @ViewBuilder var content: Content
 
@@ -34,6 +36,10 @@ struct SwipeToDelete<ID: Hashable, Content: View>: View {
     private var offset: CGFloat { dragOffset ?? (isOpen ? -SwipeSettle.actionWidth : 0) }
 
     var body: some View {
+        if isEnabled { swipeable } else { content }
+    }
+
+    private var swipeable: some View {
         ZStack(alignment: .trailing) {
             Button(role: .destructive) {
                 openID = nil

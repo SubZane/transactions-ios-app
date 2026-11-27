@@ -55,6 +55,23 @@ final class AppSession {
         if membership != nil {
             Task { await checkMembership() }
         }
+        if defaults.bool(forKey: Self.pendingStopSharingKey) {
+            Task { await stopSharingOwn() }
+        }
+    }
+
+    /// Set while the own household still has to stop being shared: joining another household promised it, and the
+    /// first try failed (no network). Tried again at every launch until it works, or until the user shares the own
+    /// household again (`HouseholdSharing.makeOwnShare`).
+    nonisolated static let pendingStopSharingKey = "pendingStopSharingOwn"
+
+    private func stopSharingOwn() async {
+        do {
+            try await sharing.stopSharingOwn()
+            defaults.removeObject(forKey: Self.pendingStopSharingKey)
+        } catch {
+            defaults.set(true, forKey: Self.pendingStopSharingKey)
+        }
     }
 
     var dependencies: AppDependencies? {
@@ -91,8 +108,10 @@ final class AppSession {
         let current = dependencies
         let userRecordName: String
         do {
-            try await sharing.accept(invitation.metadata)
+            // The user's id first: if it can't be read, nothing has been accepted yet and the invitation can be
+            // opened again. The other way round, a failure would leave the share accepted but the app unswitched.
             userRecordName = try await sharing.userRecordName()
+            try await sharing.accept(invitation.metadata)
         } catch {
             current?.errors.report(error, while: String(localized: "Kunde inte gå med i hushållet"))
             return
@@ -101,7 +120,7 @@ final class AppSession {
         let previous = membership
         // Only one household at a time: the own household stops being shared (the join screen said so).
         if previous == nil, current?.cloudSyncEngine != nil {
-            try? await sharing.stopSharingOwn()
+            await stopSharingOwn()
         }
         let name = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
         let joined = HouseholdMembership(

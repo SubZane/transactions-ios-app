@@ -63,7 +63,20 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { safeTop = $0 }
-        .scrollDismissesKeyboard(.immediately)
+        .overlay(alignment: .bottom) {
+            if let pending = transactionStore.pendingDeletion {
+                UndoToast(transaction: pending) { transactionStore.undoDelete() }
+                    .padding(.horizontal, Theme.Spacing.l)
+                    .padding(.bottom, Theme.Spacing.s)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.snappy, value: transactionStore.pendingDeletion?.id)
+        // Leaving the tab finishes a pending delete, so it never lingers out of sight.
+        .onDisappear { Task { await transactionStore.commitPendingDeletion() } }
+        // Interactively, not immediately: when the first letter shrinks the list, the scroll view adjusts itself, and
+        // `.immediately` could take that for a scroll and drop the keyboard mid-word.
+        .scrollDismissesKeyboard(.interactively)
         .defaultScrollAnchor(Self.startsScrolledToEnd ? .bottom : nil)
         .refreshable { await dependencies.refreshFromCloud() }
         // Green when pulling down past the top; the content has its own backgrounds.
@@ -93,7 +106,7 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
     /// Debug and staging: `-scrolledToEnd YES` opens the list scrolled to the end, with the bar pinned (screenshots).
     private static var startsScrolledToEnd: Bool {
         #if DEBUG || STAGING
-        UserDefaults.standard.bool(forKey: "scrolledToEnd")
+        LaunchOptions.scrolledToEnd
         #else
         false
         #endif
@@ -150,11 +163,12 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
         } else {
             LazyVStack(alignment: .leading, spacing: Theme.Spacing.xl) {
                 ForEach(Month.sections(of: visible), id: \.month) { section in
+                    let expenses = Formatters.amount(BalanceCalculator.totals(of: section.transactions).expenses)
                     VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                         SectionHeader(title: Formatters.month(section.month)) {
-                            Text(Formatters.kronor(BalanceCalculator.totals(of: section.transactions).expenses))
+                            Text(expenses)
                                 .monospacedDigit()
-                                .accessibilityLabel(Text("Utgifter \(Formatters.kronor(BalanceCalculator.totals(of: section.transactions).expenses))"))
+                                .accessibilityLabel(Text("Utgifter \(expenses)"))
                         }
                         card(section.transactions)
                     }
@@ -167,8 +181,9 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
         VStack(spacing: 0) {
             ForEach(Array(transactions.enumerated()), id: \.element.id) { index, transaction in
                 if index > 0 { Divider().padding(.leading, 46) }
-                SwipeToDelete(id: transaction.id, openID: $openRowID) {
-                    Task { await transactionStore.delete(id: transaction.id) }
+                let editable = dependencies.canEdit(transaction)
+                SwipeToDelete(id: transaction.id, openID: $openRowID, isEnabled: editable) {
+                    transactionStore.scheduleDelete(transaction)
                 } content: {
                     Button { onSelect(transaction) } label: {
                         TransactionRow(
@@ -180,9 +195,12 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
                     .buttonStyle(.plain)
                 }
                 .contextMenu {
-                    Button("Redigera", systemImage: "pencil") { onSelect(transaction) }
-                    Button("Ta bort", systemImage: "trash", role: .destructive) {
-                        Task { await transactionStore.delete(id: transaction.id) }
+                    // Someone else's transaction: only theirs to change (docs/ANALYS.md, U3).
+                    if editable {
+                        Button("Redigera", systemImage: "pencil") { onSelect(transaction) }
+                        Button("Ta bort", systemImage: "trash", role: .destructive) {
+                            transactionStore.scheduleDelete(transaction)
+                        }
                     }
                 }
             }
@@ -255,5 +273,32 @@ struct FilterBar: View {
         case .withdrawals: String(localized: "Uttag")
         case .expenses: String(localized: "Utgifter")
         }
+    }
+}
+
+/// "Transaktionen togs bort · Ångra", while a delete from the list can still be undone.
+private struct UndoToast: View {
+    let transaction: Transaction
+    let onUndo: () -> Void
+
+    var body: some View {
+        HStack(spacing: Theme.Spacing.m) {
+            Image(systemName: "trash")
+                .foregroundStyle(.white.opacity(0.8))
+            Text("Borttagen: \(Formatters.amount(transaction.amount))")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+            Spacer()
+            Button("Ångra", action: onUndo)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.Colors.wheat)
+        }
+        .padding(.horizontal, Theme.Spacing.l)
+        .padding(.vertical, Theme.Spacing.m)
+        .background(Theme.Colors.brandDeep, in: .capsule)
+        .shadow(color: .black.opacity(0.2), radius: 10, y: 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityAction(named: Text("Ångra"), onUndo)
     }
 }

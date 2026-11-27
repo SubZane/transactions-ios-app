@@ -6,6 +6,7 @@ struct RootView: View {
     @Environment(AppErrorCenter.self) private var errors
     @Environment(\.scenePhase) private var scenePhase
     @Environment(MemberStore.self) private var memberStore
+    @Environment(HouseholdSettingsStore.self) private var settingsStore
     @AppStorage(WelcomeView.completedKey) private var hasCompletedWelcome = false
     @AppStorage(WelcomeView.debugShowAgainKey) private var showsWelcomeAgain = false
     @State private var tab = RootView.initialTab
@@ -15,7 +16,7 @@ struct RootView: View {
     /// Debug and staging: `-initialTab statistics` opens another tab at launch (screenshots).
     private static var initialTab: AppTab {
         #if DEBUG || STAGING
-        UserDefaults.standard.string(forKey: "initialTab").flatMap(AppTab.init(rawValue:)) ?? .overview
+        LaunchOptions.initialTab.flatMap(AppTab.init(rawValue:)) ?? .overview
         #else
         .overview
         #endif
@@ -40,6 +41,9 @@ struct RootView: View {
                         SettingsView()
                     }
                 }
+                // Amounts are formatted with the household's currency (`Formatters.currencyCode`), which views don't
+                // observe; a new currency draws everything again.
+                .id(settingsStore.currencyCode)
             } else {
                 ProgressView()
             }
@@ -47,7 +51,7 @@ struct RootView: View {
         .task {
             #if DEBUG || STAGING
             // Never in a joined household: that data is someone else's.
-            await dependencies.bootstrap(withExamples: ExampleData.isRequestedAtLaunch && dependencies.membership == nil)
+            await dependencies.bootstrap(withExamples: LaunchOptions.exampleData && dependencies.membership == nil)
             #else
             await dependencies.bootstrap()
             #endif
@@ -76,10 +80,10 @@ struct RootView: View {
         guard dependencies.isLoaded, dependencies.membership == nil else { return false }
         #if DEBUG || STAGING
         if showsWelcomeAgain { return true }
-        if ExampleData.isRequestedAtLaunch { return false }
+        if LaunchOptions.exampleData { return false }
         #endif
         guard !hasCompletedWelcome else { return false }
-        return memberStore.me?.displayName == String(localized: "Jag")
+        return memberStore.me?.hasDefaultName == true
     }
 }
 

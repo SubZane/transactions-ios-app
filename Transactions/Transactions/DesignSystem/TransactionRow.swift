@@ -59,7 +59,7 @@ struct TransactionRow: View {
 
     /// "+1 254 kr" for an expense (counts for you), "−2 000 kr" for a withdrawal (counts against).
     private var signedAmount: String {
-        (transaction.kind == .expense ? "+" : "−") + Formatters.kronor(transaction.amount)
+        (transaction.kind == .expense ? "+" : "−") + Formatters.amount(transaction.amount)
     }
 
     /// "Livsmedel · ICA Maxi". A withdrawal is named as such; a missing category reads "Okänd kategori".
@@ -69,7 +69,7 @@ struct TransactionRow: View {
     }
 
     private var accessibilityText: String {
-        [kindName, title, Formatters.kronor(transaction.amount), Formatters.day(transaction.day), member?.displayName]
+        [kindName, title, Formatters.amount(transaction.amount), Formatters.day(transaction.day), member?.displayName]
             .compactMap { $0 }
             .joined(separator: ", ")
     }

@@ -7,9 +7,6 @@ import Foundation
 enum ExampleData {
     static let partnerUserRecordName = "_examplePartner"
 
-    /// Launched with `-exampleData YES`.
-    static var isRequestedAtLaunch: Bool { UserDefaults.standard.bool(forKey: "exampleData") }
-
     static func add(to repositories: AppDependencies.Repositories, userRecordName: String, today: Day = .today) async throws {
         let members = try await repositories.members.fetchAll()
         guard let me = members.first(where: { $0.userRecordName == userRecordName }),

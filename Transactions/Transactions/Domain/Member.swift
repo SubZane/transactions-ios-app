@@ -23,4 +23,14 @@ nonisolated struct Member: Identifiable, Hashable, Codable, Sendable {
 
     /// A placeholder from the import that nobody has claimed yet.
     var isPlaceholder: Bool { userRecordName.isEmpty }
+
+    /// The name a new member gets in the own household before the user has chosen one: "Jag" in Swedish. Stored in
+    /// the language the app had then, so every translation counts, not just today's.
+    static var defaultNames: Set<String> { ["Jag", "Me", String(localized: "Jag")] }
+
+    /// Still the default name (or empty): the user hasn't told the app what they're called.
+    var hasDefaultName: Bool {
+        let name = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty || Self.defaultNames.contains(name)
+    }
 }

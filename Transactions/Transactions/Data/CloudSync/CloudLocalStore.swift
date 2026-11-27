@@ -103,8 +103,11 @@ final class CloudLocalStore {
     /// participant: then there's nothing to send.
     func record(for recordID: CKRecord.ID) -> CKRecord? {
         guard let row = row(named: recordID.recordName, type: nil), sends(row.type) else { return nil }
-        let zone = recordID.zoneID
-        return switch row {
+        return makeRecord(for: row, zoneID: recordID.zoneID)
+    }
+
+    private func makeRecord(for row: Row, zoneID zone: CKRecordZone.ID) -> CKRecord {
+        switch row {
         case .transaction(let entity):
             RecordMapping.record(for: entity.toDomain(), modifiedAt: entity.modifiedAt, zoneID: zone, systemFields: entity.cloudSystemFields)
         case .category(let entity):
@@ -114,6 +117,18 @@ final class CloudLocalStore {
         case .householdSettings(let entity):
             RecordMapping.record(for: entity.toDomain(), modifiedAt: entity.modifiedAt, zoneID: zone, systemFields: entity.cloudSystemFields)
         }
+    }
+
+    /// The records for many pending saves at once, with one fetch per kind of data instead of several per record
+    /// (docs/ANALYS.md, P1). Missing rows and rows this device may not send are left out.
+    func records(for recordIDs: [CKRecord.ID]) -> [CKRecord.ID: CKRecord] {
+        let rows = RowCache(store: self, names: recordIDs.map(\.recordName))
+        var result: [CKRecord.ID: CKRecord] = [:]
+        for recordID in recordIDs {
+            guard let row = rows.row(named: recordID.recordName), sends(row.type) else { continue }
+            result[recordID] = makeRecord(for: row, zoneID: recordID.zoneID)
+        }
+        return result
     }
 
     /// Remembers the saved version's system fields, so the next change is made on top of it.
@@ -150,8 +165,10 @@ final class CloudLocalStore {
     /// row is newer it's kept and sent again, on top of the server's version.
     func apply(_ records: [CKRecord]) -> Outcome {
         var outcome = Outcome()
+        // One fetch per kind of data for the whole batch, not one per record (docs/ANALYS.md, P1).
+        let rows = RowCache(store: self, names: records.map(\.recordID.recordName))
         for record in records {
-            apply(record, into: &outcome)
+            apply(record, rows: rows, into: &outcome)
         }
         save()
         return outcome
@@ -176,15 +193,16 @@ final class CloudLocalStore {
         return outcome
     }
 
-    private func apply(_ record: CKRecord, into outcome: inout Outcome) {
+    private func apply(_ record: CKRecord, rows: RowCache, into outcome: inout Outcome) {
         guard let type = CloudRecordType(rawValue: record.recordType) else { return }
         let name = record.recordID.recordName
+        let existing = rows.row(named: name, type: type)
 
         if Self.ownerManagedTypes.contains(type), role == .owner,
            !ConflictResolution.acceptsCategoryChange(lastModifiedBy: authorOf(record), role: role, ownerRecordNames: ownerRecordNames) {
             // Someone else changed the owner's data: keep the local version and send it again on top of theirs,
             // or remove what they created.
-            if let row = row(named: name, type: type) {
+            if let row = existing {
                 row.entity.cloudSystemFields = RecordMapping.encodeSystemFields(of: record)
                 outcome.reupload.append(.save(name))
             } else {
@@ -199,23 +217,28 @@ final class CloudLocalStore {
         switch type {
         case .transaction:
             guard let value = RecordMapping.transaction(from: record) else { return }
-            let id = value.id
-            merge(first(FetchDescriptor<TransactionEntity>(predicate: #Predicate { $0.id == id })), record: record, type: type,
-                  serverAlwaysWins: false, outcome: &outcome, make: { TransactionEntity(transaction: value) }, overwrite: { $0.overwrite(with: value) })
+            let entity = rows.inserted(existing, as: TransactionEntity.self)
+            merge(entity, record: record, type: type, serverAlwaysWins: false, outcome: &outcome,
+                  make: { rows.insert(.transaction(TransactionEntity(transaction: value)), named: name) as! TransactionEntity },
+                  overwrite: { $0.overwrite(with: value) })
         case .category:
             guard let value = RecordMapping.category(from: record) else { return }
-            let id = value.id
-            merge(first(FetchDescriptor<CategoryEntity>(predicate: #Predicate { $0.id == id })), record: record, type: type,
-                  serverAlwaysWins: serverAlwaysWins, outcome: &outcome, make: { CategoryEntity(category: value) }, overwrite: { $0.overwrite(with: value) })
+            let entity = rows.inserted(existing, as: CategoryEntity.self)
+            merge(entity, record: record, type: type, serverAlwaysWins: serverAlwaysWins, outcome: &outcome,
+                  make: { rows.insert(.category(CategoryEntity(category: value)), named: name) as! CategoryEntity },
+                  overwrite: { $0.overwrite(with: value) })
         case .member:
             guard let value = RecordMapping.member(from: record) else { return }
-            let id = value.id
-            merge(first(FetchDescriptor<MemberEntity>(predicate: #Predicate { $0.id == id })), record: record, type: type,
-                  serverAlwaysWins: false, outcome: &outcome, make: { MemberEntity(member: value) }, overwrite: { $0.overwrite(with: value) })
+            let entity = rows.inserted(existing, as: MemberEntity.self)
+            merge(entity, record: record, type: type, serverAlwaysWins: false, outcome: &outcome,
+                  make: { rows.insert(.member(MemberEntity(member: value)), named: name) as! MemberEntity },
+                  overwrite: { $0.overwrite(with: value) })
         case .householdSettings:
             guard let value = RecordMapping.householdSettings(from: record) else { return }
-            merge(first(FetchDescriptor<HouseholdSettingsEntity>()), record: record, type: type,
-                  serverAlwaysWins: serverAlwaysWins, outcome: &outcome, make: { HouseholdSettingsEntity(settings: value) }, overwrite: { $0.overwrite(with: value) })
+            let entity = rows.inserted(existing, as: HouseholdSettingsEntity.self)
+            merge(entity, record: record, type: type, serverAlwaysWins: serverAlwaysWins, outcome: &outcome,
+                  make: { rows.insert(.householdSettings(HouseholdSettingsEntity(settings: value)), named: name) as! HouseholdSettingsEntity },
+                  overwrite: { $0.overwrite(with: value) })
         }
     }
 
@@ -240,7 +263,6 @@ final class CloudLocalStore {
             existing.cloudSystemFields = fields
         } else {
             let entity = make()
-            context.insert(entity)
             entity.modifiedAt = serverModifiedAt
             entity.cloudSystemFields = fields
         }
@@ -271,6 +293,55 @@ final class CloudLocalStore {
             case .member: .member
             case .householdSettings: .householdSettings
             }
+        }
+    }
+
+    /// The rows for a batch of record names, fetched once per kind of data. Rows inserted while applying the batch
+    /// are added, so a record that appears twice in a batch updates the row instead of inserting a duplicate.
+    private final class RowCache {
+        private var transactions: [String: TransactionEntity]
+        private var members: [String: MemberEntity]
+        private var categories: [String: CategoryEntity]
+        private var settings: HouseholdSettingsEntity?
+        private let context: ModelContext
+
+        init(store: CloudLocalStore, names: [String]) {
+            context = store.context
+            let uuids = names.compactMap(UUID.init(uuidString:))
+            transactions = Dictionary(
+                store.fetch(FetchDescriptor<TransactionEntity>(predicate: #Predicate { uuids.contains($0.id) })).map { ($0.id.uuidString, $0) },
+                uniquingKeysWith: { first, _ in first })
+            members = Dictionary(
+                store.fetch(FetchDescriptor<MemberEntity>(predicate: #Predicate { uuids.contains($0.id) })).map { ($0.id.uuidString, $0) },
+                uniquingKeysWith: { first, _ in first })
+            categories = Dictionary(
+                store.fetch(FetchDescriptor<CategoryEntity>(predicate: #Predicate { names.contains($0.id) })).map { ($0.id, $0) },
+                uniquingKeysWith: { first, _ in first })
+            settings = names.contains(HouseholdSettings.recordName) ? store.first(FetchDescriptor<HouseholdSettingsEntity>()) : nil
+        }
+
+        func row(named name: String, type: CloudRecordType? = nil) -> Row? {
+            func wants(_ candidate: CloudRecordType) -> Bool { type == nil || type == candidate }
+            if wants(.householdSettings), name == HouseholdSettings.recordName, let settings { return .householdSettings(settings) }
+            if wants(.transaction), let entity = transactions[name] { return .transaction(entity) }
+            if wants(.member), let entity = members[name] { return .member(entity) }
+            if wants(.category), let entity = categories[name] { return .category(entity) }
+            return nil
+        }
+
+        func inserted<Entity: CloudSyncedEntity>(_ row: Row?, as type: Entity.Type) -> Entity? {
+            row?.entity as? Entity
+        }
+
+        /// Inserts a new row into the database and the cache.
+        func insert(_ row: Row, named name: String) -> any CloudSyncedEntity {
+            switch row {
+            case .transaction(let entity): context.insert(entity); transactions[name] = entity
+            case .member(let entity): context.insert(entity); members[name] = entity
+            case .category(let entity): context.insert(entity); categories[name] = entity
+            case .householdSettings(let entity): context.insert(entity); settings = entity
+            }
+            return row.entity
         }
     }
 

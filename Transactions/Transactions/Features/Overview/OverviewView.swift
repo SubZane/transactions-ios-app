@@ -13,24 +13,25 @@ struct OverviewView: View {
         NavigationStack {
             TransactionFeed(transactions: transactionStore.transactions, query: $query, onSelect: { editor = .edit($0) }, onAdd: { editor = .new }) {
                 BrandHeader {
+                    // In the header, not the pinned bar: it scrolls away instead of covering the list.
+                    ForEach(dependencies.claimablePlaceholders) { placeholder in
+                        ClaimPlaceholderBanner(placeholder: placeholder)
+                    }
                     headerAmount(balance)
                     if !balance.members.isEmpty {
                         HStack(alignment: .top, spacing: Theme.Spacing.m) {
-                            ForEach(balance.members) { MemberBalanceCard(balance: $0) }
+                            ForEach(balance.compared) { MemberBalanceCard(balance: $0) }
                         }
                         .padding(.top, Theme.Spacing.s)
                     }
                 }
             } pinnedTop: {
-                ForEach(dependencies.claimablePlaceholders) { placeholder in
-                    ClaimPlaceholderBanner(placeholder: placeholder)
-                }
                 BalanceBar(balance: balance)
             }
             .sheet(item: $editor) { TransactionEditor(route: $0) }
             #if DEBUG || STAGING
             // `-openEditor YES` opens a new transaction at launch (screenshots).
-            .onAppear { if UserDefaults.standard.bool(forKey: "openEditor") { editor = .new } }
+            .onAppear { if LaunchOptions.openEditor { editor = .new } }
             #endif
         }
     }
@@ -82,6 +83,8 @@ private struct ClaimPlaceholderBanner: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Theme.Spacing.m)
+        // The header's text is white; the banner is a light card.
+        .foregroundStyle(Theme.Colors.primaryText)
         .background(Theme.Colors.surface, in: .rect(cornerRadius: Theme.Radius.row))
     }
 }

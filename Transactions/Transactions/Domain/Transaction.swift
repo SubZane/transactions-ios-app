@@ -23,6 +23,8 @@ nonisolated enum TransactionKind: String, Codable, CaseIterable, Sendable {
 /// Named like the web app's model. It shadows SwiftUI's animation `Transaction` inside this module.
 nonisolated struct Transaction: Identifiable, Hashable, Codable, Sendable {
     static let minimumAmount = 1
+    /// Ten million kronor: far above any household purchase, and a typo guard.
+    static let maximumAmount = 10_000_000
 
     var id: UUID
     var kind: TransactionKind

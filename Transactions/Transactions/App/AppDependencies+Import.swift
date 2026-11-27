@@ -100,24 +100,40 @@ extension AppDependencies {
     @discardableResult
     func claim(_ placeholder: Member) async -> Bool {
         guard let me = memberStore.me, placeholder.isPlaceholder, placeholder.id != me.id else { return false }
+        return await merge(me, into: placeholder)
+    }
+
+    /// Owner: the people who can be merged into `member` (everyone else).
+    func mergeCandidates(for member: Member) -> [Member] {
+        memberStore.members.filter { $0.id != member.id }
+    }
+
+    /// Moves `source`'s transactions to `target` and removes `source`. When `target` is a placeholder and `source`
+    /// a real person, the target takes over the person's iCloud identity and name, so it becomes theirs (what
+    /// claiming a placeholder does). Used to clean up a household with more than two people.
+    @discardableResult
+    func merge(_ source: Member, into target: Member) async -> Bool {
+        guard source.id != target.id else { return false }
         do {
             let moved = try await repositories.transactions.fetchAll()
-                .filter { $0.memberID == me.id }
+                .filter { $0.memberID == source.id }
                 .map { transaction in
                     var transaction = transaction
-                    transaction.memberID = placeholder.id
+                    transaction.memberID = target.id
                     return transaction
                 }
             try await repositories.transactions.save(moved)
-            try await repositories.members.delete(id: me.id)
-            var claimed = placeholder
-            claimed.userRecordName = me.userRecordName
-            claimed.displayName = me.displayName
-            try await repositories.members.save(claimed)
+            try await repositories.members.delete(id: source.id)
+            if target.isPlaceholder, !source.isPlaceholder {
+                var claimed = target
+                claimed.userRecordName = source.userRecordName
+                claimed.displayName = source.displayName
+                try await repositories.members.save(claimed)
+            }
             await reload()
             return true
         } catch {
-            errors.report(error, while: String(localized: "Kunde inte koppla ihop"))
+            errors.report(error, while: String(localized: "Kunde inte slå ihop"))
             await reload()
             return false
         }

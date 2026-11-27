@@ -142,6 +142,8 @@ Förenklingar mot Reseppi:
 
 - **Ägaren vinner för `Category`:** när ägarens motor hämtar en `Category`-post vars `lastModifiedUserRecordID` inte är ägaren, ignoreras ändringen och den lokala versionen skickas igen. Deltagarnas enheter tar emot ägarens version som vanligt. Regeln ligger i `ConflictResolution` och testas där.
 
+**Känd begränsning:** skyddet ligger i appen, inte på servern. En ändrad klient med deltagarens behörighet kan skriva kategorier och inställningar. Ägarens enheter skriver då tillbaka sin version, vilket kan ge upprepade konflikter men aldrig att ägaren förlorar sina kategorier. För ett par som delar ekonomi räcker det. Personer (`Member`) och transaktioner får båda parter ändra och radera.
+
 Alternativ som valts bort: kategorierna i en egen zon med en separat share där deltagare har `.readOnly`, som Reseppis bokzoner. Då upprätthåller servern regeln, men partnern får två inbjudningar att acceptera och det blir en motor/zon till att hålla reda på. Det kan införas senare utan att domänmodellen ändras.
 
 ### 3.6 Mappstruktur

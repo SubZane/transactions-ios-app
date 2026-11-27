@@ -115,10 +115,10 @@ struct WebAppImportView: View {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                     Label(check.name, systemImage: check.matches ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                         .foregroundStyle(check.matches ? .green : .orange)
-                    Text("Netto \(Formatters.kronor(check.actual.net)) · utgifter \(Formatters.kronor(check.actual.expenses)) · uttag \(Formatters.kronor(check.actual.withdrawals))")
+                    Text("Netto \(Formatters.amount(check.actual.net)) · utgifter \(Formatters.amount(check.actual.expenses)) · uttag \(Formatters.amount(check.actual.withdrawals))")
                         .font(.caption)
                     if !check.matches {
-                        Text("Exporten: netto \(Formatters.kronor(check.expected.net))")
+                        Text("Exporten: netto \(Formatters.amount(check.expected.net))")
                             .font(.caption)
                             .foregroundStyle(.orange)
                     }

@@ -2,9 +2,23 @@ import Foundation
 
 /// Amounts and dates as the app shows them (docs/PLAN.md, chapter 7).
 nonisolated enum Formatters {
-    /// Swedish kronor without decimals, always formatted the Swedish way ("12 345 kr").
-    static func kronor(_ amount: Int) -> String {
-        amount.formatted(.currency(code: "SEK").precision(.fractionLength(0)).locale(Locale(identifier: "sv_SE")))
+    /// The household's currency (`HouseholdSettings.currencyCode`), kept up to date by `HouseholdSettingsStore`.
+    /// One currency per household and no conversion: changing it changes only how amounts are shown.
+    nonisolated(unsafe) static var currencyCode = "SEK"
+
+    /// The number style amounts use, whatever the currency: Swedish ("12 345 kr", "12 345 €").
+    private static let numberLocale = Locale(identifier: "sv_SE")
+
+    /// An amount in whole units, without decimals.
+    static func amount(_ amount: Int, currencyCode: String = currencyCode) -> String {
+        amount.formatted(.currency(code: currencyCode).precision(.fractionLength(0)).locale(numberLocale))
+    }
+
+    /// The currency's symbol, e.g. "kr" or "€", for the amount field.
+    static func currencySymbol(for currencyCode: String = currencyCode) -> String {
+        var components = Locale.Components(locale: numberLocale)
+        components.currency = Locale.Currency(currencyCode)
+        return Locale(components: components).currencySymbol ?? currencyCode
     }
 
     /// "12 nov", with the year when it isn't this year ("12 nov. 2024").

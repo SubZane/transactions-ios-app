@@ -24,9 +24,11 @@ nonisolated struct TransactionQuery: Hashable, Sendable {
     var isActive: Bool { filter != .all || day != nil || !searchText.allSatisfy(\.isWhitespace) }
 
     /// Search matches the note, the category name and the member's name, ignoring case and diacritics
-    /// ("ovrigt" finds "Övrigt"). Every word must match somewhere.
+    /// ("ovrigt" finds "Övrigt"). Every word must match somewhere. Digits separated by spaces are one number.
     func apply(to transactions: [Transaction], categories: [String: TransactionCategory], members: [UUID: Member]) -> [Transaction] {
-        let words = searchText.split(whereSeparator: \.isWhitespace).map(String.init)
+        // "1 254" (as amounts are shown) is one word, not "1" and "254".
+        let joinedDigits = searchText.replacing(/(\d)\s+(?=\d)/) { String($0.output.1) }
+        let words = joinedDigits.split(whereSeparator: \.isWhitespace).map(String.init)
         return transactions.filter { transaction in
             if let kind = filter.kind, transaction.kind != kind { return false }
             if let day, transaction.day != day { return false }

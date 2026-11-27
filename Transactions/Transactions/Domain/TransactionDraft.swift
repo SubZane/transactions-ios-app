@@ -39,6 +39,10 @@ nonisolated struct TransactionDraft: Hashable, Sendable {
             errors.append(.amountMissing)
         } else if let amount {
             if amount < Transaction.minimumAmount { errors.append(.amountTooSmall) }
+            if amount > Transaction.maximumAmount { errors.append(.amountTooLarge) }
+        } else if amountText.filter({ !$0.isWhitespace }).allSatisfy(\.isASCIIDigitCharacter) {
+            // Only digits, but too many for an Int.
+            errors.append(.amountTooLarge)
         } else {
             errors.append(.amountInvalid)
         }
@@ -72,16 +76,22 @@ nonisolated enum TransactionValidationError: Error, Hashable, Sendable {
     case amountMissing
     case amountInvalid
     case amountTooSmall
+    case amountTooLarge
     case categoryMissing
     case noteRequired(categoryName: String)
 
     var message: String {
         switch self {
         case .amountMissing: String(localized: "Ange ett belopp.")
-        case .amountInvalid: String(localized: "Beloppet ska vara hela kronor.")
-        case .amountTooSmall: String(localized: "Beloppet måste vara minst \(Transaction.minimumAmount) kr.")
+        case .amountInvalid: String(localized: "Beloppet ska vara ett heltal.")
+        case .amountTooSmall: String(localized: "Beloppet måste vara minst \(Formatters.amount(Transaction.minimumAmount)).")
+        case .amountTooLarge: String(localized: "Beloppet får vara högst \(Formatters.amount(Transaction.maximumAmount)).")
         case .categoryMissing: String(localized: "Välj en kategori för utgiften.")
         case .noteRequired(let name): String(localized: "Lägg till en beskrivning när kategorin är \(name).")
         }
     }
+}
+
+private extension Character {
+    var isASCIIDigitCharacter: Bool { isASCII && isNumber }
 }

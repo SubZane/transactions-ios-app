@@ -10,6 +10,14 @@ struct DayStrip: View {
     var today: Day = .today
     var numberOfDays = 56
 
+    /// Enough days to reach back to `oldest` (the oldest transaction), at least eight weeks and at most two years.
+    /// The strip is lazy, so a long one costs nothing until it's scrolled.
+    static func numberOfDays(reaching oldest: Day?, today: Day = .today) -> Int {
+        guard let oldest, let from = oldest.date(), let to = today.date(),
+              let days = Calendar.current.dateComponents([.day], from: from, to: to).day else { return 56 }
+        return min(max(days + 1, 56), 730)
+    }
+
     @Environment(\.locale) private var locale
 
     private var days: [Day] {

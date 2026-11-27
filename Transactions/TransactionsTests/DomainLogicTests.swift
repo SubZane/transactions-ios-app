@@ -40,17 +40,22 @@ struct BalanceCalculatorTests {
         #expect(balance.leader == nil)
     }
 
-    @Test func sharesAreAbsoluteNetOfTotal() {
-        // Like the web app: shares use abs(net), so a negative net still takes up its part of the bar.
-        let balance = BalanceCalculator.balance(of: [expense(300, andreas), withdrawal(100, kim)], members: [andreas, kim])
-        #expect(balance.shares.first == 0.75)
-        #expect(balance.shares.second == 0.25)
-        #expect(balance.difference == 400)
+    @Test func tiltLeansTowardsTheLeader() {
+        // Both positive: Andreas 3 000, Kim 1 000 → halfway towards Andreas.
+        let positive = BalanceCalculator.balance(of: [expense(3_000, andreas), expense(1_000, kim)], members: [andreas, kim])
+        #expect(positive.tilt == -0.5)
+        // A negative net no longer looks even (the old bar said 50/50): Kim is fully ahead.
+        let negative = BalanceCalculator.balance(of: [withdrawal(1_000, andreas), expense(1_000, kim)], members: [andreas, kim])
+        #expect(negative.tilt == 1)
+        // Nor points the wrong way (the old bar gave Kim 90 %): Andreas is ahead.
+        let wrongWay = BalanceCalculator.balance(of: [expense(100, andreas), withdrawal(900, kim)], members: [andreas, kim])
+        #expect(wrongWay.tilt == -1)
+        #expect(wrongWay.leader?.member == andreas)
     }
 
-    @Test func noTransactionsSplitsTheBarInHalf() {
+    @Test func noTransactionsIsEven() {
         let balance = BalanceCalculator.balance(of: [], members: [andreas, kim])
-        #expect(balance.shares.first == 0.5)
+        #expect(balance.tilt == 0)
         #expect(balance.members.map(\.net) == [0, 0])
     }
 
@@ -172,7 +177,7 @@ struct TransactionQueryTests {
 @Suite("Formatters")
 struct FormattersTests {
     @Test func kronorWithoutDecimals() {
-        let text = Formatters.kronor(12_345)
+        let text = Formatters.amount(12_345, currencyCode: "SEK")
         #expect(text.filter(\.isNumber) == "12345")
         #expect(text.hasSuffix("kr"))
         #expect(!text.contains(","))

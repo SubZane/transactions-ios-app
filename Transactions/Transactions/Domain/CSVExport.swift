@@ -40,13 +40,18 @@ nonisolated enum CSVExport {
     }
 }
 
-/// What the export button shares: a CSV file named after today's date.
+/// What the export button shares: a CSV file named after today's date. The file is only built when the user
+/// actually shares it, not each time the settings screen is drawn (docs/ANALYS.md, P2).
 nonisolated struct CSVFile: Transferable {
-    let data: Data
+    let transactions: [Transaction]
+    let categories: [String: TransactionCategory]
+    let members: [UUID: Member]
     let name: String
 
     static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .commaSeparatedText) { $0.data }
-            .suggestedFileName { $0.name }
+        DataRepresentation(exportedContentType: .commaSeparatedText) { file in
+            CSVExport.data(file.transactions, categories: file.categories, members: file.members)
+        }
+        .suggestedFileName { $0.name }
     }
 }

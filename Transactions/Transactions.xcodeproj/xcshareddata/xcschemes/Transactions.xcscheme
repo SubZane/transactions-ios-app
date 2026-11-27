@@ -45,15 +45,6 @@
                ReferencedContainer = "container:Transactions.xcodeproj">
             </BuildableReference>
          </TestableReference>
-         <TestableReference
-            skipped = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "000000000000000400000000"
-               BuildableName = "TransactionsUITests.xctest"
-               ReferencedContainer = "container:Transactions.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

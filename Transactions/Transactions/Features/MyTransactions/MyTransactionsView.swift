@@ -18,7 +18,10 @@ struct MyTransactionsView: View {
                         .padding(.top, Theme.Spacing.s)
                 }
             } pinnedTop: {
-                DayStrip(selection: $query.day, counts: Dictionary(grouping: mine, by: \.day).mapValues(\.count))
+                DayStrip(
+                    selection: $query.day, counts: Dictionary(grouping: mine, by: \.day).mapValues(\.count),
+                    numberOfDays: DayStrip.numberOfDays(reaching: mine.last?.day)
+                )
             }
             .sheet(item: $editor) { TransactionEditor(route: $0) }
         }

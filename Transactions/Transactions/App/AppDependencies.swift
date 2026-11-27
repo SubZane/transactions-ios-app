@@ -16,6 +16,7 @@ final class AppDependencies {
     let transactionStore: TransactionStore
     let categoryStore: CategoryStore
     let memberStore: MemberStore
+    let settingsStore: HouseholdSettingsStore
     private(set) var isLoaded = false
 
     /// The joined household, or `nil` for the user's own.
@@ -76,6 +77,7 @@ final class AppDependencies {
         transactionStore = TransactionStore(repository: repositories.transactions, errors: errors)
         categoryStore = CategoryStore(repository: repositories.categories, role: role, errors: errors)
         memberStore = MemberStore(repository: repositories.members, userRecordName: userRecordName, errors: errors)
+        settingsStore = HouseholdSettingsStore(repository: repositories.householdSettings, role: role, errors: errors)
 
         cloudSyncEngine?.onRemoteChange = { [weak self] changed in
             await self?.didReceiveRemoteChanges(changed)
@@ -145,9 +147,19 @@ final class AppDependencies {
     }
 
     func reload() async {
+        await settingsStore.load()
         await categoryStore.load()
         await memberStore.load()
         await transactionStore.load()
+    }
+
+    /// Only the person who logged a transaction changes or deletes it (docs/ANALYS.md, U3). The owner may also tidy
+    /// up imported transactions of a person nobody has claimed, and anyone may fix one whose person is unknown.
+    /// Upheld in the app, like the owner's categories (docs/PLAN.md, 3.5).
+    func canEdit(_ transaction: Transaction) -> Bool {
+        guard let memberID = transaction.memberID, let member = memberStore.byID[memberID] else { return true }
+        if member.id == memberStore.me?.id { return true }
+        return member.isPlaceholder && role == .owner
     }
 
     /// Fetches what changed in iCloud now: when the app becomes active and on pull-to-refresh.
@@ -160,6 +172,7 @@ final class AppDependencies {
         if changed.contains(.member) {
             await deduplicateMembers()
         }
+        if changed.contains(.householdSettings) { await settingsStore.load() }
         if changed.contains(.category) { await categoryStore.load() }
         if changed.contains(.member) { await memberStore.load() }
         if changed.contains(.transaction) || changed.contains(.member) { await transactionStore.load() }
@@ -211,5 +224,6 @@ extension View {
             .environment(dependencies.transactionStore)
             .environment(dependencies.categoryStore)
             .environment(dependencies.memberStore)
+            .environment(dependencies.settingsStore)
     }
 }
