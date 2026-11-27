@@ -50,7 +50,12 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
                         .padding(.bottom, Theme.Spacing.xxl)
                         // Fills the screen, so the green behind the scroll view never shows under a short list.
                         .frame(maxWidth: .infinity, minHeight: 520, alignment: .top)
-                        .background(Theme.Colors.background)
+                        // Reaches up under the pinned bar, so the wave's cut-out shows sand, never the green
+                        // scroll view background behind it. The bar is opaque elsewhere and covers the rest.
+                        .background {
+                            Theme.Colors.background
+                                .padding(.top, -2 * WaveShape.pinnedDepth)
+                        }
                         .overlay { dismissSearchLayer }
                 } header: {
                     pinnedBar

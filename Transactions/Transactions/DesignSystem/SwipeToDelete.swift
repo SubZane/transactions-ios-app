@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Where a swipe settles: open (the delete button showing) or closed. A full swipe doesn't delete by itself; it's
 /// money, and a deleted transaction can't be brought back, so deleting always takes a tap on the button.
@@ -64,23 +65,22 @@ struct SwipeToDelete<ID: Hashable, Content: View>: View {
                 }
         }
         .clipped()
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 16)
-                .onChanged { value in
-                    // Only clearly sideways drags: vertical ones scroll the list.
-                    guard dragOffset != nil || abs(value.translation.width) > abs(value.translation.height) * 1.5 else { return }
-                    if openID != id, openID != nil { openID = nil }
-                    dragOffset = SwipeSettle.offset(translation: value.translation.width, wasOpen: isOpen)
+        // A UIKit pan, not a SwiftUI DragGesture: only it can make the scroll view wait for it and cancel the row's
+        // tap. So a vertical drag scrolls, and a swipe never opens the row as well.
+        .gesture(HorizontalPan(
+            onChanged: { translation in
+                if openID != id, openID != nil { openID = nil }
+                dragOffset = SwipeSettle.offset(translation: translation, wasOpen: isOpen)
+            },
+            onEnded: { translation, predictedTranslation in
+                guard let current = dragOffset else { return }
+                let predicted = SwipeSettle.offset(translation: predictedTranslation, wasOpen: isOpen)
+                withAnimation(.snappy) {
+                    openID = SwipeSettle.isOpen(offset: current, predictedEnd: predicted) ? id : (isOpen ? nil : openID)
+                    dragOffset = nil
                 }
-                .onEnded { value in
-                    guard let current = dragOffset else { return }
-                    let predicted = SwipeSettle.offset(translation: value.predictedEndTranslation.width, wasOpen: isOpen)
-                    withAnimation(.snappy) {
-                        openID = SwipeSettle.isOpen(offset: current, predictedEnd: predicted) ? id : (isOpen ? nil : openID)
-                        dragOffset = nil
-                    }
-                }
-        )
+            }
+        ))
         .animation(.snappy, value: isOpen)
         .sensoryFeedback(.impact(weight: .light), trigger: isOpen) { _, opened in opened }
         .accessibilityAction(named: Text("Ta bort"), onDelete)
@@ -88,5 +88,47 @@ struct SwipeToDelete<ID: Hashable, Content: View>: View {
 
     private func close() {
         withAnimation(.snappy) { openID = nil }
+    }
+}
+
+/// A pan that only begins for a clearly sideways drag. The scroll view's own pan waits for it to fail, so vertical
+/// drags still scroll; once it begins it cancels the touches below it (the row's tap).
+private struct HorizontalPan: UIGestureRecognizerRepresentable {
+    let onChanged: (CGFloat) -> Void
+    /// The translation, and where a fling would carry it.
+    let onEnded: (CGFloat, CGFloat) -> Void
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let recognizer = UIPanGestureRecognizer()
+        recognizer.delegate = context.coordinator
+        return recognizer
+    }
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func handleUIGestureRecognizerAction(_ recognizer: UIPanGestureRecognizer, context: Context) {
+        let translation = recognizer.translation(in: recognizer.view).x
+        switch recognizer.state {
+        case .changed:
+            onChanged(translation)
+        case .ended, .cancelled, .failed:
+            onEnded(translation, translation + recognizer.velocity(in: recognizer.view).x * 0.2)
+        default:
+            break
+        }
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            guard let pan = gestureRecognizer as? UIPanGestureRecognizer else { return false }
+            let velocity = pan.velocity(in: pan.view)
+            return abs(velocity.x) > abs(velocity.y) * 1.5
+        }
+
+        /// The scroll view's pan waits until this one has failed (a vertical drag fails it at once).
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                               shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+            otherGestureRecognizer.view is UIScrollView
+        }
     }
 }
