@@ -9,9 +9,9 @@ struct OverviewView: View {
     @State private var editor: EditorRoute?
 
     var body: some View {
-        let balance = BalanceCalculator.balance(of: transactionStore.transactions, members: memberStore.members)
+        let balance = transactionStore.balance(members: memberStore.members)
         NavigationStack {
-            TransactionFeed(transactions: transactionStore.transactions, query: $query, onSelect: { editor = .edit($0) }, onAdd: { editor = .new }) {
+            TransactionFeed(memberID: nil, query: $query, onSelect: { editor = .edit($0) }, onAdd: { editor = .new }) {
                 BrandHeader {
                     // In the header, not the pinned bar: it scrolls away instead of covering the list.
                     ForEach(dependencies.claimablePlaceholders) { placeholder in

@@ -6,11 +6,12 @@ import Foundation
 // they're never sent back. Same pattern as Reseppi.
 
 private extension CloudLocalStore {
-    /// Saves for the records `save` created or changed.
-    func changedRecords(of type: CloudRecordType, recordNames names: [String], during save: () async throws -> Void) async rethrows -> [CloudChange] {
-        let before = modifiedDates(of: type, recordNames: names)
+    /// Saves for the records `save` created or changed. `save` runs where it's called (the main context); the
+    /// snapshots are read in the sync store's own context, which sees what the save wrote.
+    nonisolated func changedRecords(of type: CloudRecordType, recordNames names: [String], during save: () async throws -> Void) async rethrows -> [CloudChange] {
+        let before = await modifiedDates(of: type, recordNames: names)
         try await save()
-        let after = modifiedDates(of: type, recordNames: names)
+        let after = await modifiedDates(of: type, recordNames: names)
         return names.compactMap { name in
             guard let modifiedAt = after[name], before[name] == nil || before[name] != modifiedAt else { return nil }
             return .save(name)

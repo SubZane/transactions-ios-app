@@ -17,8 +17,8 @@ enum EditorRoute: Identifiable, Hashable {
 /// right under the status bar (the web app's sticky section: balance bar or day strip, search, filter, add), and the
 /// transactions grouped by month on the sand background.
 struct TransactionFeed<Header: View, PinnedTop: View>: View {
-    /// Already limited to the screen's scope (everyone, or only the user).
-    let transactions: [Transaction]
+    /// The screen's scope: `nil` is everyone (Översikt), `.some(id)` one member (Mina).
+    let memberID: UUID??
     @Binding var query: TransactionQuery
     let onSelect: (Transaction) -> Void
     let onAdd: () -> Void
@@ -34,22 +34,26 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
     @State private var openRowID: UUID?
     /// The scroll view's top safe area, and whether the bar sits pinned against it.
     @State private var safeTop: CGFloat = 0
+    /// The scroll view's height, so the list below the bar is never shorter than the screen.
+    @State private var viewportHeight: CGFloat = 520
     @State private var isPinned = false
     @FocusState private var isSearching: Bool
 
     var body: some View {
-        let visible = query.apply(to: transactions, categories: categoryStore.byID, members: memberStore.byID)
+        let feed = transactionStore.feed(query, memberID: memberID, categories: categoryStore.byID, members: memberStore.byID)
         ScrollView {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
                 header
                     .overlay { dismissSearchLayer }
                 Section {
-                    content(visible)
+                    content(feed)
                         .padding(.horizontal, Theme.Spacing.l)
                         .padding(.top, Theme.Spacing.s)
                         .padding(.bottom, Theme.Spacing.xxl)
-                        // Fills the screen, so the green behind the scroll view never shows under a short list.
-                        .frame(maxWidth: .infinity, minHeight: 520, alignment: .top)
+                        // At least a screen tall: the green behind the scroll view never shows under a short list,
+                        // and a search that shrinks the list never makes the scroll view jump while the bar is
+                        // pinned (that rebuilt the bar and took the keyboard away after the first letter).
+                        .frame(maxWidth: .infinity, minHeight: max(520, viewportHeight), alignment: .top)
                         // Reaches up under the pinned bar, so the wave's cut-out shows sand, never the green
                         // scroll view background behind it. The bar is opaque elsewhere and covers the rest.
                         .background {
@@ -63,6 +67,7 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { safeTop = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
         .overlay(alignment: .bottom) {
             if let pending = transactionStore.pendingDeletion {
                 UndoToast(transaction: pending) { transactionStore.undoDelete() }
@@ -77,7 +82,13 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
         // Interactively, not immediately: when the first letter shrinks the list, the scroll view adjusts itself, and
         // `.immediately` could take that for a scroll and drop the keyboard mid-word.
         .scrollDismissesKeyboard(.interactively)
+        // Screenshots only (`-scrolledToEnd`): it keeps the bottom anchored, so a search that changes the list jumps.
+        // Normal use has no anchor.
         .defaultScrollAnchor(Self.startsScrolledToEnd ? .bottom : nil)
+        // The search field is always at the top, so the keyboard never covers it. Without this the scroll view
+        // moves itself to keep the focused field above the keyboard, jumping on every letter while the list
+        // changes, and the jump rebuilt the pinned bar and took the keyboard away mid-word.
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .refreshable { await dependencies.refreshFromCloud() }
         // Green when pulling down past the top; the content has its own backgrounds.
         .background {
@@ -142,8 +153,8 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
     }
 
     @ViewBuilder
-    private func content(_ visible: [Transaction]) -> some View {
-        if visible.isEmpty {
+    private func content(_ feed: Feed) -> some View {
+        if feed.visible.isEmpty {
             if let day = query.day, query.searchText.allSatisfy(\.isWhitespace), query.filter == .all {
                 ContentUnavailableView {
                     Label("Inga transaktioner \(Formatters.day(day))", systemImage: "calendar")
@@ -162,8 +173,8 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
             }
         } else {
             LazyVStack(alignment: .leading, spacing: Theme.Spacing.xl) {
-                ForEach(Month.sections(of: visible), id: \.month) { section in
-                    let expenses = Formatters.amount(BalanceCalculator.totals(of: section.transactions).expenses)
+                ForEach(feed.sections, id: \.month) { section in
+                    let expenses = Formatters.amount(section.expenses)
                     VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                         SectionHeader(title: Formatters.month(section.month)) {
                             Text(expenses)

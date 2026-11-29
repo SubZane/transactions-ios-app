@@ -1,7 +1,8 @@
 import XCTest
 
 /// Rows in the feed: a vertical drag that starts on a row scrolls the list, a swipe left shows "Ta bort", and
-/// neither opens the editor. A plain tap still does.
+/// neither opens the editor. A plain tap still does. The rows are the user's own ("Jag"): the partner's are
+/// read-only and don't swipe.
 final class RowGestureUITests: XCTestCase {
     private var app: XCUIApplication!
 
@@ -27,7 +28,7 @@ final class RowGestureUITests: XCTestCase {
     }
 
     func testSwipeLeftShowsDeleteWithoutOpeningEditor() {
-        let title = app.staticTexts["Livsmedel · Willys"]
+        let title = app.staticTexts["Livsmedel · ICA Maxi"]
         XCTAssertTrue(title.waitForExistence(timeout: 10))
         let start = title.coordinate(withNormalizedOffset: CGVector(dx: 1.2, dy: 0.5))
         start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: -200, dy: 0)))
@@ -37,9 +38,17 @@ final class RowGestureUITests: XCTestCase {
     }
 
     func testTapOpensEditor() {
-        let title = app.staticTexts["Livsmedel · Willys"]
+        let title = app.staticTexts["Livsmedel · ICA Maxi"]
         XCTAssertTrue(title.waitForExistence(timeout: 10))
         title.tap()
         XCTAssertTrue(editor.waitForExistence(timeout: 3))
+    }
+
+    func testPartnersTransactionOpensReadOnly() {
+        let title = app.staticTexts["Livsmedel · Willys"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        title.tap()
+        XCTAssertTrue(app.navigationBars["Transaktion"].waitForExistence(timeout: 3), "Kim's transaction isn't read-only")
+        XCTAssertFalse(app.buttons["Spara"].exists)
     }
 }

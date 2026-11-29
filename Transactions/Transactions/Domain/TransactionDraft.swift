@@ -92,6 +92,6 @@ nonisolated enum TransactionValidationError: Error, Hashable, Sendable {
     }
 }
 
-private extension Character {
+nonisolated private extension Character {
     var isASCIIDigitCharacter: Bool { isASCII && isNumber }
 }

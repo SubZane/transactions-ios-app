@@ -17,13 +17,24 @@ final class SearchFieldUITests: XCTestCase {
     private func checkSearch(pinned: Bool) {
         let app = XCUIApplication()
         app.launchArguments += ["-exampleData", "YES", "-initialTab", "overview", "-AppleLanguages", "(sv)", "-AppleLocale", "sv_SE"]
-        if pinned { app.launchArguments += ["-scrolledToEnd", "YES"] }
         app.launch()
 
         let field = app.textFields["Sök"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))
+        if pinned {
+            // Scrolled far down by hand, as a user would: the bar pins, and the search then shrinks the list
+            // under a deep scroll position.
+            for _ in 0..<3 { app.swipeUp(velocity: .fast) }
+            sleep(2)
+        }
         field.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "No keyboard")
+        // A fresh simulator's keyboard can still be animating in (or showing its first-use tip) and drop the first
+        // letters; type once the field reports focus.
+        let focused = NSPredicate(format: "hasKeyboardFocus == true")
+        expectation(for: focused, evaluatedWith: field)
+        waitForExpectations(timeout: 5)
+        sleep(1)
         field.typeText("Pizza")
         XCTAssertEqual(field.value as? String, "Pizza", "The field didn't keep the text")
         XCTAssertTrue(app.staticTexts["Restaurang · Pizza"].waitForExistence(timeout: 3))

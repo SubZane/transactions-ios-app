@@ -57,7 +57,7 @@ final class AppDependencies {
         var householdSettings: HouseholdSettingsRepository = SwiftDataHouseholdSettingsRepository(context: context)
         if syncsWithICloud {
             let container = CKContainer(identifier: CloudSyncEngine.containerIdentifier)
-            let local = CloudLocalStore(context: context, role: role)
+            let local = CloudLocalStore(modelContainer: modelContainer, role: role)
             let scope: CloudSyncEngine.Scope = membership.map { .joined($0, in: container) } ?? .own(in: container)
             let engine = CloudSyncEngine(scope: scope, local: local, errors: errors)
             transactions = SyncingTransactionRepository(inner: transactions, local: local, queue: engine)
@@ -211,7 +211,7 @@ final class AppDependencies {
         guard role == .owner, let cloudLocalStore else { return }
         let container = CKContainer(identifier: CloudSyncEngine.containerIdentifier)
         if let id = try? await container.userRecordID() {
-            cloudLocalStore.ownerRecordNames.insert(id.recordName)
+            await cloudLocalStore.addOwnerRecordName(id.recordName)
         }
     }
 }

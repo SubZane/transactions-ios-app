@@ -25,7 +25,7 @@ struct CloudLocalStoreTests {
     var repositories: AppDependencies.Repositories { dependencies.repositories }
 
     private func store(role: HouseholdRole = .owner, author: String? = nil) -> CloudLocalStore {
-        CloudLocalStore(context: context, role: role, ownerRecordNames: [CKCurrentUserDefaultName], authorOf: { _ in author })
+        CloudLocalStore(modelContainer: dependencies.modelContainer, role: role, ownerRecordNames: [CKCurrentUserDefaultName], authorOf: { _ in author })
     }
 
     private func entity(_ id: UUID) throws -> TransactionEntity {
@@ -34,12 +34,12 @@ struct CloudLocalStoreTests {
 
     // MARK: Incoming
 
-    @Test func newRecordIsInserted() throws {
+    @Test func newRecordIsInserted() async throws {
         let local = store()
         let transaction = Transaction(kind: .expense, amount: 254, categoryID: "groceries", createdAt: earlier)
         let record = RecordMapping.record(for: transaction, modifiedAt: later, zoneID: zone, systemFields: nil)
 
-        let outcome = local.apply([record])
+        let outcome = await local.apply([record])
         #expect(outcome.changed == [.transaction])
         #expect(outcome.reupload.isEmpty)
         let row = try entity(transaction.id)
@@ -54,7 +54,7 @@ struct CloudLocalStoreTests {
         transaction.amount = 150
         let record = RecordMapping.record(for: transaction, modifiedAt: later, zoneID: zone, systemFields: nil)
 
-        let outcome = store().apply([record])
+        let outcome = await store().apply([record])
         #expect(outcome.changed == [.transaction])
         #expect(try entity(transaction.id).amount == 150)
     }
@@ -68,7 +68,7 @@ struct CloudLocalStoreTests {
         var server = transaction
         server.amount = 999
         let record = RecordMapping.record(for: server, modifiedAt: longAgo, zoneID: zone, systemFields: nil)
-        let outcome = store().apply([record])
+        let outcome = await store().apply([record])
 
         #expect(outcome.changed.isEmpty)
         #expect(outcome.reupload == [.save(transaction.id.uuidString)])
@@ -80,7 +80,7 @@ struct CloudLocalStoreTests {
     @Test func deletionRemovesTheRow() async throws {
         let transaction = Transaction(kind: .withdrawal, amount: 500)
         try await repositories.transactions.save(transaction)
-        let outcome = store().applyDeletions([(CKRecord.ID(recordName: transaction.id.uuidString, zoneID: zone), "Transaction")])
+        let outcome = await store().applyDeletions([(CKRecord.ID(recordName: transaction.id.uuidString, zoneID: zone), "Transaction")])
         #expect(outcome.changed == [.transaction])
         #expect(try await repositories.transactions.fetchAll().isEmpty)
     }
@@ -92,7 +92,7 @@ struct CloudLocalStoreTests {
         let renamed = TransactionCategory(id: "car", name: "Bilen")
         let record = RecordMapping.record(for: renamed, modifiedAt: later, zoneID: zone, systemFields: nil)
 
-        let outcome = store(role: .owner, author: "_partner").apply([record])
+        let outcome = await store(role: .owner, author: "_partner").apply([record])
         #expect(outcome.changed.isEmpty)
         #expect(outcome.reupload == [.save("car")])
         #expect(try await repositories.categories.fetchAll().first?.name == "Bil")
@@ -101,7 +101,7 @@ struct CloudLocalStoreTests {
     @Test func ownerRemovesACategoryCreatedBySomeoneElse() async throws {
         let created = TransactionCategory(id: "pets", name: "Husdjur")
         let record = RecordMapping.record(for: created, modifiedAt: later, zoneID: zone, systemFields: nil)
-        let outcome = store(role: .owner, author: "_partner").apply([record])
+        let outcome = await store(role: .owner, author: "_partner").apply([record])
         #expect(outcome.reupload == [.delete("pets")])
         #expect(try await repositories.categories.fetchAll().isEmpty)
     }
@@ -109,45 +109,43 @@ struct CloudLocalStoreTests {
     @Test func ownerAcceptsTheirOwnCategoryChange() async throws {
         try await repositories.categories.save([TransactionCategory(id: "car", name: "Bil")])
         let record = RecordMapping.record(for: TransactionCategory(id: "car", name: "Bilen"), modifiedAt: later, zoneID: zone, systemFields: nil)
-        let outcome = store(role: .owner, author: CKCurrentUserDefaultName).apply([record])
+        let outcome = await store(role: .owner, author: CKCurrentUserDefaultName).apply([record])
         #expect(outcome.changed == [.category])
         #expect(try await repositories.categories.fetchAll().first?.name == "Bilen")
     }
 
     @Test func ownerUndoesACategoryDeletion() async throws {
         try await repositories.categories.save([TransactionCategory(id: "car", name: "Bil")])
-        let outcome = store(role: .owner).applyDeletions([(CKRecord.ID(recordName: "car", zoneID: zone), "Category")])
+        let outcome = await store(role: .owner).applyDeletions([(CKRecord.ID(recordName: "car", zoneID: zone), "Category")])
         #expect(outcome.reupload == [.save("car")])
         #expect(try await repositories.categories.fetchAll().count == 1)
     }
 
     @Test func participantAlwaysTakesTheOwnersCategories() async throws {
         let participant = AppDependencies.inMemory(role: .participant, userRecordName: "_partner")
-        let context = participant.modelContainer.mainContext
         try await participant.repositories.categories.save([TransactionCategory(id: "car", name: "Lokal ändring")])
         // Even though the local row is newer, the owner's version wins.
         let record = RecordMapping.record(for: TransactionCategory(id: "car", name: "Bil"), modifiedAt: .distantPast, zoneID: zone, systemFields: nil)
-        let local = CloudLocalStore(context: context, role: .participant, authorOf: { _ in "_owner" })
+        let local = CloudLocalStore(modelContainer: participant.modelContainer, role: .participant, authorOf: { _ in "_owner" })
         try await participant.repositories.categories.save([TransactionCategory(id: "car", name: "Ändrad igen")])
 
-        let outcome = local.apply([record])
+        let outcome = await local.apply([record])
         #expect(outcome.reupload.isEmpty)
         #expect(try await participant.repositories.categories.fetchAll().first?.name == "Bil")
     }
 
     @Test func participantNeverSendsTheOwnersData() async throws {
         let participant = AppDependencies.inMemory(role: .participant, userRecordName: "_partner")
-        let context = participant.modelContainer.mainContext
         try await participant.repositories.categories.save([TransactionCategory(id: "car", name: "Bil")])
         try await participant.repositories.householdSettings.save(HouseholdSettings())
         let transaction = Transaction(kind: .expense, amount: 1)
         try await participant.repositories.transactions.save(transaction)
 
-        let local = CloudLocalStore(context: context, role: .participant)
-        #expect(local.record(for: CKRecord.ID(recordName: "car", zoneID: zone)) == nil)
-        #expect(local.record(for: CKRecord.ID(recordName: HouseholdSettings.recordName, zoneID: zone)) == nil)
-        #expect(local.record(for: CKRecord.ID(recordName: transaction.id.uuidString, zoneID: zone)) != nil)
-        #expect(local.allChanges() == [.save(transaction.id.uuidString)])
+        let local = CloudLocalStore(modelContainer: participant.modelContainer, role: .participant)
+        #expect(await local.record(for: CKRecord.ID(recordName: "car", zoneID: zone)) == nil)
+        #expect(await local.record(for: CKRecord.ID(recordName: HouseholdSettings.recordName, zoneID: zone)) == nil)
+        #expect(await local.record(for: CKRecord.ID(recordName: transaction.id.uuidString, zoneID: zone)) != nil)
+        #expect(await local.allChanges() == [.save(transaction.id.uuidString)])
     }
 
     // MARK: Outgoing
@@ -158,20 +156,23 @@ struct CloudLocalStoreTests {
         let local = store()
         let id = CKRecord.ID(recordName: transaction.id.uuidString, zoneID: zone)
 
-        let first = try #require(local.record(for: id))
+        let first = try #require(await local.record(for: id))
         #expect(first.recordType == "Transaction")
         #expect(first[CloudField.amount] as? Int == 100)
-        local.didSave(first)
+        await local.didSave([first])
+        // The sync store has its own context; its changes reach the main context once saved.
+        await local.save()
         #expect(try entity(transaction.id).cloudSystemFields != nil)
 
-        local.forgetSystemFields(for: id)
+        await local.forgetSystemFields(for: id)
+        await local.save()
         #expect(try entity(transaction.id).cloudSystemFields == nil)
-        #expect(local.record(for: CKRecord.ID(recordName: UUID().uuidString, zoneID: zone)) == nil)
+        #expect(await local.record(for: CKRecord.ID(recordName: UUID().uuidString, zoneID: zone)) == nil)
     }
 
     @Test func allChangesListsEveryRow() async throws {
         await dependencies.bootstrap()
-        let names = Set(store().allChanges().map(\.recordName))
+        let names = Set(await store().allChanges().map(\.recordName))
         #expect(names.isSuperset(of: BuiltInCategories.all.map(\.id)))
         #expect(names.contains(HouseholdSettings.recordName))
         #expect(names.contains(try #require(dependencies.memberStore.me).id.uuidString))
@@ -203,7 +204,7 @@ struct CloudLocalStoreTests {
 
     @Test func participantsCategoryChangesAreNotQueued() async throws {
         let participant = AppDependencies.inMemory(role: .participant, userRecordName: "_partner")
-        let local = CloudLocalStore(context: participant.modelContainer.mainContext, role: .participant)
+        let local = CloudLocalStore(modelContainer: participant.modelContainer, role: .participant)
         let queue = RecordingQueue()
         let categories = SyncingCategoryRepository(inner: participant.repositories.categories, local: local, queue: queue)
         let settings = SyncingHouseholdSettingsRepository(inner: participant.repositories.householdSettings, local: local, queue: queue)

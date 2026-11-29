@@ -13,9 +13,11 @@ import SwiftData
 //   the sync code sets it and `cloudSystemFields` itself.
 //
 // Links between entities are ids, not relationships, as in CloudKit (docs/PLAN.md, chapter 4).
+//
+// `nonisolated`: the sync engine reads and writes them off the main thread, in its own context (`CloudLocalStore`).
 
 @Model
-final class TransactionEntity {
+nonisolated final class TransactionEntity {
     @Attribute(.unique) var id: UUID
     var kindRaw: String = TransactionKind.expense.rawValue
     var amount: Int = 0
@@ -72,7 +74,7 @@ final class TransactionEntity {
 }
 
 @Model
-final class CategoryEntity {
+nonisolated final class CategoryEntity {
     @Attribute(.unique) var id: String
     var name: String = ""
     var kindRaw: String = TransactionKind.expense.rawValue
@@ -121,7 +123,7 @@ final class CategoryEntity {
 }
 
 @Model
-final class MemberEntity {
+nonisolated final class MemberEntity {
     @Attribute(.unique) var id: UUID
     var userRecordName: String = ""
     var displayName: String = ""
@@ -159,7 +161,7 @@ final class MemberEntity {
 
 /// One row per database file (each household has its own file).
 @Model
-final class HouseholdSettingsEntity {
+nonisolated final class HouseholdSettingsEntity {
     @Attribute(.unique) var id: String = HouseholdSettings.recordName
     var name: String = ""
     var currencyCode: String = "SEK"

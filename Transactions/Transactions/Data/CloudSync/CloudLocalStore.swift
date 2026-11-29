@@ -22,25 +22,31 @@ protocol CloudChangeQueue: AnyObject {
 }
 
 /// A SwiftData row that's synced with CloudKit.
-protocol CloudSyncedEntity: PersistentModel {
+nonisolated protocol CloudSyncedEntity: PersistentModel {
     var cloudRecordName: String { get }
     var cloudSystemFields: Data? { get set }
     var modifiedAt: Date { get set }
 }
 
-extension TransactionEntity: CloudSyncedEntity { var cloudRecordName: String { id.uuidString } }
-extension CategoryEntity: CloudSyncedEntity { var cloudRecordName: String { id } }
-extension MemberEntity: CloudSyncedEntity { var cloudRecordName: String { id.uuidString } }
-extension HouseholdSettingsEntity: CloudSyncedEntity { var cloudRecordName: String { HouseholdSettings.recordName } }
+nonisolated extension TransactionEntity: CloudSyncedEntity { var cloudRecordName: String { id.uuidString } }
+nonisolated extension CategoryEntity: CloudSyncedEntity { var cloudRecordName: String { id } }
+nonisolated extension MemberEntity: CloudSyncedEntity { var cloudRecordName: String { id.uuidString } }
+nonisolated extension HouseholdSettingsEntity: CloudSyncedEntity { var cloudRecordName: String { HouseholdSettings.recordName } }
 
 /// Reads and writes the local rows for the sync engine (docs/PLAN.md, 3.2). Changes from iCloud are written here,
 /// not through the repositories, so they aren't sent back. The caller reloads the stores afterwards.
 ///
 /// Categories and household settings are the owner's (docs/PLAN.md, 3.5): a participant never sends them and
 /// always takes the server's version; the owner rejects other people's changes to them and sends their own again.
-final class CloudLocalStore {
+///
+/// An actor with its own `ModelContext`, so applying a big batch from iCloud (the web app's whole history) or
+/// building records to send never blocks the interface (docs/ANALYS.md, P1). The main context sees its saves.
+actor CloudLocalStore: ModelActor {
+    nonisolated let modelExecutor: any ModelExecutor
+    nonisolated let modelContainer: ModelContainer
+
     /// What applying records from iCloud led to.
-    struct Outcome: Equatable {
+    nonisolated struct Outcome: Equatable, Sendable {
         /// Kinds of data that changed locally, so the matching stores reload.
         var changed: Set<CloudRecordType> = []
         /// Records where the local version won (or the owner's rule applies) and must be sent again.
@@ -53,28 +59,37 @@ final class CloudLocalStore {
     }
 
     /// Record types only the owner writes.
-    static let ownerManagedTypes: Set<CloudRecordType> = [.category, .householdSettings]
+    nonisolated static let ownerManagedTypes: Set<CloudRecordType> = [.category, .householdSettings]
 
-    let role: HouseholdRole
+    nonisolated let role: HouseholdRole
     /// How the owner can appear as a record's author: `CKCurrentUserDefaultName` in their own database, and their
     /// real user record name once it's known.
-    var ownerRecordNames: Set<String>
-    private let context: ModelContext
+    private(set) var ownerRecordNames: Set<String>
     /// Who last saved a record. A parameter so tests can play another person; CloudKit sets it on the server.
-    private let authorOf: (CKRecord) -> String?
+    private let authorOf: @Sendable (CKRecord) -> String?
     private let log = Logger(subsystem: "com.lee-norman.transactions", category: "CloudSync")
 
+    private var context: ModelContext { modelContext }
+
     init(
-        context: ModelContext, role: HouseholdRole, ownerRecordNames: Set<String> = [CKCurrentUserDefaultName],
-        authorOf: @escaping (CKRecord) -> String? = RecordMapping.lastModifiedBy
+        modelContainer: ModelContainer, role: HouseholdRole, ownerRecordNames: Set<String> = [CKCurrentUserDefaultName],
+        authorOf: @escaping @Sendable (CKRecord) -> String? = { RecordMapping.lastModifiedBy($0) }
     ) {
-        self.context = context
+        let context = ModelContext(modelContainer)
+        context.autosaveEnabled = false
+        modelExecutor = DefaultSerialModelExecutor(modelContext: context)
+        self.modelContainer = modelContainer
         self.role = role
         self.ownerRecordNames = ownerRecordNames
         self.authorOf = authorOf
     }
 
-    private func sends(_ type: CloudRecordType) -> Bool {
+    /// The owner's real user record name, once CloudKit has told it.
+    func addOwnerRecordName(_ name: String) {
+        ownerRecordNames.insert(name)
+    }
+
+    private nonisolated func sends(_ type: CloudRecordType) -> Bool {
         role == .owner || !Self.ownerManagedTypes.contains(type)
     }
 
@@ -122,7 +137,7 @@ final class CloudLocalStore {
     /// The records for many pending saves at once, with one fetch per kind of data instead of several per record
     /// (docs/ANALYS.md, P1). Missing rows and rows this device may not send are left out.
     func records(for recordIDs: [CKRecord.ID]) -> [CKRecord.ID: CKRecord] {
-        let rows = RowCache(store: self, names: recordIDs.map(\.recordName))
+        let rows = RowCache(context: context, names: recordIDs.map(\.recordName))
         var result: [CKRecord.ID: CKRecord] = [:]
         for recordID in recordIDs {
             guard let row = rows.row(named: recordID.recordName), sends(row.type) else { continue }
@@ -131,11 +146,14 @@ final class CloudLocalStore {
         return result
     }
 
-    /// Remembers the saved version's system fields, so the next change is made on top of it.
-    func didSave(_ record: CKRecord) {
-        guard let type = CloudRecordType(rawValue: record.recordType),
-              let row = row(named: record.recordID.recordName, type: type) else { return }
-        row.entity.cloudSystemFields = RecordMapping.encodeSystemFields(of: record)
+    /// Remembers the saved versions' system fields, so the next change is made on top of them.
+    func didSave(_ records: [CKRecord]) {
+        let rows = RowCache(context: context, names: records.map(\.recordID.recordName))
+        for record in records {
+            guard let type = CloudRecordType(rawValue: record.recordType),
+                  let row = rows.row(named: record.recordID.recordName, type: type) else { continue }
+            row.entity.cloudSystemFields = RecordMapping.encodeSystemFields(of: record)
+        }
     }
 
     /// The record is gone from iCloud: the next save creates it again.
@@ -166,7 +184,7 @@ final class CloudLocalStore {
     func apply(_ records: [CKRecord]) -> Outcome {
         var outcome = Outcome()
         // One fetch per kind of data for the whole batch, not one per record (docs/ANALYS.md, P1).
-        let rows = RowCache(store: self, names: records.map(\.recordID.recordName))
+        let rows = RowCache(context: context, names: records.map(\.recordID.recordName))
         for record in records {
             apply(record, rows: rows, into: &outcome)
         }
@@ -271,7 +289,7 @@ final class CloudLocalStore {
 
     // MARK: Rows
 
-    private enum Row {
+    private nonisolated enum Row {
         case transaction(TransactionEntity)
         case category(CategoryEntity)
         case member(MemberEntity)
@@ -298,26 +316,27 @@ final class CloudLocalStore {
 
     /// The rows for a batch of record names, fetched once per kind of data. Rows inserted while applying the batch
     /// are added, so a record that appears twice in a batch updates the row instead of inserting a duplicate.
-    private final class RowCache {
+    private nonisolated final class RowCache {
         private var transactions: [String: TransactionEntity]
         private var members: [String: MemberEntity]
         private var categories: [String: CategoryEntity]
         private var settings: HouseholdSettingsEntity?
         private let context: ModelContext
 
-        init(store: CloudLocalStore, names: [String]) {
-            context = store.context
+        init(context: ModelContext, names: [String]) {
+            self.context = context
+            func fetch<T: PersistentModel>(_ descriptor: FetchDescriptor<T>) -> [T] { (try? context.fetch(descriptor)) ?? [] }
             let uuids = names.compactMap(UUID.init(uuidString:))
             transactions = Dictionary(
-                store.fetch(FetchDescriptor<TransactionEntity>(predicate: #Predicate { uuids.contains($0.id) })).map { ($0.id.uuidString, $0) },
+                fetch(FetchDescriptor<TransactionEntity>(predicate: #Predicate { uuids.contains($0.id) })).map { ($0.id.uuidString, $0) },
                 uniquingKeysWith: { first, _ in first })
             members = Dictionary(
-                store.fetch(FetchDescriptor<MemberEntity>(predicate: #Predicate { uuids.contains($0.id) })).map { ($0.id.uuidString, $0) },
+                fetch(FetchDescriptor<MemberEntity>(predicate: #Predicate { uuids.contains($0.id) })).map { ($0.id.uuidString, $0) },
                 uniquingKeysWith: { first, _ in first })
             categories = Dictionary(
-                store.fetch(FetchDescriptor<CategoryEntity>(predicate: #Predicate { names.contains($0.id) })).map { ($0.id, $0) },
+                fetch(FetchDescriptor<CategoryEntity>(predicate: #Predicate { names.contains($0.id) })).map { ($0.id, $0) },
                 uniquingKeysWith: { first, _ in first })
-            settings = names.contains(HouseholdSettings.recordName) ? store.first(FetchDescriptor<HouseholdSettingsEntity>()) : nil
+            settings = names.contains(HouseholdSettings.recordName) ? fetch(FetchDescriptor<HouseholdSettingsEntity>()).first : nil
         }
 
         func row(named name: String, type: CloudRecordType? = nil) -> Row? {

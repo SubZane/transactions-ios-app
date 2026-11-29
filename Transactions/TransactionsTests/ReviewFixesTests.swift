@@ -226,3 +226,39 @@ struct EditPermissionTests {
         #expect(!dependencies.canEdit(Transaction(kind: .expense, amount: 1, memberID: placeholder.id)))
     }
 }
+
+@MainActor
+@Suite("P3: derived values are cached and follow changes")
+struct DerivedCacheTests {
+    @Test func feedBalanceAndSummaryFollowEveryChange() async throws {
+        let dependencies = AppDependencies.inMemory()
+        await dependencies.bootstrap()
+        let store = dependencies.transactionStore
+        let me = try #require(dependencies.memberStore.me)
+        let members = dependencies.memberStore.members
+        func feed() -> Feed {
+            store.feed(TransactionQuery(), memberID: nil, categories: [:], members: [:])
+        }
+
+        #expect(feed().visible.isEmpty)
+        let first = Transaction(kind: .withdrawal, amount: 100, day: Day(year: 2026, month: 11, day: 2), memberID: me.id)
+        await store.save(first)
+        #expect(feed().visible == [first])
+        #expect(feed().sections.first?.expenses == 0)
+        #expect(store.summary(of: me.id).totals.withdrawals == 100)
+        #expect(store.balance(members: members).members.first?.withdrawals == 100)
+
+        let second = Transaction(kind: .expense, amount: 50, day: Day(year: 2026, month: 11, day: 3), memberID: me.id, categoryID: "groceries")
+        await store.save(second)
+        #expect(feed().visible == [second, first])
+        #expect(feed().sections.first?.expenses == 50)
+        #expect(store.summary(of: me.id).dayCounts[second.day] == 1)
+
+        await store.delete(id: first.id)
+        #expect(feed().visible == [second])
+        #expect(store.balance(members: members).members.first?.withdrawals == 0)
+        // Another query is its own result, from the same revision.
+        let withdrawals = store.feed(TransactionQuery(filter: .withdrawals), memberID: nil, categories: [:], members: [:])
+        #expect(withdrawals.visible.isEmpty)
+    }
+}

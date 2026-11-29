@@ -97,7 +97,7 @@ final class CloudSyncEngine: CloudChangeQueue {
         engine = CKSyncEngine(configuration)
         // First sync on this device: send what's already here. The sync engine also fetches what's in iCloud, and
         // conflicts are settled per record.
-        if state == nil { reuploadEverything() }
+        if state == nil { Task { await reuploadEverything() } }
     }
 
     /// Stops syncing, before another engine for the same database starts (switching household, phase 4).
@@ -165,11 +165,11 @@ final class CloudSyncEngine: CloudChangeQueue {
         }
     }
 
-    private func reuploadEverything() {
+    private func reuploadEverything() async {
         if !scope.isShared {
             engine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: scope.zoneID))])
         }
-        addPending(local.allChanges())
+        addPending(await local.allChanges())
     }
 
     // MARK: Events
@@ -191,16 +191,16 @@ final class CloudSyncEngine: CloudChangeQueue {
                 } else {
                     // Deleted from another device, in Settings → iCloud, or after an encryption reset. The data on
                     // this device is the user's, so it's sent again instead of deleted.
-                    local.forgetAllSystemFields()
-                    reuploadEverything()
+                    await local.forgetAllSystemFields()
+                    await reuploadEverything()
                 }
             }
 
         case .fetchedRecordZoneChanges(let changes):
             let records = changes.modifications.map(\.record).filter { scope.handles($0.recordID.zoneID) }
             let deletions = changes.deletions.filter { scope.handles($0.recordID.zoneID) }
-            var outcome = local.apply(records)
-            outcome.formUnion(local.applyDeletions(deletions.map { ($0.recordID, $0.recordType) }))
+            var outcome = await local.apply(records)
+            outcome.formUnion(await local.applyDeletions(deletions.map { ($0.recordID, $0.recordType) }))
             addPending(outcome.reupload)
             await notify(outcome.changed)
 
@@ -233,19 +233,19 @@ final class CloudSyncEngine: CloudChangeQueue {
         }
         switch change.changeType {
         case .signIn:
-            reuploadEverything()
+            await reuploadEverything()
         case .switchAccounts:
-            local.forgetAllSystemFields()
-            reuploadEverything()
+            await local.forgetAllSystemFields()
+            await reuploadEverything()
         case .signOut:
-            local.forgetAllSystemFields()
+            await local.forgetAllSystemFields()
         @unknown default:
             break
         }
     }
 
     private func handleSent(_ sent: CKSyncEngine.Event.SentRecordZoneChanges) async {
-        for record in sent.savedRecords { local.didSave(record) }
+        await local.didSave(sent.savedRecords)
 
         var retry: [CloudChange] = []
         var changed: Set<CloudRecordType> = []
@@ -257,7 +257,7 @@ final class CloudSyncEngine: CloudChangeQueue {
             case .serverRecordChanged:
                 // Someone else changed it first: settle it per record.
                 guard let serverRecord = failure.error.serverRecord else { continue }
-                let outcome = local.apply([serverRecord])
+                let outcome = await local.apply([serverRecord])
                 retry += outcome.reupload
                 changed.formUnion(outcome.changed)
 
@@ -267,13 +267,13 @@ final class CloudSyncEngine: CloudChangeQueue {
 
             case .zoneNotFound:
                 engine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: record.recordID.zoneID))])
-                local.forgetSystemFields(for: record.recordID)
+                await local.forgetSystemFields(for: record.recordID)
                 retry.append(.save(name))
 
             case .unknownItem:
                 // Someone deleted it in iCloud while it was changed here. Deleting wins, so a removed transaction
                 // never comes back; the owner's categories and settings are sent again (`applyDeletions`).
-                let outcome = local.applyDeletions([(record.recordID, record.recordType)])
+                let outcome = await local.applyDeletions([(record.recordID, record.recordType)])
                 retry += outcome.reupload
                 changed.formUnion(outcome.changed)
 
@@ -298,7 +298,7 @@ final class CloudSyncEngine: CloudChangeQueue {
             log.error("Couldn't delete \(recordID.recordName, privacy: .public): \(error, privacy: .public)")
         }
 
-        local.save()
+        await local.save()
         if householdIsGone {
             await onHouseholdRemoved?()
             return
@@ -315,12 +315,12 @@ final class CloudSyncEngine: CloudChangeQueue {
     /// Records per batch, below CloudKit's limit of 400 per request.
     nonisolated static let batchSize = 350
 
-    fileprivate func records(for changes: [CKSyncEngine.PendingRecordZoneChange], from syncEngine: CKSyncEngine) -> [CKRecord.ID: CKRecord] {
+    fileprivate func records(for changes: [CKSyncEngine.PendingRecordZoneChange], from syncEngine: CKSyncEngine) async -> [CKRecord.ID: CKRecord] {
         guard syncEngine === engine else { return [:] }
         let ids = changes.compactMap { change -> CKRecord.ID? in
             if case .saveRecord(let id) = change { id } else { nil }
         }
-        return local.records(for: ids)
+        return await local.records(for: ids)
     }
 
     // MARK: State

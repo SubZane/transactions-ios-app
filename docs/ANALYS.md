@@ -2,7 +2,7 @@
 
 *Genomgång av hela kodbasen 2026-11-27 (main efter `ee290cf` plus ocommittade ändringar), cirka 5 500 rader appkod och 1 700 rader tester.*
 
-**Status 2026-11-27:** ✅ löst, 🟡 delvis löst, ⏸ kräver ditt beslut, ➖ ingen åtgärd. 29 punkter är lösta, 2 delvis, 3 väntar på beslut, 1 är pausad och 4 behöver ingen åtgärd. Se [sammanställningen sist](#status).
+**Status 2026-11-29:** ✅ löst, ⏸ kräver ditt beslut, ➖ ingen åtgärd. 31 punkter är lösta, 3 väntar på beslut, 1 är pausad och 4 behöver ingen åtgärd. Se [sammanställningen sist](#status).
 
 Rapporten är sorterad efter allvar inom varje område. Varje punkt har en plats i koden, vad som händer och ett förslag. CloudKit-synk mellan två riktiga telefoner har inte gått att testa i den här genomgången. De punkterna bygger på läsning av koden, inte på körningar.
 
@@ -121,7 +121,7 @@ Andelarna räknas på `abs(net)`. Med A på −1 000 kr och B på +1 000 kr visa
 - **B11. Namnfältet i Inställningar uppdateras inte.** [SettingsView.swift:115](../Transactions/Transactions/Features/Settings/SettingsView.swift#L115). `name` sätts bara i `onAppear`. Om namnet ändras från en annan enhet, eller om personerna laddas efter att fliken visats, står det gamla namnet kvar, och nästa fokusbyte skriver tillbaka det. *Förslag:* `onChange(of: memberStore.me?.displayName)` när fältet inte har fokus. ✅ **Löst:** fältet följer namnet när det inte har fokus.
 - **B12. Ett för stort belopp ger fel felmeddelande.** `Int("99999999999999999999")` blir `nil`, och användaren får "Beloppet ska vara hela kronor". *Förslag:* ett maxbelopp med eget meddelande. ✅ **Löst:** maxbelopp 10 000 000 kr med eget meddelande, också för för många siffror.
 
-- **B13. Sökfältet kunde tappa tangentbordet efter första bokstaven.** Upptäckt i UI-testet efter rapporten: ibland stannade bara "P" kvar av "Pizza". Den troliga orsaken är att listan krymper vid första bokstaven, scrollvyn justerar sig, och `.scrollDismissesKeyboard(.immediately)` tolkar det som en scroll. ✅ **Löst:** bytt till `.interactively`. Felet var slumpmässigt, så fixen är inte helt bevisad.
+- **B13. Sökfältet kunde tappa tangentbordet efter första bokstaven.** Upptäckt i UI-testet efter rapporten: ibland stannade bara "P" kvar av "Pizza". Loggar visade att scrollvyn hoppade medan man skrev. Två orsaker: SwiftUI:s tangentbordsanpassning flyttade scrollvyn för att hålla fältet ovanför tangentbordet, och i testet höll felsökningsflaggans ankare (`-scrolledToEnd`) kvar botten. Hoppet byggde om den fastnålade raden och tog fokus. ✅ **Löst:** scrollvyn ignorerar tangentbordet (`.ignoresSafeArea(.keyboard)`), eftersom fältet alltid sitter högst upp. Listan är minst en skärm hög, så ett krympande sökresultat aldrig flyttar scrollen, och tangentbordet stängs bara när man drar (`.interactively`). Testet för fastnålat läge scrollar nu med fingret i stället för med flaggan, och gick igenom sex av sex gånger i rad.
 
 ---
 
@@ -164,7 +164,7 @@ Swipe → "Ta bort" och "Ta bort" i kontextmenyn raderar direkt och permanent, o
 **P1. All synk och all SwiftData-åtkomst går på huvudtråden**
 [CloudSyncEngine.swift](../Transactions/Transactions/Data/CloudSync/CloudSyncEngine.swift), [CloudLocalStore.swift:104](../Transactions/Transactions/Data/CloudSync/CloudLocalStore.swift#L104)
 
-🟡 **Delvis löst:** posterna hämtas nu en gång per datatyp och batch, både när de skickas och när de tas emot, i stället för en eller flera hämtningar per post. Batcherna är högst 350 poster. Synken går fortfarande på huvudtråden. Att flytta den till en egen `@ModelActor` är en större omstrukturering som bör göras tillsammans med A1–A2.
+✅ **Löst:** `CloudLocalStore` är en egen `ModelActor` med en egen `ModelContext`, så synken läser och skriver utanför huvudtråden. Entiteterna är `nonisolated`, och huvudkontexten ser aktörens sparningar. Posterna hämtas en gång per datatyp och batch (högst 350 poster), både när de skickas och när de tas emot. Repositories för gränssnittet använder fortfarande huvudkontexten, eftersom de bara skriver enstaka rader.
 
 `SWIFT_DEFAULT_ACTOR_ISOLATION=MainActor` och en enda `mainContext` gör att `nextRecordZoneChangeBatch`, `apply(records)` och `allChanges()` körs på huvudtråden. `record(for:)` gör upp till fyra hämtningar per post (inställningar → transaktion → person → kategori). Vid första synken efter en webbimport med flera tusen transaktioner blir det tusentals hämtningar och tusentals poster som skrivs, vilket kan frysa gränssnittet i flera sekunder. Det gäller också när partnern går med och hämtar hela historiken.
 
@@ -173,7 +173,7 @@ Swipe → "Ta bort" och "Ta bort" i kontextmenyn raderar direkt och permanent, o
 ### Medel
 
 - **P2. CSV-filen byggs varje gång Inställningar ritas om.** [SettingsView.swift:66](../Transactions/Transactions/Features/Settings/SettingsView.swift#L66). `CSVFile(data: CSVExport.data(...))` räknas ut i `body`, alltså vid varje tangenttryck i namnfältet. *Förslag:* bygg datan först när användaren delar, med `DataRepresentation` som läser från stores. ✅ **Löst:** filen byggs först när användaren delar den.
-- **P3. Saldo, filter och månadsgruppering räknas om vid varje ritning.** [OverviewView.swift:12](../Transactions/Transactions/Features/Overview/OverviewView.swift#L12), [TransactionFeed.swift:41](../Transactions/Transactions/Features/Transactions/TransactionFeed.swift#L41). Varje tangenttryck i sökningen, varje swipe och varje ändring av `isPinned` räknar om `BalanceCalculator.balance`, `query.apply`, `Month.sections` och `totals`, som dessutom räknas två gånger per månad. Det går snabbt i dag men växer med datan. *Förslag:* cacha saldot i `TransactionStore` när transaktionerna ändras, och räkna filtret i en `@State` som uppdateras vid `onChange(of: query)`. 🟡 **Delvis löst:** månadssumman räknas en gång per månad. Saldo och filter räknas fortfarande vid varje ritning, vilket är snabbt med dagens datamängd.
+- **P3. Saldo, filter och månadsgruppering räknas om vid varje ritning.** [OverviewView.swift:12](../Transactions/Transactions/Features/Overview/OverviewView.swift#L12), [TransactionFeed.swift:41](../Transactions/Transactions/Features/Transactions/TransactionFeed.swift#L41). Varje tangenttryck i sökningen, varje swipe och varje ändring av `isPinned` räknar om `BalanceCalculator.balance`, `query.apply`, `Month.sections` och `totals`, som dessutom räknas två gånger per månad. Det går snabbt i dag men växer med datan. *Förslag:* cacha saldot i `TransactionStore` när transaktionerna ändras, och räkna filtret i en `@State` som uppdateras vid `onChange(of: query)`. ✅ **Löst:** saldo, filtrerad och grupperad lista, månadssummor och Minas sammanställning (summor och transaktioner per dag) räknas en gång per ändring av transaktionerna och cachas i `TransactionStore` (`balance`, `feed`, `summary`). En ritning utan ny data, till exempel av en swipe, en ändrad fastnålning eller ett tangenttryck med samma resultat, räknar inget om.
 - **P4. Hela listan läses om efter varje sparning.** `TransactionStore.save` gör `fetchAll()` och konverterar varje rad till en domäntyp, och `didReceiveRemoteChanges` gör samma sak för varje fjärrändring. *Förslag:* uppdatera listan i minnet för de poster som sparades, eller använd `@Query` direkt i vyerna. ✅ **Löst:** listan uppdateras i minnet efter en sparning.
 
 ### Låg
@@ -219,10 +219,9 @@ Swipe → "Ta bort" och "Ta bort" i kontextmenyn raderar direkt och permanent, o
 
 | Status | Punkter |
 |---|---|
-| ✅ Löst | B1, B2, B3, B4, B6, B7, B8, B9, B10, B11, B12, B13, U1, U2, U3, U4, U5, U6, U7, U8, U9, U10, U11, P2, P4, A3, A4, A6, A7 |
-| 🟡 Delvis | P1, P3 |
+| ✅ Löst | B1, B2, B3, B4, B6, B7, B8, B9, B10, B11, B12, B13, U1, U2, U3, U4, U5, U6, U7, U8, U9, U10, U11, P1, P2, P3, P4, A3, A4, A6, A7 |
 | ⏸ Kräver ditt beslut | A1, A2, A5 |
 | ⏸ Pausad | U12 |
 | ➖ Ingen åtgärd | B5, P5, P6, A8 |
 
-Varje lösning har tester i `ReviewFixesTests` och `CloudKitSchemaTests` (124 enhetstester, alla gröna). UI-testerna körs med schemat "Transactions UI Tests".
+Varje lösning har tester i `ReviewFixesTests` och `CloudKitSchemaTests` (125 enhetstester och 6 UI-tester, alla gröna). UI-testerna körs med schemat "Transactions UI Tests".
