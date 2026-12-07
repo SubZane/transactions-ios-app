@@ -7,7 +7,7 @@ struct TransactionEditor: View {
     let route: EditorRoute
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(AppDependencies.self) private var dependencies
+    @Environment(MemberService.self) private var memberService
     @Environment(TransactionStore.self) private var transactionStore
     @Environment(CategoryStore.self) private var categoryStore
     @Environment(MemberStore.self) private var memberStore
@@ -36,7 +36,7 @@ struct TransactionEditor: View {
 
     /// Someone else's transaction: shown, but only they can change it (docs/ANALYS.md, U3).
     private var isReadOnly: Bool {
-        original.map { !dependencies.canEdit($0) } ?? false
+        original.map { !memberService.canEdit($0) } ?? false
     }
 
     private var authorName: String {

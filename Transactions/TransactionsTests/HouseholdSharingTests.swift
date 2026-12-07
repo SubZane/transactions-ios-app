@@ -62,13 +62,13 @@ struct HouseholdSharingTests {
         // The owner's member arrives from iCloud, then the participant adds their own with the other colour.
         let dependencies = AppDependencies.inMemory(role: .participant, userRecordName: "_partnerRecord")
         try await dependencies.repositories.members.save(Member(userRecordName: CKCurrentUserDefaultName, displayName: "Andreas", colorIndex: 0))
-        await dependencies.bootstrap()
+        await dependencies.loader.bootstrap()
         let me = try #require(dependencies.memberStore.me)
         #expect(me.userRecordName == "_partnerRecord")
         #expect(me.colorIndex == 1)
         #expect(dependencies.memberStore.members.count == 2)
         // Different user record names are never merged.
-        await dependencies.deduplicateMembers()
+        await dependencies.memberService.deduplicateMembers()
         #expect(try await dependencies.repositories.members.fetchAll().count == 2)
     }
 }

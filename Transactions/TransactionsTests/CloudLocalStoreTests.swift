@@ -171,7 +171,7 @@ struct CloudLocalStoreTests {
     }
 
     @Test func allChangesListsEveryRow() async throws {
-        await dependencies.bootstrap()
+        await dependencies.loader.bootstrap()
         let names = Set(await store().allChanges().map(\.recordName))
         #expect(names.isSuperset(of: BuiltInCategories.all.map(\.id)))
         #expect(names.contains(HouseholdSettings.recordName))
@@ -216,7 +216,7 @@ struct CloudLocalStoreTests {
     // MARK: Two devices of the same user
 
     @Test func duplicateMembersAreMerged() async throws {
-        await dependencies.bootstrap()
+        await dependencies.loader.bootstrap()
         let me = try #require(dependencies.memberStore.me)
         // The user's other device made its own member before the two had synced.
         let other = Member(userRecordName: me.userRecordName, displayName: "Jag", colorIndex: 0)
@@ -225,7 +225,7 @@ struct CloudLocalStoreTests {
         let fromOther = Transaction(kind: .expense, amount: 2, memberID: other.id, categoryID: "car")
         try await repositories.transactions.save([mine, fromOther])
 
-        await dependencies.deduplicateMembers()
+        await dependencies.memberService.deduplicateMembers()
 
         let members = try await repositories.members.fetchAll()
         let kept = [me, other].min { $0.id.uuidString < $1.id.uuidString }!

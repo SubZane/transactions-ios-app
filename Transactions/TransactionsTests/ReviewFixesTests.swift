@@ -46,14 +46,14 @@ struct ComparedPairTests {
 struct MergeMembersTests {
     @Test func mergingMovesTransactionsAndRemovesTheSource() async throws {
         let dependencies = AppDependencies.inMemory()
-        await dependencies.bootstrap()
+        await dependencies.loader.bootstrap()
         let me = try #require(dependencies.memberStore.me)
         try await dependencies.repositories.members.save(kim)
         try await dependencies.repositories.members.save(placeholder)
         try await dependencies.repositories.transactions.save([expense(100, kim, day: 1), expense(200, placeholder, day: 2)])
-        await dependencies.reload()
+        await dependencies.loader.reload()
 
-        #expect(await dependencies.merge(kim, into: placeholder))
+        #expect(await dependencies.memberService.merge(kim, into: placeholder))
 
         let members = dependencies.memberStore.members
         #expect(members.count == 2)
@@ -115,7 +115,7 @@ struct DayStripLengthTests {
 struct UndoDeleteTests {
     private func store() async throws -> (AppDependencies, Transaction) {
         let dependencies = AppDependencies.inMemory()
-        await dependencies.bootstrap()
+        await dependencies.loader.bootstrap()
         let transaction = Transaction(kind: .withdrawal, amount: 300, memberID: dependencies.memberStore.me?.id)
         await dependencies.transactionStore.save(transaction)
         return (dependencies, transaction)
@@ -187,13 +187,13 @@ struct CurrencyFormattingTests {
 struct HouseholdCurrencyTests {
     @Test func theOwnerChangesTheCurrencyAndAParticipantCannot() async throws {
         let owner = AppDependencies.inMemory()
-        await owner.bootstrap()
+        await owner.loader.bootstrap()
         #expect(await owner.settingsStore.setCurrency("NOK"))
         #expect(owner.settingsStore.currencyCode == "NOK")
         #expect(try await owner.repositories.householdSettings.fetch()?.currencyCode == "NOK")
 
         let participant = AppDependencies.inMemory(role: .participant, userRecordName: "_p")
-        await participant.bootstrap()
+        await participant.loader.bootstrap()
         #expect(!(await participant.settingsStore.setCurrency("EUR")))
         #expect(participant.settingsStore.currencyCode != "EUR")
         Formatters.currencyCode = "SEK"
@@ -205,25 +205,25 @@ struct HouseholdCurrencyTests {
 struct EditPermissionTests {
     @Test func othersTransactionsAreReadOnly() async throws {
         let dependencies = AppDependencies.inMemory()
-        await dependencies.bootstrap()
+        await dependencies.loader.bootstrap()
         let me = try #require(dependencies.memberStore.me)
         try await dependencies.repositories.members.save(kim)
         try await dependencies.repositories.members.save(placeholder)
-        await dependencies.reload()
+        await dependencies.loader.reload()
 
-        #expect(dependencies.canEdit(Transaction(kind: .expense, amount: 1, memberID: me.id)))
-        #expect(!dependencies.canEdit(Transaction(kind: .expense, amount: 1, memberID: kim.id)))
+        #expect(dependencies.memberService.canEdit(Transaction(kind: .expense, amount: 1, memberID: me.id)))
+        #expect(!dependencies.memberService.canEdit(Transaction(kind: .expense, amount: 1, memberID: kim.id)))
         // The owner tidies up imported, unclaimed history; an unknown person's transaction is anyone's to fix.
-        #expect(dependencies.canEdit(Transaction(kind: .expense, amount: 1, memberID: placeholder.id)))
-        #expect(dependencies.canEdit(Transaction(kind: .expense, amount: 1, memberID: UUID())))
+        #expect(dependencies.memberService.canEdit(Transaction(kind: .expense, amount: 1, memberID: placeholder.id)))
+        #expect(dependencies.memberService.canEdit(Transaction(kind: .expense, amount: 1, memberID: UUID())))
     }
 
     @Test func aParticipantCannotEditThePlaceholdersTransactions() async throws {
         let dependencies = AppDependencies.inMemory(role: .participant, userRecordName: "_p")
-        await dependencies.bootstrap()
+        await dependencies.loader.bootstrap()
         try await dependencies.repositories.members.save(placeholder)
-        await dependencies.reload()
-        #expect(!dependencies.canEdit(Transaction(kind: .expense, amount: 1, memberID: placeholder.id)))
+        await dependencies.loader.reload()
+        #expect(!dependencies.memberService.canEdit(Transaction(kind: .expense, amount: 1, memberID: placeholder.id)))
     }
 }
 
@@ -232,7 +232,7 @@ struct EditPermissionTests {
 struct DerivedCacheTests {
     @Test func feedBalanceAndSummaryFollowEveryChange() async throws {
         let dependencies = AppDependencies.inMemory()
-        await dependencies.bootstrap()
+        await dependencies.loader.bootstrap()
         let store = dependencies.transactionStore
         let me = try #require(dependencies.memberStore.me)
         let members = dependencies.memberStore.members

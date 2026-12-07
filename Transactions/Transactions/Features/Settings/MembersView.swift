@@ -4,7 +4,7 @@ import SwiftUI
 /// more than two people when an imported placeholder hasn't been claimed, or an earlier partner is still there;
 /// the balance compares two (docs/ANALYS.md, B1).
 struct MembersView: View {
-    @Environment(AppDependencies.self) private var dependencies
+    @Environment(MemberService.self) private var memberService
     @Environment(MemberStore.self) private var memberStore
     @Environment(TransactionStore.self) private var transactionStore
     @State private var merging: (source: Member, target: Member)?
@@ -31,7 +31,7 @@ struct MembersView: View {
             titleVisibility: .visible, presenting: merging
         ) { pair in
             Button("Slå ihop", role: .destructive) {
-                Task { await dependencies.merge(pair.source, into: pair.target) }
+                Task { await memberService.merge(pair.source, into: pair.target) }
             }
             Button("Avbryt", role: .cancel) {}
         } message: { pair in
@@ -58,7 +58,7 @@ struct MembersView: View {
             Spacer()
             if member.id != memberStore.me?.id {
                 Menu {
-                    ForEach(dependencies.mergeCandidates(for: member)) { target in
+                    ForEach(memberService.mergeCandidates(for: member)) { target in
                         Button(target.displayName) { merging = (member, target) }
                     }
                 } label: {

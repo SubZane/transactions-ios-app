@@ -6,7 +6,7 @@ import UIKit
 /// (docs/PLAN.md, 3.3). Ported from Reseppi's HouseholdSharingView.
 struct HouseholdView: View {
     @Environment(AppSession.self) private var session
-    @Environment(AppDependencies.self) private var dependencies
+    @Environment(SyncStatus.self) private var syncStatus
     @Environment(MemberStore.self) private var memberStore
     @State private var state: LoadState = .loading
     @State private var isConfirmingLeave = false
@@ -169,7 +169,7 @@ struct HouseholdView: View {
     }
 
     private func load() async {
-        guard dependencies.cloudSyncEngine != nil, await session.sharing.accountStatus() == .available else {
+        guard syncStatus.isEnabled, await session.sharing.accountStatus() == .available else {
             state = .noAccount
             return
         }

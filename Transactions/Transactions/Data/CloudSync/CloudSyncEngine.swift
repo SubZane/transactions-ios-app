@@ -17,17 +17,21 @@ import OSLog
 final class SyncStatus {
     private(set) var lastSync: Date?
     private(set) var hasPendingChanges = false
-    @ObservationIgnored private let defaultsKey: String
+    /// `false` without a sync engine (previews and tests): the household isn't synced at all.
+    @ObservationIgnored let isEnabled: Bool
+    @ObservationIgnored private let defaultsKey: String?
 
-    init(key: String) {
-        defaultsKey = "lastSync." + key
-        lastSync = UserDefaults.standard.object(forKey: defaultsKey) as? Date
+    /// - Parameter key: the engine's name for the stored time; `nil` for a household that isn't synced.
+    init(key: String?) {
+        isEnabled = key != nil
+        defaultsKey = key.map { "lastSync." + $0 }
+        lastSync = defaultsKey.flatMap { UserDefaults.standard.object(forKey: $0) as? Date }
     }
 
     func didSync(pending: Bool) {
         lastSync = .now
         hasPendingChanges = pending
-        UserDefaults.standard.set(lastSync, forKey: defaultsKey)
+        if let defaultsKey { UserDefaults.standard.set(lastSync, forKey: defaultsKey) }
     }
 
     func update(pending: Bool) {

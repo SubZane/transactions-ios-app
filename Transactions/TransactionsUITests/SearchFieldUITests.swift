@@ -31,9 +31,8 @@ final class SearchFieldUITests: XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "No keyboard")
         // A fresh simulator's keyboard can still be animating in (or showing its first-use tip) and drop the first
         // letters; type once the field reports focus.
-        let focused = NSPredicate(format: "hasKeyboardFocus == true")
-        expectation(for: focused, evaluatedWith: field)
-        waitForExpectations(timeout: 5)
+        let focused = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
+        XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: 5), .completed, "The field never got focus")
         sleep(1)
         field.typeText("Pizza")
         XCTAssertEqual(field.value as? String, "Pizza", "The field didn't keep the text")
@@ -42,8 +41,7 @@ final class SearchFieldUITests: XCTestCase {
 
         // A tap above the keyboard, outside the bar, lets go of the keyboard.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.32)).tap()
-        let gone = NSPredicate(format: "exists == false")
-        expectation(for: gone, evaluatedWith: app.keyboards.firstMatch)
-        waitForExpectations(timeout: 5)
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: app.keyboards.firstMatch)
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 5), .completed, "The keyboard stayed")
     }
 }

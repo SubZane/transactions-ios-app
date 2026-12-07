@@ -4,7 +4,9 @@ import SwiftUI
 /// The user's name, the household (sharing, categories), iCloud status, and debug tools in debug and staging
 /// builds (docs/PLAN.md, chapter 8).
 struct SettingsView: View {
-    @Environment(AppDependencies.self) private var dependencies
+    @Environment(HouseholdLoader.self) private var loader
+    @Environment(SyncStatus.self) private var syncStatus
+    @Environment(\.householdMembership) private var membership
     @Environment(MemberStore.self) private var memberStore
     @Environment(CategoryStore.self) private var categoryStore
     @Environment(TransactionStore.self) private var transactionStore
@@ -41,7 +43,7 @@ struct SettingsView: View {
                         NavigationLink {
                             HouseholdView()
                         } label: {
-                            Label(dependencies.membership == nil ? "Dela med din partner" : "Hushåll", systemImage: "person.2")
+                            Label(membership == nil ? "Dela med din partner" : "Hushåll", systemImage: "person.2")
                         }
                         if categoryStore.canManage {
                             NavigationLink {
@@ -112,15 +114,15 @@ struct SettingsView: View {
     
                     Section {
                         LabeledContent("iCloud", value: iCloudText)
-                        if let status = dependencies.cloudSyncEngine?.status, accountStatus == .available {
+                        if syncStatus.isEnabled, accountStatus == .available {
                             LabeledContent("Senast synkad") {
-                                if let lastSync = status.lastSync {
+                                if let lastSync = syncStatus.lastSync {
                                     Text(lastSync, format: .relative(presentation: .named))
                                 } else {
                                     Text("Inte än")
                                 }
                             }
-                            if status.hasPendingChanges {
+                            if syncStatus.hasPendingChanges {
                                 Label("Ändringar väntar på att skickas", systemImage: "arrow.triangle.2.circlepath")
                                     .font(.footnote)
                                     .foregroundStyle(.orange)
@@ -135,23 +137,20 @@ struct SettingsView: View {
                     #if DEBUG || STAGING
                     Section("Felsökning") {
                         // Never in a joined household: that data is someone else's.
-                        if dependencies.membership == nil {
+                        if membership == nil {
                             Button("Lägg till exempeldata") {
-                                Task {
-                                    try? await ExampleData.add(to: dependencies.repositories, userRecordName: HouseholdSeeder.ownerUserRecordName)
-                                    await dependencies.reload()
-                                }
+                                Task { await loader.addExamples() }
                             }
                         }
                         // Never in a joined household: the welcome screen is for the own one.
-                    if dependencies.membership == nil {
+                    if membership == nil {
                         Button("Visa välkomstskärmen") {
                             UserDefaults.standard.set(false, forKey: WelcomeView.completedKey)
                             UserDefaults.standard.set(true, forKey: WelcomeView.debugShowAgainKey)
                         }
                     }
                     Button("Hämta från iCloud nu") {
-                            Task { await dependencies.refreshFromCloud() }
+                            Task { await loader.refreshFromCloud() }
                         }
                     }
                     #endif
@@ -169,14 +168,14 @@ struct SettingsView: View {
                 if !editing { Task { await saveName() } }
             }
             .task {
-                guard dependencies.cloudSyncEngine != nil else { return }
+                guard syncStatus.isEnabled else { return }
                 accountStatus = try? await CKContainer(identifier: CloudSyncEngine.containerIdentifier).accountStatus()
             }
         }
     }
 
     private var iCloudText: String {
-        guard dependencies.cloudSyncEngine != nil else { return String(localized: "Av") }
+        guard syncStatus.isEnabled else { return String(localized: "Av") }
         return switch accountStatus {
         case .available: String(localized: "Synkar")
         case .noAccount: String(localized: "Inte inloggad")

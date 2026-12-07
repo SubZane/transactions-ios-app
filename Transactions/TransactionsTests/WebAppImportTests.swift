@@ -150,12 +150,12 @@ struct WebAppImportPlanTests {
 struct WebAppImportHouseholdTests {
     @Test func importSavesEverythingAndTheTotalsMatch() async throws {
         let dependencies = AppDependencies.inMemory()
-        await dependencies.bootstrap()
+        await dependencies.loader.bootstrap()
         await dependencies.memberStore.renameMe(to: "Alex")
         let export = try export()
         let options = WebAppImportOptions.suggested(for: export, myName: "Alex")
 
-        let result = try #require(await dependencies.importFromWebApp(export, options: options))
+        let result = try #require(await dependencies.webAppImport.importFromWebApp(export, options: options))
         #expect(result.imported == 5)
         #expect(result.skipped == 1)
         #expect(result.createdCategories == 1)
@@ -170,7 +170,7 @@ struct WebAppImportHouseholdTests {
         #expect(dependencies.categoryStore.byID["legacy-10"]?.name == "Deposit")
 
         // Running it again changes nothing.
-        let again = try #require(await dependencies.importFromWebApp(export, options: options))
+        let again = try #require(await dependencies.webAppImport.importFromWebApp(export, options: options))
         #expect(again.createdCategories == 0)
         #expect(again.createdPlaceholders == 0)
         #expect(dependencies.transactionStore.transactions.count == 5)
@@ -179,9 +179,9 @@ struct WebAppImportHouseholdTests {
 
     @Test func participantCanNotImport() async throws {
         let participant = AppDependencies.inMemory(role: .participant, userRecordName: "_partner")
-        await participant.bootstrap()
+        await participant.loader.bootstrap()
         let options = WebAppImportOptions.suggested(for: try export(), myName: "Kim")
-        #expect(await participant.importFromWebApp(try export(), options: options) == nil)
+        #expect(await participant.webAppImport.importFromWebApp(try export(), options: options) == nil)
         #expect(try await participant.repositories.transactions.fetchAll().isEmpty)
     }
 
@@ -192,13 +192,13 @@ struct WebAppImportHouseholdTests {
         try await partner.repositories.members.save(Member(userRecordName: "__defaultOwner__", displayName: "Alex", colorIndex: 0))
         try await partner.repositories.members.save(placeholder)
         try await partner.repositories.transactions.save(Transaction(kind: .expense, amount: 500, memberID: placeholder.id, legacyID: 8))
-        await partner.bootstrap()
+        await partner.loader.bootstrap()
         let me = try #require(partner.memberStore.me)
         try await partner.repositories.transactions.save(Transaction(kind: .expense, amount: 42, memberID: me.id))
-        await partner.reload()
-        #expect(partner.claimablePlaceholders.map(\.id) == [placeholder.id])
+        await partner.loader.reload()
+        #expect(partner.memberService.claimablePlaceholders.map(\.id) == [placeholder.id])
 
-        #expect(await partner.claim(placeholder))
+        #expect(await partner.memberService.claim(placeholder))
 
         let claimed = try #require(partner.memberStore.me)
         #expect(claimed.id == placeholder.id)
@@ -206,14 +206,14 @@ struct WebAppImportHouseholdTests {
         #expect(claimed.legacyUserID == 3)
         #expect(partner.memberStore.members.count == 2)
         #expect(partner.transactionStore.transactions(of: claimed.id).map(\.amount).sorted() == [42, 500])
-        #expect(partner.claimablePlaceholders.isEmpty)
+        #expect(partner.memberService.claimablePlaceholders.isEmpty)
     }
 
     @Test func ownerIsNeverAskedToClaim() async throws {
         let owner = AppDependencies.inMemory()
-        await owner.bootstrap()
+        await owner.loader.bootstrap()
         try await owner.repositories.members.save(Member(displayName: "Kim", colorIndex: 1, legacyUserID: 3))
-        await owner.reload()
-        #expect(owner.claimablePlaceholders.isEmpty)
+        await owner.loader.reload()
+        #expect(owner.memberService.claimablePlaceholders.isEmpty)
     }
 }

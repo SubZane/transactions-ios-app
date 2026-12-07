@@ -4,7 +4,8 @@ import SwiftUI
 struct OverviewView: View {
     @Environment(TransactionStore.self) private var transactionStore
     @Environment(MemberStore.self) private var memberStore
-    @Environment(AppDependencies.self) private var dependencies
+    @Environment(MemberService.self) private var memberService
+    @Environment(\.householdRole) private var role
     @State private var query = TransactionQuery()
     @State private var editor: EditorRoute?
 
@@ -14,7 +15,7 @@ struct OverviewView: View {
             TransactionFeed(memberID: nil, query: $query, onSelect: { editor = .edit($0) }, onAdd: { editor = .new }) {
                 BrandHeader {
                     // In the header, not the pinned bar: it scrolls away instead of covering the list.
-                    ForEach(dependencies.claimablePlaceholders) { placeholder in
+                    ForEach(memberService.claimablePlaceholders) { placeholder in
                         ClaimPlaceholderBanner(placeholder: placeholder)
                     }
                     headerAmount(balance)
@@ -44,7 +45,7 @@ struct OverviewView: View {
         } else {
             HeaderAmount(
                 caption: "Netto", amount: balance.members.first?.net ?? 0,
-                subtitle: dependencies.role == .owner
+                subtitle: role == .owner
                     ? String(localized: "Bjud in din partner under Inställningar")
                     : String(localized: "Hämtar hushållet…")
             )
@@ -64,7 +65,7 @@ struct OverviewView: View {
 /// (docs/PLAN.md, chapter 6).
 private struct ClaimPlaceholderBanner: View {
     let placeholder: Member
-    @Environment(AppDependencies.self) private var dependencies
+    @Environment(MemberService.self) private var memberService
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.s) {
@@ -74,9 +75,9 @@ private struct ClaimPlaceholderBanner: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {
-                Button("Ja, det är jag") { Task { await dependencies.claim(placeholder) } }
+                Button("Ja, det är jag") { Task { await memberService.claim(placeholder) } }
                     .buttonStyle(.borderedProminent)
-                Button("Nej") { dependencies.dismissClaim(placeholder) }
+                Button("Nej") { memberService.dismissClaim(placeholder) }
                     .buttonStyle(.bordered)
             }
             .controlSize(.small)

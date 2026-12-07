@@ -8,13 +8,13 @@ import Testing
 struct HouseholdTests {
     @Test func ownerGetsBuiltInCategoriesSettingsAndAMember() async throws {
         let dependencies = AppDependencies.inMemory()
-        await dependencies.bootstrap()
+        await dependencies.loader.bootstrap()
         #expect(dependencies.categoryStore.categories.map(\.id) == BuiltInCategories.all.map(\.id))
         #expect(try await dependencies.repositories.householdSettings.fetch() != nil)
         let me = try #require(dependencies.memberStore.me)
         #expect(me.userRecordName == HouseholdSeeder.ownerUserRecordName)
         #expect(me.colorIndex == 0)
-        #expect(dependencies.isLoaded)
+        #expect(dependencies.loader.isLoaded)
     }
 
     @Test func seedingAgainChangesNothing() async throws {
@@ -44,7 +44,7 @@ struct HouseholdTests {
 
     @Test func participantSeedsOnlyTheirOwnMember() async throws {
         let dependencies = AppDependencies.inMemory(role: .participant, userRecordName: "_partner")
-        await dependencies.bootstrap()
+        await dependencies.loader.bootstrap()
         #expect(dependencies.categoryStore.categories.isEmpty)
         #expect(try await dependencies.repositories.householdSettings.fetch() == nil)
         #expect(dependencies.memberStore.me?.userRecordName == "_partner")
@@ -53,18 +53,18 @@ struct HouseholdTests {
     @Test func newMemberGetsTheFreeColour() async throws {
         let dependencies = AppDependencies.inMemory(role: .participant, userRecordName: "_partner")
         try await dependencies.repositories.members.save(Member(userRecordName: "_owner", displayName: "Ägaren", colorIndex: 0))
-        await dependencies.bootstrap()
+        await dependencies.loader.bootstrap()
         #expect(dependencies.memberStore.me?.colorIndex == 1)
     }
 
     @Test func onlyTheOwnerCanSaveCategories() async throws {
         let owner = AppDependencies.inMemory()
-        await owner.bootstrap()
+        await owner.loader.bootstrap()
         #expect(await owner.categoryStore.save([TransactionCategory(name: "Husdjur")]))
         #expect(owner.categoryStore.categories.contains { $0.name == "Husdjur" })
 
         let participant = AppDependencies.inMemory(role: .participant, userRecordName: "_partner")
-        await participant.bootstrap()
+        await participant.loader.bootstrap()
         #expect(!participant.categoryStore.canManage)
         #expect(!(await participant.categoryStore.save([TransactionCategory(name: "Husdjur")])))
         #expect(try await participant.repositories.categories.fetchAll().isEmpty)
@@ -72,7 +72,7 @@ struct HouseholdTests {
 
     @Test func pickerIsAlphabeticalAndKeepsTheCurrentArchivedCategory() async throws {
         let dependencies = AppDependencies.inMemory()
-        await dependencies.bootstrap()
+        await dependencies.loader.bootstrap()
         var car = try #require(dependencies.categoryStore.byID["car"])
         car.isArchived = true
         await dependencies.categoryStore.save([car])
@@ -85,7 +85,7 @@ struct HouseholdTests {
 
     @Test func transactionStoreSavesAndDeletes() async throws {
         let dependencies = AppDependencies.inMemory()
-        await dependencies.bootstrap()
+        await dependencies.loader.bootstrap()
         let me = try #require(dependencies.memberStore.me)
         let transaction = Transaction(kind: .expense, amount: 99, memberID: me.id, categoryID: "groceries")
         #expect(await dependencies.transactionStore.save(transaction))
@@ -96,7 +96,7 @@ struct HouseholdTests {
 
     @Test func renameMe() async throws {
         let dependencies = AppDependencies.inMemory()
-        await dependencies.bootstrap()
+        await dependencies.loader.bootstrap()
         #expect(await dependencies.memberStore.renameMe(to: "  Andreas "))
         #expect(dependencies.memberStore.me?.displayName == "Andreas")
         #expect(!(await dependencies.memberStore.renameMe(to: "   ")))

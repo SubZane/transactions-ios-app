@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The tabs (docs/DESIGN.md, "Flikar"). Seeds and loads the household on first appearance.
 struct RootView: View {
-    @Environment(AppDependencies.self) private var dependencies
+    @Environment(HouseholdLoader.self) private var loader
+    @Environment(\.householdMembership) private var membership
     @Environment(AppErrorCenter.self) private var errors
     @Environment(\.scenePhase) private var scenePhase
     @Environment(MemberStore.self) private var memberStore
@@ -26,7 +27,7 @@ struct RootView: View {
         Group {
             if showsWelcome {
                 WelcomeView()
-            } else if dependencies.isLoaded {
+            } else if loader.isLoaded {
                 TabView(selection: $tab) {
                     Tab("Översikt", systemImage: "house", value: AppTab.overview) {
                         OverviewView()
@@ -51,15 +52,15 @@ struct RootView: View {
         .task {
             #if DEBUG || STAGING
             // Never in a joined household: that data is someone else's.
-            await dependencies.bootstrap(withExamples: LaunchOptions.exampleData && dependencies.membership == nil)
+            await loader.bootstrap(withExamples: LaunchOptions.exampleData && membership == nil)
             #else
-            await dependencies.bootstrap()
+            await loader.bootstrap()
             #endif
         }
         // Silent pushes aren't guaranteed, so the app also fetches when it becomes active.
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active, dependencies.isLoaded {
-                Task { await dependencies.refreshFromCloud() }
+            if phase == .active, loader.isLoaded {
+                Task { await loader.refreshFromCloud() }
             }
         }
         .animation(.smooth, value: showsWelcome)
@@ -77,7 +78,7 @@ struct RootView: View {
     /// Once, in the user's own household, until they've given their name. Someone who joined a household chose
     /// their name on the join screen; someone who already renamed themselves skips it.
     private var showsWelcome: Bool {
-        guard dependencies.isLoaded, dependencies.membership == nil else { return false }
+        guard loader.isLoaded, membership == nil else { return false }
         #if DEBUG || STAGING
         if showsWelcomeAgain { return true }
         if LaunchOptions.exampleData { return false }

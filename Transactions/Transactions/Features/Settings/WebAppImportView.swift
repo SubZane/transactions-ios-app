@@ -4,14 +4,14 @@ import UniformTypeIdentifiers
 /// Settings → Importera från webbappen, owner only (docs/PLAN.md, chapter 6): pick the JSON from
 /// `scripts/export_webapp.php`, choose who is who, import, and compare the totals with the export.
 struct WebAppImportView: View {
-    @Environment(AppDependencies.self) private var dependencies
+    @Environment(WebAppImportService.self) private var webAppImport
     @Environment(MemberStore.self) private var memberStore
     @State private var isPickingFile = false
     @State private var export: WebAppExport?
     @State private var options = WebAppImportOptions()
     @State private var loadError: String?
     @State private var isImporting = false
-    @State private var result: AppDependencies.ImportResult?
+    @State private var result: WebAppImportService.Result?
 
     var body: some View {
         Form {
@@ -106,7 +106,7 @@ struct WebAppImportView: View {
         }
     }
 
-    private func resultSection(_ result: AppDependencies.ImportResult) -> some View {
+    private func resultSection(_ result: WebAppImportService.Result) -> some View {
         Section {
             LabeledContent("Importerade", value: "\(result.imported)")
             if result.skipped > 0 { LabeledContent("Hoppade över", value: "\(result.skipped)") }
@@ -167,6 +167,6 @@ struct WebAppImportView: View {
     private func runImport(_ export: WebAppExport) async {
         isImporting = true
         defer { isImporting = false }
-        result = await dependencies.importFromWebApp(export, options: options)
+        result = await webAppImport.importFromWebApp(export, options: options)
     }
 }

@@ -119,7 +119,7 @@ final class AppSession {
 
         let previous = membership
         // Only one household at a time: the own household stops being shared (the join screen said so).
-        if previous == nil, current?.cloudSyncEngine != nil {
+        if previous == nil, current?.syncStatus.isEnabled == true {
             await stopSharingOwn()
         }
         let name = displayName.trimmingCharacters(in: .whitespacesAndNewlines)

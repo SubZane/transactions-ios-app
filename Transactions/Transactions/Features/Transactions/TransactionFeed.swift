@@ -26,7 +26,8 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
     /// Extra content at the top of the pinned bar, e.g. the balance bar.
     @ViewBuilder var pinnedTop: PinnedTop
 
-    @Environment(AppDependencies.self) private var dependencies
+    @Environment(HouseholdLoader.self) private var loader
+    @Environment(MemberService.self) private var memberService
     @Environment(TransactionStore.self) private var transactionStore
     @Environment(CategoryStore.self) private var categoryStore
     @Environment(MemberStore.self) private var memberStore
@@ -89,7 +90,7 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
         // moves itself to keep the focused field above the keyboard, jumping on every letter while the list
         // changes, and the jump rebuilt the pinned bar and took the keyboard away mid-word.
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .refreshable { await dependencies.refreshFromCloud() }
+        .refreshable { await loader.refreshFromCloud() }
         // Green when pulling down past the top; the content has its own backgrounds.
         .background {
             VStack(spacing: 0) {
@@ -192,7 +193,7 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
         VStack(spacing: 0) {
             ForEach(Array(transactions.enumerated()), id: \.element.id) { index, transaction in
                 if index > 0 { Divider().padding(.leading, 46) }
-                let editable = dependencies.canEdit(transaction)
+                let editable = memberService.canEdit(transaction)
                 SwipeToDelete(id: transaction.id, openID: $openRowID, isEnabled: editable) {
                     transactionStore.scheduleDelete(transaction)
                 } content: {

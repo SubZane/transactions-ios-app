@@ -126,6 +126,8 @@ Följden är att vyer som `OverviewView`, `MembersView`, `TransactionFeed`, `Tra
 
 Det här är ANALYS.md A1, som fortfarande väntar på beslut. Bedömningen nu är att den bör göras **före** nästa större funktion (budgetar, återkommande transaktioner), eftersom varje ny funktion annars hamnar i samma fil.
 
+✅ **Löst 2026-12-07:** `AppDependencies` bygger bara grafen och ligger inte längre i environment. Logiken finns i `App/Services/`: `HouseholdLoader` (seed, exempeldata, laddning, hämtning från iCloud), `MemberService` (platshållare, sammanslagning, dubbletter och tills vidare `canEdit`), `WebAppImportService` och `RemoteChangeRouter`. Vyerna läser roll och medlemskap som environment-värden (`householdRole`, `householdMembership`) och synkstatus via `SyncStatus.isEnabled`. Avvisade platshållare är nu observerat tillstånd i `MemberService`, så bannern försvinner utan att `MemberStore` läses om.
+
 ### 3.2 Behörighetsregler på fyra ställen (Medel)
 
 Regeln "bara ägaren ändrar kategorier och inställningar" upprätthålls i:
@@ -228,11 +230,11 @@ Sorterade efter nytta per insats. Ingen kräver ändringar i datamodellen eller 
 
 ### Före nästa större funktion
 
-3. **Bryt ut tjänster ur `AppDependencies`** (3.1, A1). Ett förslag:
+3. ✅ **Bryt ut tjänster ur `AppDependencies`** (3.1, A1). Gjort med `HouseholdLoader` i stället för `HouseholdBootstrapper`, eftersom den också uppdaterar:
 
    ```text
    AppDependencies          bygger grafen, inget mer
-   HouseholdBootstrapper    seed, exempeldata, första laddning
+   HouseholdLoader          seed, exempeldata, laddning, hämtning
    MemberService            claim, merge, deduplicate, platshållare
    WebAppImportService      import och avstämning
    RemoteChangeRouter       Outcome → vilka stores som laddas om

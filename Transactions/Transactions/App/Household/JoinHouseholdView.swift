@@ -94,9 +94,9 @@ struct JoinHouseholdView: View {
             }
         }
         if session.membership == nil, let dependencies = session.dependencies {
-            await dependencies.bootstrap()
+            await dependencies.loader.bootstrap()
             ownTransactions = dependencies.transactionStore.transactions.count
-            if dependencies.cloudSyncEngine != nil {
+            if dependencies.syncStatus.isEnabled {
                 ownParticipants = (try? await session.sharing.ownShare())?.participants
                     .filter { $0.role != .owner && $0.acceptanceStatus != .removed }
                     .map(\.displayName) ?? []
