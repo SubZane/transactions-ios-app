@@ -48,6 +48,12 @@ enum Theme {
             members[((index % members.count) + members.count) % members.count]
         }
 
+        /// Text on a member colour: dark green on amber, where white is hard to read (2.8:1 against 3.9:1), and
+        /// white on aqua.
+        static func onMember(_ index: Int) -> Color {
+            ((index % members.count) + members.count) % members.count == 0 ? brandDeep : .white
+        }
+
         /// What VoiceOver says for a category colour.
         static func categoryColorName(_ name: String) -> String {
             switch name {

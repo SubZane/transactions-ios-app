@@ -69,6 +69,14 @@ nonisolated struct HouseholdBalance: Hashable, Sendable {
         guard total > 0 else { return 0 }
         return Double(pair.second.net - pair.first.net) / Double(total)
     }
+
+    /// Each person's share in the split bar, in whole percent that add up to 100; the goal is 50/50. Read from
+    /// `tilt`, so with two positive nets it's each one's part of the sum (3 000 and 1 000 → 75/25), and a negative
+    /// net counts as far behind instead of turning the shares around. 50/50 without a pair.
+    var percentages: (first: Int, second: Int) {
+        let first = Int(((1 - tilt) / 2 * 100).rounded())
+        return (first, 100 - first)
+    }
 }
 
 nonisolated enum BalanceCalculator {

@@ -2,6 +2,16 @@
   "sourceLanguage": "sv",
   "strings": {
     "": {},
+    "%@ %lld procent, %@ %lld procent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$lld percent, %3$@ %4$lld percent"
+          }
+        }
+      }
+    },
     "%@ förlorar tillgången till ditt hushåll om du går med.": {
       "localizations": {
         "en": {

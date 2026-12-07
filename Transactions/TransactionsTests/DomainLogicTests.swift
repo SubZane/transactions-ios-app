@@ -53,6 +53,17 @@ struct BalanceCalculatorTests {
         #expect(wrongWay.leader?.member == andreas)
     }
 
+    @Test func percentagesAreEachOnesShareAndAddUpTo100() {
+        let positive = BalanceCalculator.balance(of: [expense(3_000, andreas), expense(1_000, kim)], members: [andreas, kim])
+        #expect(positive.percentages == (75, 25))
+        let rounded = BalanceCalculator.balance(of: [expense(2, andreas), expense(1, kim)], members: [andreas, kim])
+        #expect(rounded.percentages == (67, 33))
+        let negative = BalanceCalculator.balance(of: [withdrawal(1_000, andreas), expense(1_000, kim)], members: [andreas, kim])
+        #expect(negative.percentages == (0, 100))
+        let even = BalanceCalculator.balance(of: [], members: [andreas, kim])
+        #expect(even.percentages == (50, 50))
+    }
+
     @Test func noTransactionsIsEven() {
         let balance = BalanceCalculator.balance(of: [], members: [andreas, kim])
         #expect(balance.tilt == 0)

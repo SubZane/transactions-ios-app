@@ -47,39 +47,43 @@ struct MemberBalanceCard: View {
     }
 }
 
-/// How far apart the two people are (the web app's `BalanceBar`): each person's share of `abs(net)`.
-/// A tug of war: the middle is even, and a bar grows from the middle towards whoever is ahead, in their colour.
-/// The further ahead, the longer (`HouseholdBalance.tilt`). Made for the dark green pinned bar.
-struct TugOfWarBar: View {
-    /// −1…1: towards the first member (left) or the second (right).
-    let tilt: Double
+/// How evenly the two people have put in: one bar split in their colours, with each one's percentage. The goal is
+/// 50/50 (`HouseholdBalance.percentages`). Made for the dark green pinned bar.
+struct SplitBar: View {
+    let percentages: (first: Int, second: Int)
     let firstColor: Color
     let secondColor: Color
+    var firstTextColor: Color = .white
+    var secondTextColor: Color = .white
+
+    /// Narrower than this, a part has no room for its percentage and shows only its colour.
+    private static let minimumLabelWidth: CGFloat = 44
 
     var body: some View {
         GeometryReader { proxy in
-            let half = proxy.size.width / 2
-            // Square root: a small lead is still clearly visible, and the ends still mean "all of it".
-            let length = min(1, abs(tilt)).squareRoot() * half
-            ZStack {
-                Capsule().fill(.white.opacity(0.12))
-
-                // The pull, from the middle towards the leader.
-                Capsule()
-                    .fill(tilt < 0 ? firstColor : secondColor)
-                    .frame(width: length > 0 ? max(length, proxy.size.height) : 0)
-                    .offset(x: tilt < 0 ? -max(length, proxy.size.height) / 2 : max(length, proxy.size.height) / 2)
-                    .opacity(length > 0 ? 1 : 0)
-
-                // The middle: even.
-                Capsule()
-                    .fill(.white)
-                    .frame(width: 3, height: proxy.size.height + 6)
+            let firstWidth = proxy.size.width * CGFloat(percentages.first) / 100
+            HStack(spacing: 0) {
+                part(percentages.first, color: firstColor, textColor: firstTextColor, width: firstWidth)
+                part(percentages.second, color: secondColor, textColor: secondTextColor, width: proxy.size.width - firstWidth)
             }
-            .frame(width: proxy.size.width, height: proxy.size.height)
+            .clipShape(.capsule)
         }
-        .animation(.smooth, value: tilt)
+        .animation(.smooth, value: percentages.first)
         .accessibilityHidden(true)
+    }
+
+    private func part(_ percent: Int, color: Color, textColor: Color, width: CGFloat) -> some View {
+        color
+            .frame(width: width)
+            .overlay {
+                if width >= Self.minimumLabelWidth {
+                    Text(percent, format: .percent)
+                        .font(.headline)
+                        .monospacedDigit()
+                        .foregroundStyle(textColor)
+                        .contentTransition(.numericText(value: Double(percent)))
+                }
+            }
     }
 }
 
@@ -102,15 +106,18 @@ struct BalanceBar: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
 
-                TugOfWarBar(
-                    tilt: balance.tilt,
+                SplitBar(
+                    percentages: balance.percentages,
                     firstColor: Theme.Colors.member(pair.first.member.colorIndex),
-                    secondColor: Theme.Colors.member(pair.second.member.colorIndex)
+                    secondColor: Theme.Colors.member(pair.second.member.colorIndex),
+                    firstTextColor: Theme.Colors.onMember(pair.first.member.colorIndex),
+                    secondTextColor: Theme.Colors.onMember(pair.second.member.colorIndex)
                 )
-                .frame(height: 28)
+                .frame(height: 40)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityText(pair: pair))
+            .accessibilityValue(String(localized: "\(pair.first.member.displayName) \(balance.percentages.first) procent, \(pair.second.member.displayName) \(balance.percentages.second) procent"))
         }
     }
 
