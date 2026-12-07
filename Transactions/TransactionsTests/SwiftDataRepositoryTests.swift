@@ -113,7 +113,7 @@ struct SwiftDataRepositoryTests {
     }
 
     @Test func roleControlsCategoryManagement() {
-        #expect(HouseholdRole.owner.canManageCategories)
-        #expect(!HouseholdRole.participant.canManageCategories)
+        #expect(HouseholdPolicy(role: .owner).canManageCategories)
+        #expect(!HouseholdPolicy(role: .participant).canManageCategories)
     }
 }

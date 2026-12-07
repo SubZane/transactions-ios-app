@@ -19,6 +19,18 @@ nonisolated enum CloudRecordType: String, CaseIterable, Sendable {
     case householdSettings = "HouseholdSettings"
 }
 
+extension CloudRecordType {
+    /// The kind of household data a record type holds, for `HouseholdPolicy`.
+    nonisolated var data: HouseholdData {
+        switch self {
+        case .transaction: .transactions
+        case .category: .categories
+        case .member: .members
+        case .householdSettings: .settings
+        }
+    }
+}
+
 /// Record zones.
 nonisolated enum CloudZone {
     /// The household's data, in the owner's private database. Shared with `CKShare(recordZoneID:)`.
@@ -240,20 +252,5 @@ nonisolated enum ConflictResolution {
     /// The latest change wins. A tie goes to the server, so two devices can't keep overwriting each other.
     static func winner(localModifiedAt: Date, serverModifiedAt: Date) -> Winner {
         localModifiedAt > serverModifiedAt ? .local : .server
-    }
-
-    /// The owner wins for categories: only the owner manages them, but a zone-wide share lets participants write
-    /// any record, so the rule is upheld here as well as in the app (an older version, a bug).
-    ///
-    /// On the owner's devices a category change saved by someone else is rejected, and the local version is sent
-    /// again. Participants always take what comes, since it's the owner's.
-    ///
-    /// - Parameters:
-    ///   - lastModifiedBy: `RecordMapping.lastModifiedBy(_:)` of the incoming record. `nil` (unknown) is accepted.
-    ///   - ownerRecordNames: how the owner can appear: `CKCurrentUserDefaultName` in their own database, and their
-    ///     real user record name.
-    static func acceptsCategoryChange(lastModifiedBy: String?, role: HouseholdRole, ownerRecordNames: Set<String>) -> Bool {
-        guard role == .owner, let lastModifiedBy else { return true }
-        return ownerRecordNames.contains(lastModifiedBy)
     }
 }

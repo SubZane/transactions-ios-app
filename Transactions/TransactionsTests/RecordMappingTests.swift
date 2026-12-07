@@ -178,12 +178,19 @@ struct ConflictResolutionTests {
 
     @Test func ownerWinsForCategories() {
         let owner: Set<String> = [CKCurrentUserDefaultName, "_ownerRecord"]
+        let ownersDevice = HouseholdPolicy(role: .owner)
         // On the owner's device: their own changes are accepted, a participant's are not.
-        #expect(ConflictResolution.acceptsCategoryChange(lastModifiedBy: CKCurrentUserDefaultName, role: .owner, ownerRecordNames: owner))
-        #expect(ConflictResolution.acceptsCategoryChange(lastModifiedBy: "_ownerRecord", role: .owner, ownerRecordNames: owner))
-        #expect(!ConflictResolution.acceptsCategoryChange(lastModifiedBy: "_partnerRecord", role: .owner, ownerRecordNames: owner))
-        #expect(ConflictResolution.acceptsCategoryChange(lastModifiedBy: nil, role: .owner, ownerRecordNames: owner))
+        #expect(ownersDevice.acceptsChange(to: .categories, by: CKCurrentUserDefaultName, ownerNames: owner))
+        #expect(ownersDevice.acceptsChange(to: .categories, by: "_ownerRecord", ownerNames: owner))
+        #expect(!ownersDevice.acceptsChange(to: .categories, by: "_partnerRecord", ownerNames: owner))
+        #expect(ownersDevice.acceptsChange(to: .categories, by: nil, ownerNames: owner))
+        // Transactions and people are everyone's.
+        #expect(ownersDevice.acceptsChange(to: .transactions, by: "_partnerRecord", ownerNames: owner))
         // On a participant's device everything is accepted: it's the owner's data.
-        #expect(ConflictResolution.acceptsCategoryChange(lastModifiedBy: "_partnerRecord", role: .participant, ownerRecordNames: owner))
+        #expect(HouseholdPolicy(role: .participant).acceptsChange(to: .categories, by: "_partnerRecord", ownerNames: owner))
+    }
+
+    @Test func everyRecordTypeHasItsKindOfData() {
+        #expect(Set(CloudRecordType.allCases.map(\.data)) == Set(HouseholdData.allCases))
     }
 }

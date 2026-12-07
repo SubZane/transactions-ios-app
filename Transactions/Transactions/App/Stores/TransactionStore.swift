@@ -14,10 +14,27 @@ final class TransactionStore {
 
     @ObservationIgnored private let repository: TransactionRepository
     @ObservationIgnored private let errors: AppErrorCenter
+    @ObservationIgnored private let policy: HouseholdPolicy
+    /// Who the user is and who logged each transaction, for `canEdit`.
+    @ObservationIgnored private let members: MemberStore
 
-    init(repository: TransactionRepository, errors: AppErrorCenter) {
+    init(repository: TransactionRepository, policy: HouseholdPolicy, members: MemberStore, errors: AppErrorCenter) {
         self.repository = repository
+        self.policy = policy
+        self.members = members
         self.errors = errors
+    }
+
+    /// Whether the user may change or delete the transaction (`HouseholdPolicy.canEdit`). Upheld by `save` and
+    /// `delete` too, not just by the views.
+    func canEdit(_ transaction: Transaction) -> Bool {
+        policy.canEdit(transaction, me: members.me, members: members.byID)
+    }
+
+    /// The stored version decides, so a transaction can't be taken over by changing who logged it.
+    private func mayChange(_ transaction: Transaction) -> Bool {
+        let stored = transactions.first { $0.id == transaction.id }
+        return canEdit(transaction) && stored.map(canEdit) ?? true
     }
 
     func load() async {
@@ -109,6 +126,7 @@ final class TransactionStore {
     @discardableResult
     func save(_ transactions: [Transaction]) async -> Bool {
         do {
+            guard transactions.allSatisfy(mayChange) else { throw NotAllowedError() }
             try await repository.save(transactions)
             // Updated in memory instead of reading every transaction back (docs/ANALYS.md, P4).
             let saved = Dictionary(transactions.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
@@ -127,6 +145,10 @@ final class TransactionStore {
     /// Takes the transaction out of the list now and deletes it after `undoInterval`, unless the user undoes it.
     /// A second delete meanwhile finishes the first one at once.
     func scheduleDelete(_ transaction: Transaction) {
+        guard mayChange(transaction) else {
+            errors.report(NotAllowedError(), while: String(localized: "Kunde inte ta bort transaktionen"))
+            return
+        }
         if pendingDeletion != nil { Task { await commitPendingDeletion() } }
         pendingDeletion = transaction
         replace(with: transactions.filter { $0.id != transaction.id })
@@ -159,6 +181,7 @@ final class TransactionStore {
     @discardableResult
     func delete(id: UUID) async -> Bool {
         do {
+            if let stored = transactions.first(where: { $0.id == id }), !mayChange(stored) { throw NotAllowedError() }
             try await repository.delete(id: id)
             replace(with: transactions.filter { $0.id != id })
             return true

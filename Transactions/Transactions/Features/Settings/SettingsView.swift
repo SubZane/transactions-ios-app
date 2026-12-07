@@ -5,6 +5,8 @@ import SwiftUI
 /// builds (docs/PLAN.md, chapter 8).
 struct SettingsView: View {
     @Environment(HouseholdLoader.self) private var loader
+    @Environment(MemberService.self) private var memberService
+    @Environment(WebAppImportService.self) private var webAppImport
     @Environment(SyncStatus.self) private var syncStatus
     @Environment(\.householdMembership) private var membership
     @Environment(MemberStore.self) private var memberStore
@@ -45,7 +47,7 @@ struct SettingsView: View {
                         } label: {
                             Label(membership == nil ? "Dela med din partner" : "Hushåll", systemImage: "person.2")
                         }
-                        if categoryStore.canManage {
+                        if memberService.canMergeMembers {
                             NavigationLink {
                                 MembersView()
                             } label: {
@@ -57,19 +59,23 @@ struct SettingsView: View {
                                     Label("Personer", systemImage: "person.crop.circle")
                                 }
                             }
+                        }
+                        if categoryStore.canManage {
                             NavigationLink {
                                 CategoriesView()
                             } label: {
                                 Label("Kategorier", systemImage: "tag")
                             }
+                        } else {
+                            Label("Kategorierna hanteras av hushållets ägare", systemImage: "tag")
+                                .foregroundStyle(.secondary)
+                        }
+                        if webAppImport.canImport {
                             NavigationLink {
                                 WebAppImportView()
                             } label: {
                                 Label("Importera från webbappen", systemImage: "square.and.arrow.down")
                             }
-                        } else {
-                            Label("Kategorierna hanteras av hushållets ägare", systemImage: "tag")
-                                .foregroundStyle(.secondary)
                         }
                         if settingsStore.canManage {
                             Picker(selection: Binding(

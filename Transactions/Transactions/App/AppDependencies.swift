@@ -13,6 +13,8 @@ import SwiftUI
 final class AppDependencies {
     let errors: AppErrorCenter
     let role: HouseholdRole
+    /// Who may do what (`HouseholdPolicy`).
+    let policy: HouseholdPolicy
     /// The joined household, or `nil` for the user's own.
     let membership: HouseholdMembership?
 
@@ -59,6 +61,8 @@ final class AppDependencies {
         let errors = AppErrorCenter()
         self.modelContainer = modelContainer
         self.role = role
+        let policy = HouseholdPolicy(role: role)
+        self.policy = policy
         self.membership = membership
         self.errors = errors
 
@@ -88,10 +92,10 @@ final class AppDependencies {
             transactions: transactions, categories: categories, members: members, householdSettings: householdSettings
         )
         self.repositories = repositories
-        transactionStore = TransactionStore(repository: repositories.transactions, errors: errors)
-        categoryStore = CategoryStore(repository: repositories.categories, role: role, errors: errors)
         memberStore = MemberStore(repository: repositories.members, userRecordName: userRecordName, errors: errors)
-        settingsStore = HouseholdSettingsStore(repository: repositories.householdSettings, role: role, errors: errors)
+        transactionStore = TransactionStore(repository: repositories.transactions, policy: policy, members: memberStore, errors: errors)
+        categoryStore = CategoryStore(repository: repositories.categories, policy: policy, errors: errors)
+        settingsStore = HouseholdSettingsStore(repository: repositories.householdSettings, policy: policy, errors: errors)
         let stores = Stores(transactions: transactionStore, categories: categoryStore, members: memberStore, settings: settingsStore)
 
         loader = HouseholdLoader(
@@ -99,8 +103,8 @@ final class AppDependencies {
             displayName: membership?.displayName ?? String(localized: "Jag"),
             sync: cloudSyncEngine, cloudLocalStore: cloudLocalStore, errors: errors
         )
-        memberService = MemberService(repositories: repositories, memberStore: memberStore, role: role, loader: loader, errors: errors)
-        webAppImport = WebAppImportService(repositories: repositories, memberStore: memberStore, role: role, loader: loader, errors: errors)
+        memberService = MemberService(repositories: repositories, memberStore: memberStore, policy: policy, loader: loader, errors: errors)
+        webAppImport = WebAppImportService(repositories: repositories, memberStore: memberStore, policy: policy, loader: loader, errors: errors)
         remoteChanges = RemoteChangeRouter(stores: stores, members: memberService)
 
         // Weak: the engine is held by the repositories the stores hold, so a strong capture would be a cycle.

@@ -9,15 +9,15 @@ final class HouseholdSettingsStore {
 
     @ObservationIgnored private let repository: HouseholdSettingsRepository
     @ObservationIgnored private let errors: AppErrorCenter
-    @ObservationIgnored let role: HouseholdRole
+    @ObservationIgnored private let policy: HouseholdPolicy
 
-    init(repository: HouseholdSettingsRepository, role: HouseholdRole, errors: AppErrorCenter) {
+    init(repository: HouseholdSettingsRepository, policy: HouseholdPolicy, errors: AppErrorCenter) {
         self.repository = repository
-        self.role = role
+        self.policy = policy
         self.errors = errors
     }
 
-    var canManage: Bool { role == .owner }
+    var canManage: Bool { policy.canManageSettings }
     var currencyCode: String { settings.currencyCode }
 
     func load() async {

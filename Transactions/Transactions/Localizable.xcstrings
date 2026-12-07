@@ -631,6 +631,16 @@
         }
       }
     },
+    "Du kan bara ändra dina egna transaktioner.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can only change your own transactions."
+          }
+        }
+      }
+    },
     "Du lämnar hushållet du är med i nu.": {
       "localizations": {
         "en": {

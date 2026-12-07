@@ -1,8 +1,8 @@
 import Foundation
 import Observation
 
-/// The household's people beyond reading and renaming them (`MemberStore`): who may change which transaction,
-/// placeholders from the import, and merging people (docs/ARKITEKTUR.md, 3.1).
+/// The household's people beyond reading and renaming them (`MemberStore`): placeholders from the import, and
+/// merging people (docs/ARKITEKTUR.md, 3.1).
 @Observable
 final class MemberService {
     /// Placeholders the user said "no" to, by id. Kept between launches.
@@ -10,7 +10,7 @@ final class MemberService {
 
     @ObservationIgnored private let repositories: AppDependencies.Repositories
     @ObservationIgnored private let memberStore: MemberStore
-    @ObservationIgnored private let role: HouseholdRole
+    @ObservationIgnored private let policy: HouseholdPolicy
     @ObservationIgnored private let loader: HouseholdLoader
     @ObservationIgnored private let errors: AppErrorCenter
     @ObservationIgnored private let defaults: UserDefaults
@@ -18,27 +18,16 @@ final class MemberService {
     private static let dismissedClaimsKey = "dismissedPlaceholderClaims"
 
     init(
-        repositories: AppDependencies.Repositories, memberStore: MemberStore, role: HouseholdRole, loader: HouseholdLoader,
+        repositories: AppDependencies.Repositories, memberStore: MemberStore, policy: HouseholdPolicy, loader: HouseholdLoader,
         errors: AppErrorCenter, defaults: UserDefaults = .standard
     ) {
         self.repositories = repositories
         self.memberStore = memberStore
-        self.role = role
+        self.policy = policy
         self.loader = loader
         self.errors = errors
         self.defaults = defaults
         dismissedClaims = Set(defaults.stringArray(forKey: Self.dismissedClaimsKey) ?? [])
-    }
-
-    // MARK: Editing
-
-    /// Only the person who logged a transaction changes or deletes it (docs/ANALYS.md, U3). The owner may also tidy
-    /// up imported transactions of a person nobody has claimed, and anyone may fix one whose person is unknown.
-    /// Upheld in the app, like the owner's categories (docs/PLAN.md, 3.5).
-    func canEdit(_ transaction: Transaction) -> Bool {
-        guard let memberID = transaction.memberID, let member = memberStore.byID[memberID] else { return true }
-        if member.id == memberStore.me?.id { return true }
-        return member.isPlaceholder && role == .owner
     }
 
     // MARK: Placeholders
@@ -46,7 +35,7 @@ final class MemberService {
     /// Imported people nobody has claimed yet, that the user hasn't said "no" to. Only for participants: the owner
     /// mapped themselves when importing.
     var claimablePlaceholders: [Member] {
-        guard role == .participant, memberStore.me != nil else { return [] }
+        guard policy.asksToClaimPlaceholders, memberStore.me != nil else { return [] }
         return memberStore.members.filter { $0.isPlaceholder && !dismissedClaims.contains($0.id.uuidString) }
     }
 
@@ -60,10 +49,13 @@ final class MemberService {
     @discardableResult
     func claim(_ placeholder: Member) async -> Bool {
         guard let me = memberStore.me, placeholder.isPlaceholder, placeholder.id != me.id else { return false }
-        return await merge(me, into: placeholder)
+        return await move(me, into: placeholder)
     }
 
     // MARK: Merging
+
+    /// Inställningar → Personer is shown only to whoever may merge.
+    var canMergeMembers: Bool { policy.canMergeMembers }
 
     /// Owner: the people who can be merged into `member` (everyone else).
     func mergeCandidates(for member: Member) -> [Member] {
@@ -75,6 +67,12 @@ final class MemberService {
     /// claiming a placeholder does). Used to clean up a household with more than two people.
     @discardableResult
     func merge(_ source: Member, into target: Member) async -> Bool {
+        guard policy.canMergeMembers else { return false }
+        return await move(source, into: target)
+    }
+
+    /// What `merge` and `claim` do, without asking who may.
+    private func move(_ source: Member, into target: Member) async -> Bool {
         guard source.id != target.id else { return false }
         do {
             let moved = try await repositories.transactions.fetchAll()

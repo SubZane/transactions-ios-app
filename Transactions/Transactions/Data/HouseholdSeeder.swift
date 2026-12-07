@@ -29,8 +29,11 @@ struct HouseholdSeeder {
     }
 
     func seed() async throws {
-        if role == .owner {
+        let policy = HouseholdPolicy(role: role)
+        if policy.canManageCategories {
             try await seedCategories()
+        }
+        if policy.canManageSettings {
             if try await repositories.householdSettings.fetch() == nil {
                 // The phone's currency to start with; the welcome screen lets the user pick another.
                 try await repositories.householdSettings.save(HouseholdSettings(currencyCode: Currency.suggested))

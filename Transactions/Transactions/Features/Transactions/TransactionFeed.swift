@@ -27,7 +27,6 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
     @ViewBuilder var pinnedTop: PinnedTop
 
     @Environment(HouseholdLoader.self) private var loader
-    @Environment(MemberService.self) private var memberService
     @Environment(TransactionStore.self) private var transactionStore
     @Environment(CategoryStore.self) private var categoryStore
     @Environment(MemberStore.self) private var memberStore
@@ -193,7 +192,7 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
         VStack(spacing: 0) {
             ForEach(Array(transactions.enumerated()), id: \.element.id) { index, transaction in
                 if index > 0 { Divider().padding(.leading, 46) }
-                let editable = memberService.canEdit(transaction)
+                let editable = transactionStore.canEdit(transaction)
                 SwipeToDelete(id: transaction.id, openID: $openRowID, isEnabled: editable) {
                     transactionStore.scheduleDelete(transaction)
                 } content: {

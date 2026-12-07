@@ -141,6 +141,8 @@ Regeln "bara ägaren ändrar kategorier och inställningar" upprätthålls i:
 
 Flera skyddslager är i sig bra, eftersom servern inte kan hjälpa till (PLAN.md 3.5). Problemet är att **reglerna inte finns som ett begrepp**. `HouseholdRole.canManageCategories` finns, men den används inte konsekvent (inställningar jämför `role == .owner` direkt). En ny posttyp som bara ägaren ska skriva kräver ändringar i fyra filer, och missas en blir det tyst fel.
 
+✅ **Löst 2026-12-07:** `Domain/HouseholdPolicy.swift` samlar alla regler: vem som skriver vilket slag av data (`HouseholdData`), `canEdit` för transaktioner, sammanslagning, import, platshållare och hur data från iCloud tas emot (`acceptsChange`, `serverAlwaysWins`, `undoesDeletion`). Stores, dekoratorer, `CloudLocalStore`, seedningen och tjänsterna frågar policyn. Synklagret översätter `CloudRecordType` till `HouseholdData`, och ett test kontrollerar att varje posttyp har sitt slag. `TransactionStore` upprätthåller nu själv att man bara ändrar och tar bort sina egna transaktioner, och den lagrade versionen avgör, så en transaktion kan inte tas över genom att man byter person. Genomgången hittade också att `merge` saknade ägarkontroll. Nu kräver den det, medan `claim` fortfarande fungerar för deltagaren. I Inställningar har Personer, Kategorier och Import var sin regel i stället för att dela kategoriernas.
+
 ### 3.3 Swift 5-läge med MainActor som standard (Medel)
 
 Projektet har `SWIFT_VERSION = 5.0`, `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` och `SWIFT_APPROACHABLE_CONCURRENCY = YES`. Det ger rätt standardbeteende, men i Swift 5-läge är datakapplöpningar varningar, inte fel. Konkret:
@@ -241,7 +243,7 @@ Sorterade efter nytta per insats. Ingen kräver ändringar i datamodellen eller 
    ```
 
    Vyerna får tjänsterna via environment, som stores i dag. `AppDependencies` slutar vara ett environment-objekt för vyer.
-4. **En `HouseholdPolicy`** (3.2): en ren värdetyp med `canManageCategories`, `canManageSettings`, `canEdit(_ transaction:, me:)` och `ownerManagedTypes`. Stores, dekoratorer och `CloudLocalStore` frågar den i stället för att jämföra `role` själva. Flytta också `canEdit`-kontrollen in i `TransactionStore.save/delete`, så att den gäller oavsett vy.
+4. ✅ **En `HouseholdPolicy`** (3.2): en ren värdetyp med `canManageCategories`, `canManageSettings`, `canEdit(_ transaction:, me:)` och `ownerManagedTypes`. Stores, dekoratorer och `CloudLocalStore` frågar den i stället för att jämföra `role` själva. Flytta också `canEdit`-kontrollen in i `TransactionStore.save/delete`, så att den gäller oavsett vy.
 5. **Valutan explicit** (3.5): en `EnvironmentValue` för valutan, eller formattering via `HouseholdSettingsStore`. Ta bort `.id(currencyCode)` på `TabView`.
 
 ### När behovet uppstår

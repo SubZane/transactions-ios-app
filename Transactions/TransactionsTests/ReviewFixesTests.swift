@@ -211,11 +211,11 @@ struct EditPermissionTests {
         try await dependencies.repositories.members.save(placeholder)
         await dependencies.loader.reload()
 
-        #expect(dependencies.memberService.canEdit(Transaction(kind: .expense, amount: 1, memberID: me.id)))
-        #expect(!dependencies.memberService.canEdit(Transaction(kind: .expense, amount: 1, memberID: kim.id)))
+        #expect(dependencies.transactionStore.canEdit(Transaction(kind: .expense, amount: 1, memberID: me.id)))
+        #expect(!dependencies.transactionStore.canEdit(Transaction(kind: .expense, amount: 1, memberID: kim.id)))
         // The owner tidies up imported, unclaimed history; an unknown person's transaction is anyone's to fix.
-        #expect(dependencies.memberService.canEdit(Transaction(kind: .expense, amount: 1, memberID: placeholder.id)))
-        #expect(dependencies.memberService.canEdit(Transaction(kind: .expense, amount: 1, memberID: UUID())))
+        #expect(dependencies.transactionStore.canEdit(Transaction(kind: .expense, amount: 1, memberID: placeholder.id)))
+        #expect(dependencies.transactionStore.canEdit(Transaction(kind: .expense, amount: 1, memberID: UUID())))
     }
 
     @Test func aParticipantCannotEditThePlaceholdersTransactions() async throws {
@@ -223,7 +223,50 @@ struct EditPermissionTests {
         await dependencies.loader.bootstrap()
         try await dependencies.repositories.members.save(placeholder)
         await dependencies.loader.reload()
-        #expect(!dependencies.memberService.canEdit(Transaction(kind: .expense, amount: 1, memberID: placeholder.id)))
+        #expect(!dependencies.transactionStore.canEdit(Transaction(kind: .expense, amount: 1, memberID: placeholder.id)))
+    }
+
+    /// The store upholds the rule itself, not just the views (docs/ARKITEKTUR.md, 3.2).
+    @Test func theStoreRefusesToChangeSomeoneElsesTransaction() async throws {
+        let dependencies = AppDependencies.inMemory()
+        await dependencies.loader.bootstrap()
+        let me = try #require(dependencies.memberStore.me)
+        try await dependencies.repositories.members.save(kim)
+        let kims = Transaction(kind: .expense, amount: 100, memberID: kim.id)
+        try await dependencies.repositories.transactions.save(kims)
+        await dependencies.loader.reload()
+        let store = dependencies.transactionStore
+
+        var changed = kims
+        changed.amount = 999
+        #expect(!(await store.save(changed)))
+        // Nor by making it the user's own.
+        changed.memberID = me.id
+        #expect(!(await store.save(changed)))
+        #expect(!(await store.delete(id: kims.id)))
+        store.scheduleDelete(kims)
+        #expect(store.pendingDeletion == nil)
+        #expect(try await dependencies.repositories.transactions.fetchAll() == [kims])
+        #expect(dependencies.errors.messages.count == 4)
+
+        // The user's own still works.
+        let mine = Transaction(kind: .expense, amount: 50, memberID: me.id)
+        #expect(await store.save(mine))
+        #expect(await store.delete(id: mine.id))
+    }
+
+    @Test func onlyTheOwnerMergesButAParticipantCanClaim() async throws {
+        let participant = AppDependencies.inMemory(role: .participant, userRecordName: "_p")
+        await participant.loader.bootstrap()
+        let me = try #require(participant.memberStore.me)
+        try await participant.repositories.members.save(placeholder)
+        await participant.loader.reload()
+
+        #expect(!participant.memberService.canMergeMembers)
+        #expect(!(await participant.memberService.merge(me, into: placeholder)))
+        #expect(participant.memberStore.members.count == 2)
+        #expect(await participant.memberService.claim(placeholder))
+        #expect(participant.memberStore.members.count == 1)
     }
 }
 

@@ -10,15 +10,15 @@ final class CategoryStore {
 
     @ObservationIgnored private let repository: CategoryRepository
     @ObservationIgnored private let errors: AppErrorCenter
-    @ObservationIgnored let role: HouseholdRole
+    @ObservationIgnored private let policy: HouseholdPolicy
 
-    init(repository: CategoryRepository, role: HouseholdRole, errors: AppErrorCenter) {
+    init(repository: CategoryRepository, policy: HouseholdPolicy, errors: AppErrorCenter) {
         self.repository = repository
-        self.role = role
+        self.policy = policy
         self.errors = errors
     }
 
-    var canManage: Bool { role.canManageCategories }
+    var canManage: Bool { policy.canManageCategories }
 
     func load() async {
         do {

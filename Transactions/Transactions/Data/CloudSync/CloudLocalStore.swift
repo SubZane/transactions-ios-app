@@ -38,6 +38,7 @@ nonisolated extension HouseholdSettingsEntity: CloudSyncedEntity { var cloudReco
 ///
 /// Categories and household settings are the owner's (docs/PLAN.md, 3.5): a participant never sends them and
 /// always takes the server's version; the owner rejects other people's changes to them and sends their own again.
+/// The rules are `HouseholdPolicy`'s.
 ///
 /// An actor with its own `ModelContext`, so applying a big batch from iCloud (the web app's whole history) or
 /// building records to send never blocks the interface (docs/ANALYS.md, P1). The main context sees its saves.
@@ -58,10 +59,8 @@ actor CloudLocalStore: ModelActor {
         }
     }
 
-    /// Record types only the owner writes.
-    nonisolated static let ownerManagedTypes: Set<CloudRecordType> = [.category, .householdSettings]
-
-    nonisolated let role: HouseholdRole
+    /// Who may write what (`HouseholdPolicy`).
+    nonisolated let policy: HouseholdPolicy
     /// How the owner can appear as a record's author: `CKCurrentUserDefaultName` in their own database, and their
     /// real user record name once it's known.
     private(set) var ownerRecordNames: Set<String>
@@ -79,7 +78,7 @@ actor CloudLocalStore: ModelActor {
         context.autosaveEnabled = false
         modelExecutor = DefaultSerialModelExecutor(modelContext: context)
         self.modelContainer = modelContainer
-        self.role = role
+        policy = HouseholdPolicy(role: role)
         self.ownerRecordNames = ownerRecordNames
         self.authorOf = authorOf
     }
@@ -90,7 +89,7 @@ actor CloudLocalStore: ModelActor {
     }
 
     private nonisolated func sends(_ type: CloudRecordType) -> Bool {
-        role == .owner || !Self.ownerManagedTypes.contains(type)
+        policy.mayWrite(type.data)
     }
 
     // MARK: Snapshots, for the repositories to see what a save changed
@@ -199,7 +198,7 @@ actor CloudLocalStore: ModelActor {
         for (recordID, recordType) in deletions {
             guard let type = CloudRecordType(rawValue: recordType),
                   let row = row(named: recordID.recordName, type: type) else { continue }
-            if role == .owner, Self.ownerManagedTypes.contains(type) {
+            if policy.undoesDeletion(of: type.data) {
                 row.entity.cloudSystemFields = nil
                 outcome.reupload.append(.save(recordID.recordName))
                 continue
@@ -216,8 +215,7 @@ actor CloudLocalStore: ModelActor {
         let name = record.recordID.recordName
         let existing = rows.row(named: name, type: type)
 
-        if Self.ownerManagedTypes.contains(type), role == .owner,
-           !ConflictResolution.acceptsCategoryChange(lastModifiedBy: authorOf(record), role: role, ownerRecordNames: ownerRecordNames) {
+        if !policy.acceptsChange(to: type.data, by: authorOf(record), ownerNames: ownerRecordNames) {
             // Someone else changed the owner's data: keep the local version and send it again on top of theirs,
             // or remove what they created.
             if let row = existing {
@@ -229,8 +227,7 @@ actor CloudLocalStore: ModelActor {
             log.notice("Rejected a change to \(record.recordType, privacy: .public) \(name, privacy: .public) by someone other than the owner")
             return
         }
-        // A participant always takes the owner's version of the owner's data.
-        let serverAlwaysWins = role == .participant && Self.ownerManagedTypes.contains(type)
+        let serverAlwaysWins = policy.serverAlwaysWins(for: type.data)
 
         switch type {
         case .transaction:

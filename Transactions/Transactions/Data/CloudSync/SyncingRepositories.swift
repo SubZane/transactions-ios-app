@@ -64,7 +64,7 @@ final class SyncingCategoryRepository: CategoryRepository {
         let changes = try await local.changedRecords(of: .category, recordNames: categories.map(\.id)) {
             try await inner.save(categories)
         }
-        if local.role == .owner { queue.enqueue(changes) }
+        if local.policy.mayWrite(.categories) { queue.enqueue(changes) }
     }
 }
 
@@ -111,6 +111,6 @@ final class SyncingHouseholdSettingsRepository: HouseholdSettingsRepository {
         let changes = try await local.changedRecords(of: .householdSettings, recordNames: [HouseholdSettings.recordName]) {
             try await inner.save(settings)
         }
-        if local.role == .owner { queue.enqueue(changes) }
+        if local.policy.mayWrite(.settings) { queue.enqueue(changes) }
     }
 }

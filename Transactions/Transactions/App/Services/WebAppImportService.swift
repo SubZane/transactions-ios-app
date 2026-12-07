@@ -26,25 +26,28 @@ final class WebAppImportService {
 
     private let repositories: AppDependencies.Repositories
     private let memberStore: MemberStore
-    private let role: HouseholdRole
+    private let policy: HouseholdPolicy
     private let loader: HouseholdLoader
     private let errors: AppErrorCenter
 
     init(
-        repositories: AppDependencies.Repositories, memberStore: MemberStore, role: HouseholdRole, loader: HouseholdLoader,
+        repositories: AppDependencies.Repositories, memberStore: MemberStore, policy: HouseholdPolicy, loader: HouseholdLoader,
         errors: AppErrorCenter
     ) {
         self.repositories = repositories
         self.memberStore = memberStore
-        self.role = role
+        self.policy = policy
         self.loader = loader
         self.errors = errors
     }
 
+    /// Inställningar shows the import only to whoever may import.
+    var canImport: Bool { policy.canImport }
+
     /// Owner only: it creates categories. Everything goes through the syncing repositories, so it reaches iCloud,
     /// and the partner sees it once they've joined. `nil` when it failed (the error is reported).
     func importFromWebApp(_ export: WebAppExport, options: WebAppImportOptions) async -> Result? {
-        guard role == .owner, var me = memberStore.me else { return nil }
+        guard policy.canImport, var me = memberStore.me else { return nil }
         do {
             let plan = WebAppImporter.plan(
                 export, options: options, me: me,

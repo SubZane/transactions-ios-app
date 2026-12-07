@@ -13,12 +13,10 @@ nonisolated struct HouseholdSettings: Hashable, Codable, Sendable {
     }
 }
 
-/// The user's role in the household that's shown. Only the owner manages categories (docs/PLAN.md, 3.5).
-nonisolated enum HouseholdRole: Sendable {
+/// The user's role in the household that's shown. What each role may do is `HouseholdPolicy`.
+nonisolated enum HouseholdRole: Hashable, Sendable {
     /// The user's own household.
     case owner
     /// Someone else's household that the user joined.
     case participant
-
-    var canManageCategories: Bool { self == .owner }
 }
