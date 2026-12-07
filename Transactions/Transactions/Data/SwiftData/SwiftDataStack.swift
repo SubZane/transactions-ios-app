@@ -35,7 +35,7 @@ enum SwiftDataStack {
     }
 }
 
-extension ModelContext {
+nonisolated extension ModelContext {
     /// Saves, or throws away the pending changes if saving fails. Otherwise they'd be written later by an
     /// unrelated save, after the store has already reported the failure.
     func saveOrRollback() throws {

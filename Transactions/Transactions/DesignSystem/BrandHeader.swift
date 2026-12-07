@@ -27,7 +27,7 @@ struct BrandHeader<Content: View>: View {
 }
 
 /// A gentle wave as the lower edge of a green area, higher on the left, like the concept.
-struct WaveShape: Shape {
+nonisolated struct WaveShape: Shape {
     /// The pinned bar's wave.
     static let pinnedDepth: CGFloat = 22
 

@@ -147,7 +147,7 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
                 }
                 .accessibilityHidden(true)
         }
-        .onGeometryChange(for: Bool.self) { proxy in
+        .onGeometryChange(for: Bool.self) { [safeTop] proxy in
             proxy.frame(in: .global).minY <= safeTop + 1
         } action: { isPinned = $0 }
     }

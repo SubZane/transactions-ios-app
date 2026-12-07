@@ -142,7 +142,7 @@ final class CloudSyncEngine: CloudChangeQueue {
 
     /// One send at a time. Changes made during a send get one more send afterwards.
     private func sendNow() {
-        guard let engine else { return }
+        guard engine != nil else { return }
         guard !isSending else {
             sendsAgain = true
             return
@@ -150,19 +150,26 @@ final class CloudSyncEngine: CloudChangeQueue {
         isSending = true
         // Detached: a change can be enqueued while a sync event is being handled. A plain `Task` would inherit that
         // context, and awaiting `sendChanges()` from inside a delegate callback crashes ("BUG IN CLIENT OF CLOUDKIT").
-        Task.detached { @MainActor [self] in
-            repeat {
-                sendsAgain = false
-                // Lets saves made in the same moment join this send.
-                await Task.yield()
-                do {
-                    try await engine.sendChanges()
-                } catch {
-                    log.notice("Sending now failed, the sync engine tries again later: \(error, privacy: .public)")
-                }
-            } while sendsAgain && self.engine === engine
-            isSending = false
+        // `sendUntilDone` is the main actor's, so the detached task hops there to run it.
+        Task.detached { [weak self] in
+            await self?.sendUntilDone()
         }
+    }
+
+    /// The sends `sendNow` started, until nothing more was enqueued or the engine was stopped.
+    private func sendUntilDone() async {
+        defer { isSending = false }
+        guard let engine else { return }
+        repeat {
+            sendsAgain = false
+            // Lets saves made in the same moment join this send.
+            await Task.yield()
+            do {
+                try await engine.sendChanges()
+            } catch {
+                log.notice("Sending now failed, the sync engine tries again later: \(error, privacy: .public)")
+            }
+        } while sendsAgain && self.engine === engine
     }
 
     private func reuploadEverything() async {
