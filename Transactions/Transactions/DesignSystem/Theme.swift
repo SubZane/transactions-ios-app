@@ -34,8 +34,10 @@ enum Theme {
             adaptive(light: 0x00B894, dark: 0x00A888),
         ]
 
-        static func adaptive(light: UInt32, dark: UInt32) -> Color {
-            Color(uiColor: UIColor { traits in
+        /// Nonisolated: SwiftUI resolves the colour on its render thread too, e.g. while the day strip animates a
+        /// selection. A main-actor closure (the module's default isolation) traps there in Swift 6.
+        nonisolated static func adaptive(light: UInt32, dark: UInt32) -> Color {
+            Color(uiColor: UIColor { @Sendable traits in
                 let hex = traits.userInterfaceStyle == .dark ? dark : light
                 return UIColor(
                     red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
