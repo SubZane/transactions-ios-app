@@ -207,6 +207,8 @@ Senaste ändringen vinner per post: vid `serverRecordChanged` och vid hämtning 
 
 ### 5.1 Staging-target
 
+Hur staging fungerar i dag, och hur man släpper till TestFlight, står i [STAGING.md](STAGING.md).
+
 Precis som Reseppi (`../cookbookapp/docs/testflight.md`) ska vanlig testning ske i en separat app, **Transactions Staging**, med egen identitet hela vägen. TestFlight-byggen av staging kan då aldrig nå riktig data, och staging-appen kan ligga bredvid produktionsappen på samma telefon.
 
 | | Produktion | Staging |

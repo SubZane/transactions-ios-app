@@ -139,7 +139,11 @@ struct SettingsView: View {
                     } footer: {
                         Text("Transaktionerna sparas på telefonen och synkas med ditt iCloud-konto.")
                     }
-    
+
+                    Section {
+                        LabeledContent("Version", value: AppVersionInfo.current)
+                    }
+
                     #if DEBUG || STAGING
                     Section("Felsökning") {
                         // Never in a joined household: that data is someone else's.

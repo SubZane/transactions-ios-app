@@ -100,7 +100,7 @@ Inget av det här kräver en omskrivning. Rekommendationerna i kapitel 5 är sm�
 
 **2.7 Fel samlas på ett ställe.** `AppErrorCenter` översätter CloudKit-fel till begripliga meningar, och metoder som användaren väntar på returnerar `Bool`, så att editorn inte stängs vid fel.
 
-**2.8 Drift.** Staging och produktion har egna containrar, entitlements och bundle-id. Det finns en CI-spärr mot fel konfiguration i Xcode Cloud, debugverktygen finns bara i `DEBUG`/`STAGING`, och UI-testerna har ett eget schema.
+**2.8 Drift.** Staging och produktion har egna containrar, entitlements och bundle-id. Det finns en CI-spärr mot fel konfiguration i Xcode Cloud, debugverktygen finns bara i `DEBUG`/`STAGING`, och UI-testerna har ett eget schema. Se [STAGING.md](STAGING.md).
 
 **2.9 Dokumentation i koden.** Kommentarerna förklarar *varför* (till exempel varför `sendNow` är `Task.detached`). Det gör synklagret möjligt att underhålla, trots att det är den svåraste koden i appen.
 
@@ -201,7 +201,7 @@ Konflikter avgörs per post med `modifiedAt` från enhetens klocka. En telefon m
 
 ### 3.10 CI-spärren greppar källkod (Låg)
 
-`ci_scripts/ci_pre_xcodebuild.sh` kontrollerar staging genom att söka efter exakta strängar i `project.xcproj` och `CloudSyncEngine.swift`. En ofarlig omformatering eller flytt av `containerIdentifier` får bygget att fallera. Det är ett bättre fel än det omvända, men containern kan läsas från entitlements eller `Info.plist` vid körning, så att det bara finns en källa.
+`ci_scripts/ci_pre_xcodebuild.sh` läser numera byggställningarna med `xcodebuild -showBuildSettings` och kontrollerar båda apparna, men söker fortfarande efter en exakt sträng i `CloudSyncEngine.swift`. En ofarlig omformatering eller flytt av `containerIdentifier` får bygget att fallera. Det är ett bättre fel än det omvända, men containern kan läsas från entitlements eller `Info.plist` vid körning, så att det bara finns en källa.
 
 ---
 
