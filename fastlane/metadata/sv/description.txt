@@ -1,0 +1,27 @@
+Vem ligger före? Med Housebalance vet ni båda.
+
+Housebalance är ett gemensamt konto för två. Logga vad du betalar för det ni delar på och vad du tar ut, så räknar appen ut skillnaden mellan er. Inga kalkylark, inga lappar och inget huvudräknande.
+
+SÅ FUNKAR DET
+• Lägg till en utgift när du betalar något ni delar på, eller ett uttag när du tar ut pengar.
+• Ni får varsitt netto: utgifter minus uttag.
+• Översikten visar hur långt ifrån varandra ni är, och en stapel visar hur stor del var och en står för. Målet är 50/50.
+
+DELAT VIA ICLOUD
+Bjud in din partner med en länk i Meddelanden. Ni ser samma transaktioner, och ändringar synkas via iCloud. Inga konton att skapa och inga lösenord att komma ihåg – ditt Apple-konto är din identitet.
+
+FUNKTIONER
+• Översikt med skillnaden mellan er och en gemensam stapel
+• Utgifter och uttag med kategori, datum och anteckning
+• Egen lista och eget netto under Mina
+• Statistik per månad och per kategori, för var och en av er
+• Kategorier som hushållets ägare hanterar
+• En valuta för hela hushållet
+• Fungerar offline och synkar när du är online igen
+• Exportera alla transaktioner som CSV och importera dem igen utan dubbletter
+• På svenska och engelska
+
+INTEGRITET
+Housebalance har inga egna servrar och samlar inte in några personuppgifter. Era transaktioner sparas på din iPhone och i iCloud och delas bara med den du bjuder in. Ingen analys, ingen reklam och ingen spårning.
+
+Kräver ett iCloud-konto.

@@ -24,11 +24,12 @@ APPS = {
              container: "iCloud.com.lee-norman.transactions.staging", scheme: STAGING_SCHEME, ipa: "Housebalance-Staging.ipa" },
 }.freeze
 
-STORE_URLS = {
-  privacy: "https://housebalance.lee-norman.com/privacy",
-  support: "https://housebalance.lee-norman.com/support",
-  marketing: "https://housebalance.lee-norman.com/",
-}.freeze
+# The App Store listing per locale: fastlane/metadata/<locale>/<field>.txt (the layout deliver uses). Swedish (sv) is
+# the primary locale. The fields and which App Store Connect object each belongs to:
+APP_INFO_FIELDS = { "name" => :name, "subtitle" => :subtitle, "privacy_url" => :privacy_policy_url }.freeze
+VERSION_FIELDS = { "description" => :description, "keywords" => :keywords, "promotional_text" => :promotional_text,
+                   "support_url" => :support_url, "marketing_url" => :marketing_url }.freeze
+METADATA_DIR = File.expand_path("metadata", __dir__)
 
 # Signing uses the Apple account signed in to Xcode (Settings → Accounts). Signing with the API key instead would
 # need the key to have the Admin role.
@@ -78,26 +79,44 @@ platform :ios do
     end
   end
 
-  # The website is ../housebalance-web (https://housebalance.lee-norman.com). The privacy policy URL belongs to the
-  # app info, support and marketing URL to each App Store version, so re-run this for every new version.
-  desc "Set the privacy policy, support and marketing URLs of the production app in every localization. API key only"
-  lane :store_urls do
+  # Name, subtitle, description, keywords, promotional text and the website's URLs (../housebalance-web,
+  # https://housebalance.lee-norman.com — Swedish pages with ?lang=sv) for every locale in fastlane/metadata.
+  # Missing localizations are created. The version fields belong to each App Store version, so re-run this for every
+  # new version. Screenshots and "What's New" are not handled here.
+  desc "Upload the App Store listing in fastlane/metadata (sv, en-US) to the production app. API key only"
+  # `fastlane ios store_metadata locales:sv` uploads only the listed locales (comma-separated).
+  lane :store_metadata do |options|
+    only = options[:locales]&.split(",")
     Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(filepath: API_KEY_PATH)
     # App.find asks for every relationship and gets HTTP 500 from Apple; fetch the app by its Apple ID instead.
     app = Spaceship::ConnectAPI::App.get(app_id: APPS[:production][:apple_id], includes: nil)
-
     info = app.fetch_edit_app_info or UI.user_error!("No editable app info (is a version in review?)")
-    info.get_app_info_localizations.each do |loc|
-      loc.update(attributes: { privacy_policy_url: STORE_URLS[:privacy] })
-      UI.success("#{loc.locale}: privacy policy URL #{STORE_URLS[:privacy]}")
-    end
-
     version = app.get_edit_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS) or
       UI.user_error!("No App Store version being prepared")
-    version.get_app_store_version_localizations.each do |loc|
-      loc.update(attributes: { support_url: STORE_URLS[:support], marketing_url: STORE_URLS[:marketing] })
-      UI.success("#{loc.locale}: version #{version.version_string} support URL #{STORE_URLS[:support]}, " \
-                 "marketing URL #{STORE_URLS[:marketing]}")
+
+    info_locs = info.get_app_info_localizations.to_h { |loc| [loc.locale, loc] }
+    version_locs = version.get_app_store_version_localizations.to_h { |loc| [loc.locale, loc] }
+
+    Dir[File.join(METADATA_DIR, "*")].select { |dir| File.directory?(dir) }.sort.each do |dir|
+      locale = File.basename(dir)
+      next if only && !only.include?(locale)
+      read = ->(fields) { fields.to_h { |file, key| [key, File.read(File.join(dir, "#{file}.txt")).strip] } }
+
+      info_attrs = read.(APP_INFO_FIELDS)
+      if (loc = info_locs[locale])
+        loc.update(attributes: info_attrs)
+      else
+        info.create_app_info_localization(attributes: api_names(info_attrs).merge(locale: locale))
+      end
+
+      version_attrs = read.(VERSION_FIELDS)
+      if (loc = version_locs[locale])
+        loc.update(attributes: version_attrs)
+      else
+        version.create_app_store_version_localization(attributes: api_names(version_attrs).merge(locale: locale))
+      end
+      UI.success("#{locale}: #{info_attrs[:name]} – #{info_attrs[:subtitle]}, version #{version.version_string}, " \
+                 "support #{version_attrs[:support_url]}")
     end
   end
 
@@ -114,6 +133,11 @@ platform :ios do
   lane :staging_build do |options|
     archive_and_export(APPS[:staging], options[:build_number] || 1)
   end
+end
+
+# Spaceship maps snake_case attributes to the API's camelCase on update, but not on create.
+def api_names(attributes)
+  attributes.to_h { |key, value| [key.to_s.gsub(/_([a-z])/) { Regexp.last_match(1).upcase }, value] }
 end
 
 def archive_and_export(app, build_number)

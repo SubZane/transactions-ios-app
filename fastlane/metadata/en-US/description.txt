@@ -1,0 +1,27 @@
+Who's ahead? With Housebalance, you both know.
+
+Housebalance is a shared account for two. Log what you pay for the things you share and what you take out, and the app works out the difference between you. No spreadsheets, no notes and no mental arithmetic.
+
+HOW IT WORKS
+• Add an expense when you pay for something you share, or a withdrawal when you take money out.
+• Each of you gets a net: expenses minus withdrawals.
+• The overview shows how far apart you are, and a bar shows each person's share. The goal is 50/50.
+
+SHARED THROUGH ICLOUD
+Invite your partner with a link in Messages. You both see the same transactions, and changes sync through iCloud. No accounts to create and no passwords to remember – your Apple Account is your identity.
+
+FEATURES
+• Overview with the difference between you and a shared bar
+• Expenses and withdrawals with category, date and note
+• Your own list and net under Mine
+• Statistics per month and per category, for each of you
+• Categories managed by the household's owner
+• One currency for the whole household
+• Works offline and syncs when you're back online
+• Export all transactions as CSV and import them again without duplicates
+• In English and Swedish
+
+PRIVACY
+Housebalance has no servers of its own and collects no personal data. Your transactions are stored on your iPhone and in iCloud and shared only with the person you invite. No analytics, no ads and no tracking.
+
+Requires an iCloud account.
