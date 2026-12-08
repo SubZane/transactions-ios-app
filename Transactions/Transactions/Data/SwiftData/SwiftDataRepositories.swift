@@ -63,6 +63,12 @@ final class SwiftDataCategoryRepository: CategoryRepository {
         }
         try context.saveOrRollback()
     }
+
+    func delete(ids: [String]) async throws {
+        guard !ids.isEmpty else { return }
+        try context.delete(model: CategoryEntity.self, where: #Predicate { ids.contains($0.id) })
+        try context.saveOrRollback()
+    }
 }
 
 final class SwiftDataMemberRepository: MemberRepository {

@@ -78,6 +78,86 @@
     "%lld": {
       "shouldTranslate": false
     },
+    "%lld nya kategorier lades till.": {
+      "localizations": {
+        "sv": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ny kategori lades till."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld nya kategorier lades till."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld new category was added."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld new categories were added."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld rader": {
+      "localizations": {
+        "sv": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld rad"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld rader"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld row"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld rows"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld transaktioner": {
       "localizations": {
         "en": {
@@ -111,6 +191,46 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld transaktioner"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld transaktioner lades till.": {
+      "localizations": {
+        "sv": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld transaktion lades till."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld transaktioner lades till."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld transaction was added."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld transactions were added."
                 }
               }
             }
@@ -171,6 +291,16 @@
         }
       }
     },
+    "Alla transaktioner, personer utom du och kategorier du har lagt till tas bort, här och i iCloud. De inbyggda kategorierna återställs.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All transactions, everyone but you and the categories you added are removed, here and in iCloud. The built-in categories are reset."
+          }
+        }
+      }
+    },
     "Allt": {
       "localizations": {
         "en": {
@@ -181,12 +311,12 @@
         }
       }
     },
-    "Andras transaktioner hoppas över: bara de själva kan lägga till sina.": {
+    "Andras transaktioner importeras bara av hushållets ägare.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Other people's transactions are skipped: only they can add their own."
+            "value": "Other people's transactions are only imported by the household's owner."
           }
         }
       }
@@ -864,6 +994,26 @@
         }
       }
     },
+    "Hoppa över": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        }
+      }
+    },
+    "Hoppas över": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped"
+          }
+        }
+      }
+    },
     "Housebalance": {
       "shouldTranslate": false
     },
@@ -993,6 +1143,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Today, "
+          }
+        }
+      }
+    },
+    "Importen är klar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import complete"
           }
         }
       }
@@ -1147,6 +1307,16 @@
         }
       }
     },
+    "Kanske en felstavning. Välj vem raderna gäller, eller hoppa över dem.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maybe a misspelling. Choose whom the rows belong to, or skip them."
+          }
+        }
+      }
+    },
     "Kategori": {
       "localizations": {
         "en": {
@@ -1167,12 +1337,12 @@
         }
       }
     },
-    "Kategorier som saknas i hushållet (%@): de utgifterna importeras utan kategori.": {
+    "Kategorier som saknas": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Categories missing in the household (%@): those expenses are imported without a category."
+            "value": "Missing categories"
           }
         }
       }
@@ -1193,6 +1363,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The categories are loading from the household."
+          }
+        }
+      }
+    },
+    "Klart": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
           }
         }
       }
@@ -1233,6 +1413,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't join the household"
+          }
+        }
+      }
+    },
+    "Kunde inte importera": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't import"
           }
         }
       }
@@ -1313,6 +1503,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't be read"
+          }
+        }
+      }
+    },
+    "Kunde inte rensa hushållet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't erase the household"
           }
         }
       }
@@ -1497,6 +1697,36 @@
         }
       }
     },
+    "Lägg till kategorin, lägg utgifterna i en befintlig kategori, eller importera dem utan kategori.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add the category, put the expenses in an existing category, or import them without a category."
+          }
+        }
+      }
+    },
+    "Lägg till som ny kategori": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add as a new category"
+          }
+        }
+      }
+    },
+    "Lägg utgifterna i en befintlig kategori, eller importera dem utan kategori. Bara hushållets ägare kan lägga till kategorier.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put the expenses in an existing category, or import them without a category. Only the household's owner can add categories."
+          }
+        }
+      }
+    },
     "Lämna": {
       "localizations": {
         "en": {
@@ -1667,12 +1897,32 @@
         }
       }
     },
+    "Nya kategorier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New categories"
+          }
+        }
+      }
+    },
     "Nya transaktioner": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "New transactions"
+          }
+        }
+      }
+    },
+    "Nästa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
           }
         }
       }
@@ -1720,12 +1970,12 @@
         }
       }
     },
-    "Okänd person: %@": {
+    "Okänd person": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unknown person: %@"
+            "value": "Unknown person"
           }
         }
       }
@@ -1756,12 +2006,12 @@
         }
       }
     },
-    "Rader med en person som inte finns i hushållet hoppas över.": {
+    "Personer som inte finns i hushållet": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rows with a person who isn't in the household are skipped."
+            "value": "People not in the household"
           }
         }
       }
@@ -1792,6 +2042,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Renovation"
+          }
+        }
+      }
+    },
+    "Rensa all data": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erase all data"
+          }
+        }
+      }
+    },
+    "Rensa all data?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erase all data?"
           }
         }
       }
@@ -1979,6 +2249,16 @@
         }
       }
     },
+    "Steg %lld av %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %1$lld of %2$lld"
+          }
+        }
+      }
+    },
     "Symbol": {
       "localizations": {
         "en": {
@@ -2125,6 +2405,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Type"
+          }
+        }
+      }
+    },
+    "Utan kategori": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No category"
           }
         }
       }

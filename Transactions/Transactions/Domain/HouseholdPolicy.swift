@@ -41,6 +41,12 @@ nonisolated struct HouseholdPolicy: Hashable, Sendable {
         return member.isPlaceholder && role == .owner
     }
 
+    /// Importing a file (Inställningar → Importera): the owner brings in everyone's transactions, for example the
+    /// whole household's export; anyone else only what they could add themselves.
+    func canImport(_ transaction: Transaction, me: Member?, members: [UUID: Member]) -> Bool {
+        role == .owner || canEdit(transaction, me: me, members: members)
+    }
+
     // MARK: Data from iCloud
 
     /// Whether a change from iCloud is taken. On the owner's devices a change to the owner's data saved by someone

@@ -89,7 +89,7 @@ struct TransactionEditor: View {
                             Picker("Kategori", selection: $draft.categoryID) {
                                 Text("Välj kategori").tag(String?.none)
                                 ForEach(categoryStore.pickerCategories(including: original?.categoryID)) { category in
-                                    Label(category.name, systemImage: category.symbolName).tag(Optional(category.id))
+                                    Label(category.displayName, systemImage: category.symbolName).tag(Optional(category.id))
                                 }
                             }
                         }

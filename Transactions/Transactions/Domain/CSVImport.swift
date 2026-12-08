@@ -165,6 +165,23 @@ nonisolated enum CSVImport {
         value.trimmingCharacters(in: .whitespacesAndNewlines)
             .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
     }
+
+    /// How many letters to add, remove or change to turn one name into the other, for suggesting a match for a
+    /// misspelled name ("Kimm" → Kim).
+    static func distance(_ a: String, _ b: String) -> Int {
+        let a = Array(normalized(a)), b = Array(normalized(b))
+        guard !a.isEmpty else { return b.count }
+        guard !b.isEmpty else { return a.count }
+        var previous = Array(0...b.count)
+        for i in 1...a.count {
+            var current = [i] + Array(repeating: 0, count: b.count)
+            for j in 1...b.count {
+                current[j] = min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1))
+            }
+            previous = current
+        }
+        return previous[b.count]
+    }
 }
 
 nonisolated enum CSVImportError: LocalizedError, Equatable {
@@ -179,22 +196,62 @@ nonisolated enum CSVImportError: LocalizedError, Equatable {
     }
 }
 
+/// Names in the file that the household doesn't know. The import asks about each one before planning.
+nonisolated struct CSVImportAnalysis: Hashable, Sendable {
+    struct Name: Hashable, Sendable, Identifiable {
+        /// As the file first spells it.
+        let name: String
+        let rows: Int
+        /// The key in `CSVImportDecisions`: names that differ only in case or accents are one.
+        var id: String { CSVImport.normalized(name) }
+    }
+
+    /// People who aren't in the household: maybe misspelled, maybe someone new.
+    var unknownPeople: [Name] = []
+    /// Expense categories the household doesn't have.
+    var unknownCategories: [Name] = []
+
+    var isEmpty: Bool { unknownPeople.isEmpty && unknownCategories.isEmpty }
+}
+
+/// What the user chose for each unknown name, by `CSVImportAnalysis.Name.id`.
+nonisolated struct CSVImportDecisions: Hashable, Sendable {
+    enum Person: Hashable, Sendable {
+        /// The rows are this member's (a misspelling).
+        case member(UUID)
+        case skip
+    }
+
+    enum Category: Hashable, Sendable {
+        /// Owner only: a new category with the file's name.
+        case create
+        /// The rows go into this category (a misspelling or another name for it).
+        case existing(String)
+        /// The expenses come in without a category. Not `none`, which `Optional` has too.
+        case uncategorized
+    }
+
+    var people: [String: Person] = [:]
+    var categories: [String: Category] = [:]
+}
+
 /// What an import will do, shown before anything is saved.
 nonisolated struct CSVImportPlan: Hashable, Sendable {
     /// New transactions to save.
     var transactions: [Transaction] = []
+    /// Categories to create first, the ones the user chose to add that new transactions use.
+    var categories: [TransactionCategory] = []
     /// Rows that match a transaction already in the household. Left out.
     var duplicates = 0
     var invalidLines: [Int] = []
-    /// Names in the person column that match no one in the household, with how many rows each.
-    var unknownPeople: [String: Int] = [:]
-    /// Rows for someone else in the household: only they add their transactions.
+    /// Rows of an unknown person the user chose to skip.
+    var skippedPeople = 0
+    /// Rows for someone else in the household, which only the owner imports.
     var notAllowed = 0
-    /// Category names that match no category. Those expenses come in without a category.
-    var unknownCategories: Set<String> = []
 }
 
-/// Turns the file's rows into new transactions. Pure, so it's tested without a database.
+/// Turns the file's rows into new transactions: first `analyze` finds the names to ask about, then `plan` applies
+/// the answers. Pure, so it's tested without a database.
 nonisolated enum CSVImporter {
     /// What makes two transactions the same for the duplicate check: everything the file holds.
     struct Key: Hashable {
@@ -215,17 +272,77 @@ nonisolated enum CSVImporter {
         }
     }
 
+    static func analyze(_ parsed: CSVImport.Parsed, me: Member?, members: [Member], categories: [TransactionCategory]) -> CSVImportAnalysis {
+        var people: [String: CSVImportAnalysis.Name] = [:]
+        var unknownCategories: [String: CSVImportAnalysis.Name] = [:]
+        var order: [String] = []
+        for row in parsed.rows {
+            if !row.person.isEmpty, member(named: row.person, me: me, members: members) == nil {
+                let key = CSVImport.normalized(row.person)
+                if people[key] == nil { order.append(key) }
+                people[key] = CSVImportAnalysis.Name(name: people[key]?.name ?? row.person, rows: (people[key]?.rows ?? 0) + 1)
+            }
+            if row.kind == .expense, !row.category.isEmpty, category(named: row.category, in: categories) == nil {
+                let key = CSVImport.normalized(row.category)
+                if unknownCategories[key] == nil { order.append("c:" + key) }
+                unknownCategories[key] = CSVImportAnalysis.Name(
+                    name: unknownCategories[key]?.name ?? row.category, rows: (unknownCategories[key]?.rows ?? 0) + 1
+                )
+            }
+        }
+        // In the order the file first uses them.
+        return CSVImportAnalysis(
+            unknownPeople: order.compactMap { people[$0] },
+            unknownCategories: order.filter { $0.hasPrefix("c:") }.compactMap { unknownCategories[String($0.dropFirst(2))] }
+        )
+    }
+
+    /// Whom the user may import rows for: the owner everyone, a participant themselves.
+    static func importableMembers(me: Member?, members: [Member], policy: HouseholdPolicy) -> [Member] {
+        let byID = Dictionary(members.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return members.filter { member in
+            policy.canImport(Transaction(kind: .withdrawal, amount: 1, memberID: member.id), me: me, members: byID)
+        }
+    }
+
+    /// The answers to start from: a name one or two letters from someone (or some category) is taken for them,
+    /// anything else is skipped, or for the owner created as a new category.
+    static func suggestedDecisions(
+        for analysis: CSVImportAnalysis, me: Member?, members: [Member], categories: [TransactionCategory],
+        policy: HouseholdPolicy
+    ) -> CSVImportDecisions {
+        var decisions = CSVImportDecisions()
+        let importable = importableMembers(me: me, members: members, policy: policy)
+        for person in analysis.unknownPeople {
+            let closest = importable.min { CSVImport.distance($0.displayName, person.name) < CSVImport.distance($1.displayName, person.name) }
+            decisions.people[person.id] = closest.flatMap { CSVImport.distance($0.displayName, person.name) <= 2 ? .member($0.id) : nil } ?? .skip
+        }
+        let active = categories.filter { $0.kind == .expense && !$0.isArchived }
+        for category in analysis.unknownCategories {
+            let closest = active.min { CSVImport.distance($0.displayName, category.name) < CSVImport.distance($1.displayName, category.name) }
+            if let closest, CSVImport.distance(closest.displayName, category.name) <= 2 {
+                decisions.categories[category.id] = .existing(closest.id)
+            } else {
+                decisions.categories[category.id] = policy.canManageCategories ? .create : .uncategorized
+            }
+        }
+        return decisions
+    }
+
     /// - Parameters:
     ///   - me: the user. A row without a person is theirs.
     ///   - existing: the household's transactions. Each one cancels one equal row in the file, so a file imported
     ///     twice adds nothing the second time, while two equal purchases on the same day in a new file both come in.
     static func plan(
-        _ parsed: CSVImport.Parsed, me: Member?, members: [Member], categories: [TransactionCategory],
-        existing: [Transaction], policy: HouseholdPolicy, now: Date = .now
+        _ parsed: CSVImport.Parsed, decisions: CSVImportDecisions = CSVImportDecisions(), me: Member?, members: [Member],
+        categories: [TransactionCategory], existing: [Transaction], policy: HouseholdPolicy, now: Date = .now
     ) -> CSVImportPlan {
         var plan = CSVImportPlan(invalidLines: parsed.invalidLines)
         let membersByID = Dictionary(members.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var remaining = existing.reduce(into: [Key: Int]()) { $0[Key($1), default: 0] += 1 }
+        var created: [String: TransactionCategory] = [:]
+        var usedCreated: Set<String> = []
+        var nextSortOrder = (categories.map(\.sortOrder).max() ?? 0) + 1
 
         for (index, row) in parsed.rows.enumerated() {
             let memberID: UUID?
@@ -233,17 +350,32 @@ nonisolated enum CSVImporter {
                 memberID = me?.id
             } else if let member = member(named: row.person, me: me, members: members) {
                 memberID = member.id
+            } else if case .member(let id) = decisions.people[CSVImport.normalized(row.person)], membersByID[id] != nil {
+                memberID = id
             } else {
-                plan.unknownPeople[row.person, default: 0] += 1
+                plan.skippedPeople += 1
                 continue
             }
 
             var categoryID: String?
             if row.kind == .expense, !row.category.isEmpty {
-                let name = CSVImport.normalized(row.category)
-                categoryID = (categories.first { CSVImport.normalized($0.name) == name && !$0.isArchived }
-                    ?? categories.first { CSVImport.normalized($0.name) == name })?.id
-                if categoryID == nil { plan.unknownCategories.insert(row.category) }
+                let key = CSVImport.normalized(row.category)
+                if let match = category(named: row.category, in: categories) {
+                    categoryID = match.id
+                } else {
+                    switch decisions.categories[key] ?? .uncategorized {
+                    case .create where policy.canManageCategories:
+                        if created[key] == nil {
+                            created[key] = TransactionCategory(name: row.category, sortOrder: nextSortOrder)
+                            nextSortOrder += 1
+                        }
+                        categoryID = created[key]?.id
+                    case .existing(let id):
+                        categoryID = categories.contains { $0.id == id } ? id : nil
+                    case .create, .uncategorized:
+                        categoryID = nil
+                    }
+                }
             }
 
             let transaction = Transaction(
@@ -252,7 +384,7 @@ nonisolated enum CSVImporter {
                 // In the file's order within a day.
                 createdAt: now.addingTimeInterval(Double(index) / 1000)
             )
-            guard policy.canEdit(transaction, me: me, members: membersByID) else {
+            guard policy.canImport(transaction, me: me, members: membersByID) else {
                 plan.notAllowed += 1
                 continue
             }
@@ -263,14 +395,24 @@ nonisolated enum CSVImporter {
                 continue
             }
             plan.transactions.append(transaction)
+            if let categoryID { usedCreated.insert(categoryID) }
         }
+        plan.categories = created.values.filter { usedCreated.contains($0.id) }.sorted { $0.sortOrder < $1.sortOrder }
         return plan
     }
 
     /// The user first when their name matches, so a partner with the same name never takes their rows.
-    private static func member(named name: String, me: Member?, members: [Member]) -> Member? {
+    static func member(named name: String, me: Member?, members: [Member]) -> Member? {
         let name = CSVImport.normalized(name)
         if let me, CSVImport.normalized(me.displayName) == name { return me }
         return members.first { CSVImport.normalized($0.displayName) == name }
+    }
+
+    /// An active category before an archived one with the same name. Any language's name of a built-in category
+    /// that isn't renamed matches, so a file exported in English imports into a Swedish household.
+    static func category(named name: String, in categories: [TransactionCategory]) -> TransactionCategory? {
+        let name = CSVImport.normalized(name)
+        let matches = categories.filter { $0.kind == .expense && $0.allNames.contains { CSVImport.normalized($0) == name } }
+        return matches.first { !$0.isArchived } ?? matches.first
     }
 }

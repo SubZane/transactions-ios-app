@@ -65,7 +65,7 @@ struct TransactionRow: View {
 
     /// "Livsmedel · ICA Maxi". A withdrawal is named as such; a missing category reads "Okänd kategori".
     private var title: String {
-        let base = transaction.kind == .withdrawal ? kindName : (category?.name ?? String(localized: "Okänd kategori"))
+        let base = transaction.kind == .withdrawal ? kindName : (category?.displayName ?? String(localized: "Okänd kategori"))
         return transaction.note.isEmpty ? base : "\(base) · \(transaction.note)"
     }
 

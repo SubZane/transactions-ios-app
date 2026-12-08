@@ -84,6 +84,28 @@ final class HouseholdLoader {
         }
         await reload()
     }
+
+    /// Debug and staging: empties the user's own household, here and in iCloud, to test from scratch. Every
+    /// transaction, every person but the user and every category the owner added go; the built-in categories are
+    /// reset to how they start. The currency stays. Never in a joined household: that data is someone else's.
+    func eraseAll() async {
+        guard role == .owner else { return }
+        await stores.transactions.commitPendingDeletion()
+        do {
+            let transactions = try await repositories.transactions.fetchAll()
+            try await repositories.transactions.delete(ids: transactions.map(\.id))
+            for member in try await repositories.members.fetchAll() where member.userRecordName != userRecordName {
+                try await repositories.members.delete(id: member.id)
+            }
+            let builtIn = Set(BuiltInCategories.all.map(\.id))
+            let added = try await repositories.categories.fetchAll().map(\.id).filter { !builtIn.contains($0) }
+            try await repositories.categories.delete(ids: added)
+            try await repositories.categories.save(BuiltInCategories.all)
+        } catch {
+            errors.report(error, while: String(localized: "Kunde inte rensa hushållet"))
+        }
+        await reload()
+    }
     #endif
 
     /// The owner's real user record name, so the owner's own category changes are recognised whichever way

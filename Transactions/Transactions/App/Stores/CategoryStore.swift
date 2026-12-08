@@ -34,7 +34,7 @@ final class CategoryStore {
     func pickerCategories(including currentID: String? = nil) -> [TransactionCategory] {
         categories
             .filter { $0.kind == .expense && (!$0.isArchived || $0.id == currentID) }
-            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
     }
 
     /// Owner only. `false` for a participant or when saving failed.

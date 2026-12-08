@@ -49,7 +49,7 @@ nonisolated struct TransactionDraft: Hashable, Sendable {
         if kind == .expense {
             if let categoryID, let category = categories[categoryID] {
                 if category.requiresNote && trimmedNote.isEmpty {
-                    errors.append(.noteRequired(categoryName: category.name))
+                    errors.append(.noteRequired(categoryName: category.displayName))
                 }
             } else {
                 errors.append(.categoryMissing)

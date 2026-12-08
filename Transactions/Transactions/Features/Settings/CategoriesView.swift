@@ -41,7 +41,7 @@ struct CategoriesView: View {
         Button { editing = category } label: {
             HStack(spacing: Theme.Spacing.m) {
                 CategoryIcon(category: category, kind: .expense)
-                Text(category.name).foregroundStyle(.primary)
+                Text(category.displayName).foregroundStyle(.primary)
                 Spacer()
                 if category.requiresNote {
                     Text("Kräver beskrivning").font(.caption).foregroundStyle(.secondary)
@@ -57,6 +57,10 @@ private struct CategoryEditor: View {
     @Environment(CategoryStore.self) private var categoryStore
     @State private var category: TransactionCategory
     private let isNew: Bool
+    /// The stored name, kept when the shown name is saved unchanged, so a built-in category keeps following the
+    /// phone's language.
+    private let originalName: String
+    private let originalDisplayName: String
 
     /// The web app's palette names, in the order they're offered.
     private static let colors = ["primary", "secondary", "accent", "info", "success", "warning", "error", "neutral"]
@@ -67,8 +71,12 @@ private struct CategoryEditor: View {
     ]
 
     init(category: TransactionCategory) {
-        _category = State(initialValue: category)
+        var shown = category
+        shown.name = category.displayName
+        _category = State(initialValue: shown)
         isNew = category.name.isEmpty
+        originalName = category.name
+        originalDisplayName = category.displayName
     }
 
     private var trimmedName: String { category.name.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -142,7 +150,7 @@ private struct CategoryEditor: View {
                     Button(role: .confirm) {
                         Task {
                             var saved = category
-                            saved.name = trimmedName
+                            saved.name = trimmedName == originalDisplayName ? originalName : trimmedName
                             if await categoryStore.save([saved]) { dismiss() }
                         }
                     }

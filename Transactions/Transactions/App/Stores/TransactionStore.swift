@@ -125,8 +125,19 @@ final class TransactionStore {
 
     @discardableResult
     func save(_ transactions: [Transaction]) async -> Bool {
+        await save(transactions, allowed: mayChange, while: String(localized: "Kunde inte spara transaktionen"))
+    }
+
+    /// New transactions from a file. The owner may import everyone's (`HouseholdPolicy.canImport`).
+    @discardableResult
+    func importTransactions(_ transactions: [Transaction]) async -> Bool {
+        await save(transactions, allowed: { [policy, members] in policy.canImport($0, me: members.me, members: members.byID) },
+                   while: String(localized: "Kunde inte importera"))
+    }
+
+    private func save(_ transactions: [Transaction], allowed: (Transaction) -> Bool, while action: String) async -> Bool {
         do {
-            guard transactions.allSatisfy(mayChange) else { throw NotAllowedError() }
+            guard transactions.allSatisfy(allowed) else { throw NotAllowedError() }
             try await repository.save(transactions)
             // Updated in memory instead of reading every transaction back (docs/ANALYS.md, P4).
             let saved = Dictionary(transactions.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
@@ -135,7 +146,7 @@ final class TransactionStore {
             replace(with: updated.sorted(by: Self.newestFirst))
             return true
         } catch {
-            errors.report(error, while: String(localized: "Kunde inte spara transaktionen"))
+            errors.report(error, while: action)
             return false
         }
     }

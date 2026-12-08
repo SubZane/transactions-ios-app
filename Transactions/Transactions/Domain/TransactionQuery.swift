@@ -35,7 +35,7 @@ nonisolated struct TransactionQuery: Hashable, Sendable {
             guard !words.isEmpty else { return true }
             let fields = [
                 transaction.note,
-                transaction.categoryID.flatMap { categories[$0]?.name } ?? "",
+                transaction.categoryID.flatMap { categories[$0]?.allNames.joined(separator: " ") } ?? "",
                 transaction.memberID.flatMap { members[$0]?.displayName } ?? "",
                 String(transaction.amount),
             ]

@@ -169,30 +169,42 @@ struct StatisticsView: View {
             if amounts.isEmpty {
                 Text("Inga utgifter i perioden.").font(.subheadline).foregroundStyle(.secondary)
             } else {
-                Chart(amounts) { item in
-                    BarMark(
-                        x: .value("Utgifter", item.amount),
-                        y: .value("Kategori", categoryName(item.categoryID))
-                    )
-                    .foregroundStyle(Theme.Colors.brand)
-                    .cornerRadius(4)
-                    .annotation(position: .trailing, alignment: .leading, spacing: 4) {
-                        // The share as well, so the card reads as a table without the bars.
-                        Text(verbatim: "\(Formatters.amount(item.amount, currencyCode: currencyCode)) · \((Double(item.amount) / Double(total)).formatted(.percent.precision(.fractionLength(0))))")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .monospacedDigit()
+                // Rows, not a chart: name and value on one line and the bar below, like Screen Time. Readable at
+                // any text size, and the names never collide with the bars.
+                let largest = Double(amounts.first?.amount ?? 1)
+                VStack(spacing: Theme.Spacing.m) {
+                    ForEach(amounts) { item in
+                        let share = (Double(item.amount) / Double(total)).formatted(.percent.precision(.fractionLength(0)))
+                        let amount = Formatters.amount(item.amount, currencyCode: currencyCode)
+                        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(categoryName(item.categoryID))
+                                    .font(.subheadline)
+                                    .foregroundStyle(Theme.Colors.primaryText)
+                                Spacer(minLength: Theme.Spacing.s)
+                                Text(amount)
+                                    .font(.subheadline.weight(.medium))
+                                    .monospacedDigit()
+                                Text(share)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .monospacedDigit()
+                                    .frame(minWidth: 36, alignment: .trailing)
+                            }
+                            Capsule()
+                                .fill(Theme.Colors.brand.opacity(0.12))
+                                .frame(height: 8)
+                                .overlay(alignment: .leading) {
+                                    Capsule()
+                                        .fill(Theme.Colors.brand)
+                                        .scaleEffect(x: max(0.02, Double(item.amount) / largest), anchor: .leading)
+                                }
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(categoryName(item.categoryID))
+                        .accessibilityValue("\(amount), \(share)")
                     }
-                    .accessibilityLabel(categoryName(item.categoryID))
-                    .accessibilityValue("\(Formatters.amount(item.amount, currencyCode: currencyCode)), \((Double(item.amount) / Double(total)).formatted(.percent.precision(.fractionLength(0))))")
                 }
-                .chartXAxis(.hidden)
-                .chartYAxis {
-                    AxisMarks { _ in AxisValueLabel().font(.caption).foregroundStyle(Theme.Colors.primaryText) }
-                }
-                // Room for the value labels after the longest bar.
-                .chartXScale(domain: 0...(Double(amounts.first?.amount ?? 1) * 1.6))
-                .frame(height: CGFloat(amounts.count) * 32 + 8)
             }
         }
     }
@@ -213,7 +225,7 @@ struct StatisticsView: View {
     }
 
     private func categoryName(_ id: String?) -> String {
-        id.flatMap { categoryStore.byID[$0]?.name } ?? String(localized: "Okänd kategori")
+        id.flatMap { categoryStore.byID[$0]?.displayName } ?? String(localized: "Okänd kategori")
     }
 }
 

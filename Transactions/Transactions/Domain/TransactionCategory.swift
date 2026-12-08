@@ -36,4 +36,25 @@ nonisolated struct TransactionCategory: Identifiable, Hashable, Codable, Sendabl
         self.sortOrder = sortOrder
         self.legacyID = legacyID
     }
+
+    /// Whether this is a built-in category still called what it started as, in any language.
+    var hasDefaultName: Bool {
+        BuiltInCategories.defaultNames[id]?.contains(name) == true
+    }
+
+    /// The name to show: a built-in category the owner hasn't renamed follows the phone's language ("Resor" is
+    /// "Travel" in English); any other name is shown as stored. Never stored or synced: the two people in a household
+    /// may use different languages.
+    var displayName: String {
+        guard hasDefaultName, let localized = BuiltInCategories.localizedName(of: id) else { return name }
+        return localized
+    }
+
+    /// Every name the category goes by, for search and import: the stored and shown name, and for a built-in one
+    /// that isn't renamed its name in every language.
+    var allNames: Set<String> {
+        var names: Set<String> = [name, displayName]
+        if hasDefaultName { names.formUnion(BuiltInCategories.defaultNames[id] ?? []) }
+        return names
+    }
 }

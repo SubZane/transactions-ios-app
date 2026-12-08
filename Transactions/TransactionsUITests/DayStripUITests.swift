@@ -12,9 +12,10 @@ final class DayStripUITests: XCTestCase {
         app.launch()
     }
 
-    /// The strip's day buttons, oldest first. Each one's label ends with its number of transactions.
+    /// The strip's day buttons, oldest first. Each one's label ends with its number of transactions: "1 transaktion",
+    /// "3 transaktioner" (fresh example data has one today).
     private var days: XCUIElementQuery {
-        app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", " transaktioner"))
+        app.buttons.matching(NSPredicate(format: "label MATCHES %@", ".*, [0-9]+ transaktion(er)?"))
     }
 
     func testSelectingDaysDoesNotCrash() {

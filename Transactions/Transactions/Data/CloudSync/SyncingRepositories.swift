@@ -66,6 +66,11 @@ final class SyncingCategoryRepository: CategoryRepository {
         }
         if local.policy.mayWrite(.categories) { queue.enqueue(changes) }
     }
+
+    func delete(ids: [String]) async throws {
+        try await inner.delete(ids: ids)
+        if local.policy.mayWrite(.categories) { queue.enqueue(ids.map { .delete($0) }) }
+    }
 }
 
 final class SyncingMemberRepository: MemberRepository {

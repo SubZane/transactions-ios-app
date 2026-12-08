@@ -14,6 +14,7 @@ struct SettingsView: View {
     @Environment(HouseholdSettingsStore.self) private var settingsStore
     @State private var name = ""
     @State private var accountStatus: CKAccountStatus?
+    @State private var isConfirmingErase = false
     @FocusState private var isEditingName: Bool
 
     var body: some View {
@@ -156,6 +157,17 @@ struct SettingsView: View {
                     }
                     Button("Hämta från iCloud nu") {
                             Task { await loader.refreshFromCloud() }
+                        }
+                        // Never in a joined household: that data is someone else's.
+                        if membership == nil {
+                            Button("Rensa all data", role: .destructive) { isConfirmingErase = true }
+                                .confirmationDialog("Rensa all data?", isPresented: $isConfirmingErase, titleVisibility: .visible) {
+                                    Button("Rensa all data", role: .destructive) {
+                                        Task { await loader.eraseAll() }
+                                    }
+                                } message: {
+                                    Text("Alla transaktioner, personer utom du och kategorier du har lagt till tas bort, här och i iCloud. De inbyggda kategorierna återställs.")
+                                }
                         }
                     }
                     #endif

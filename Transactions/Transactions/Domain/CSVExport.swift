@@ -15,7 +15,7 @@ nonisolated enum CSVExport {
         var lines = [line(header)]
         for transaction in sorted {
             let kind = transaction.kind.displayName
-            let category = transaction.categoryID.flatMap { categories[$0]?.name } ?? ""
+            let category = transaction.categoryID.flatMap { categories[$0]?.displayName } ?? ""
             let member = transaction.memberID.flatMap { members[$0]?.displayName } ?? ""
             lines.append(line([transaction.day.string, kind, String(transaction.amount), category, transaction.note, member]))
         }

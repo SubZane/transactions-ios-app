@@ -19,11 +19,13 @@ extension TransactionRepository {
     func delete(id: UUID) async throws { try await delete(ids: [id]) }
 }
 
-/// No delete: categories are archived, so old transactions keep theirs (docs/PLAN.md, chapter 4).
+/// The app archives categories instead of deleting them, so old transactions keep theirs (docs/PLAN.md,
+/// chapter 4). Only "Rensa all data" in debug and staging builds deletes.
 protocol CategoryRepository: AnyObject {
     /// By `sortOrder`, archived ones included.
     func fetchAll() async throws -> [TransactionCategory]
     func save(_ categories: [TransactionCategory]) async throws
+    func delete(ids: [String]) async throws
 }
 
 protocol MemberRepository: AnyObject {
