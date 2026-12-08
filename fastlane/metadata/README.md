@@ -6,5 +6,5 @@ characters, keywords 100, promotional text 170, description 4000. The URLs point
 carry `?lang=sv`.
 
 - `sv` is the primary locale and is live in App Store Connect.
-- `en-US` is ready except the name: "Housebalance" is taken by another developer in the English store (2026-12-08).
-  Until a new English name is in `en-US/name.txt`, upload with `locales:sv` — otherwise the lane stops at en-US.
+- `en-US` is called "Fairly Divided" (subtitle "Keep shared costs even"): "Housebalance" was taken by another
+  developer in the English store. The Swedish listing keeps the name Housebalance.

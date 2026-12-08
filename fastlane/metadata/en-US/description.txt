@@ -1,6 +1,6 @@
-Who's ahead? With Housebalance, you both know.
+Who's ahead? With Fairly Divided, you both know.
 
-Housebalance is a shared account for two. Log what you pay for the things you share and what you take out, and the app works out the difference between you. No spreadsheets, no notes and no mental arithmetic.
+Fairly Divided is a shared account for two. Log what you pay for the things you share and what you take out, and the app works out the difference between you. No spreadsheets, no notes and no mental arithmetic.
 
 HOW IT WORKS
 • Add an expense when you pay for something you share, or a withdrawal when you take money out.
@@ -22,6 +22,6 @@ FEATURES
 • In English and Swedish
 
 PRIVACY
-Housebalance has no servers of its own and collects no personal data. Your transactions are stored on your iPhone and in iCloud and shared only with the person you invite. No analytics, no ads and no tracking.
+Fairly Divided has no servers of its own and collects no personal data. Your transactions are stored on your iPhone and in iCloud and shared only with the person you invite. No analytics, no ads and no tracking.
 
 Requires an iCloud account.
