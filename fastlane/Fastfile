@@ -72,8 +72,10 @@ platform :ios do
     end
   end
 
-  # fastlane's gym can't read Xcode 27's JSON project format (project.xcproj), so archive and export call
-  # xcodebuild directly, as in Reseppi. Uploading doesn't need the project file.
+  # Both apps go to TestFlight only through Xcode Cloud: production on every commit to main, staging on every commit
+  # to testflight (docs/STAGING.md). An upload from here would take Xcode Cloud's next build number, so these lanes
+  # only build. fastlane's gym can't read Xcode 27's JSON project format (project.xcproj), so archive and export call
+  # xcodebuild directly, as in Reseppi.
   desc "Build a signed App Store .ipa of the production app in build/ without uploading (checks signing)"
   lane :build do |options|
     archive_and_export(APPS[:production], options[:build_number] || 1)
@@ -82,29 +84,6 @@ platform :ios do
   desc "Build the isolated staging app in build/ without uploading"
   lane :staging_build do |options|
     archive_and_export(APPS[:staging], options[:build_number] || 1)
-  end
-
-  desc "Build and upload the staging app to its own TestFlight entry. Build number = latest in TestFlight + 1"
-  lane :staging_beta do
-    upload(APPS[:staging])
-  end
-
-  desc "Build and upload the production app to TestFlight. Only for the last check before the App Store"
-  lane :beta do
-    upload(APPS[:production])
-  end
-
-  private_lane :upload do |app|
-    build_number = latest_testflight_build_number(
-      api_key_path: API_KEY_PATH, app_identifier: app[:identifier], initial_build_number: 0
-    ) + 1
-    archive_and_export(app, build_number)
-    upload_to_testflight(
-      api_key_path: API_KEY_PATH,
-      app_identifier: app[:identifier],
-      ipa: File.expand_path("../build/#{app[:ipa]}", __dir__),
-      skip_waiting_for_build_processing: true
-    )
   end
 end
 

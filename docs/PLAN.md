@@ -244,7 +244,7 @@ fastlane-lanes (API-nyckel: `fastlane/app_store_connect_api_key.json`, git-ignor
 | `check_setup` | Kontrollerar App ID:n, capabilities och att apparna finns (bara läsning). |
 | `create_apps` | Skapar båda apparna i App Store Connect (Apple ID + tvåstegskod). |
 | `staging_build` / `build` | Arkiverar och exporterar en signerad .ipa till `build/` utan uppladdning. |
-| `staging_beta` / `beta` | Bygger och laddar upp till respektive TestFlight-post, byggnummer = senaste + 1. |
+| Uppladdning | Bara via Xcode Cloud: produktion vid commit på `main`, staging vid commit på `testflight` (se [STAGING.md](STAGING.md)). |
 
 ---
 
@@ -383,8 +383,8 @@ Ordningen följer Reseppis arbetsordning, där motsvarande steg redan är byggda
 - **Kvar till release** (du):
   1. `fastlane ios create_apps` (se 5.1) och engångsstegen för iCloud-containrarna.
   2. Kör staging-appen på en enhet, kontrollera schemat i CloudKit Console och driftsätt till staging-containerns Production.
-  3. `fastlane ios staging_beta`, testa allt med två Apple-ID:n (synk, inbjudan, kategorier, lämna), importera webbappens export.
-  4. Driftsätt schemat till produktionscontainern, `fastlane ios beta` för en sista kontroll, importera i produktionsappen, kör parallellt med webbappen och stäng den.
+  3. Ett staging-bygge via `git push origin main:testflight`, testa allt med två Apple-ID:n (synk, inbjudan, kategorier, lämna), importera webbappens export.
+  4. Driftsätt schemat till produktionscontainern, ett Production-bygge från `main` för en sista kontroll, importera i produktionsappen, kör parallellt med webbappen och stäng den.
 
 ---
 

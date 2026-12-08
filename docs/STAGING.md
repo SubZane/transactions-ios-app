@@ -58,7 +58,7 @@ Produkterna och kopplingen till GitHub (`SubZane/transactions-ios-app`) skapas i
 Ett staging-bygge skickas genom att flytta `testflight` framåt, till exempel `git push origin main:testflight`. Både `main` och `testflight` bygger alltså vid varje commit, men varje gren bara sin egen app.
 
 - Välj aldrig schemat `Transactions` i en staging-workflow eller tvärtom. CI-skriptet kontrollerar att schemat bygger rätt identitet, inte att schemat hör till produkten. Ett fel schema stoppas först när TestFlight vägrar ta emot ett bundle-ID som tillhör en annan app.
-- Xcode Cloud sätter byggnumret själv (`CI_BUILD_NUMBER`), räknat per produkt. Housebalance Staging har byggen 1–4 från fastlane, så produkten **Transactions Staging** måste börja på 5 eller högre: App Store Connect → Housebalance Staging → Xcode Cloud → Settings → Build Number. Det går inte att ställa in via API:t. Blandas fastlane och Xcode Cloud senare krockar numren igen, så släpp staging bara via workflowen.
+- Xcode Cloud sätter byggnumret själv (`CI_BUILD_NUMBER`), räknat per produkt. Housebalance Staging har byggen 1–4 från fastlane, så produkten **Transactions Staging** måste börja på 5 eller högre: App Store Connect → Housebalance Staging → Xcode Cloud → Settings → Build Number. Det går inte att ställa in via API:t. Uppladdningar från fastlane skulle krocka med numren igen, så `staging_beta` och `beta` är borttagna och båda apparna släpps bara via workflowerna.
 - Båda apparnas interna grupp, "Interna testare", har tillgång till alla byggen. Nya byggen når testarna utan efteråt-åtgärd i workflowen.
 - Workflowerna är inställda via App Store Connect API:t (`ciWorkflows`): Xcode och macOS "Latest Release", ren byggmiljö, tester på iPhone 17-simulatorn i schemats testinställningar.
 - UI-testerna (`Transactions UI Tests`) är långsamma. Lägg dem i en egen workflow med manuell start om de ska köras i molnet.
@@ -75,10 +75,10 @@ Ett staging-bygge skickas genom att flytta `testflight` framåt, till exempel `g
 ## Släppa till TestFlight
 
 ```sh
-fastlane ios staging_beta
+git push origin main:testflight
 ```
 
-Eller via workflowen **Staging TestFlight** ovan. fastlane bygger med schemat `Transactions Staging`, sätter byggnumret till senaste i TestFlight + 1 och laddar upp till Housebalance Staging. `fastlane ios staging_build` bygger bara en signerad `.ipa` i `build/`, utan uppladdning. Produktionsappen (`fastlane ios beta`) används bara för den sista kontrollen inför App Store.
+Pushen till grenen `testflight` startar workflowen **Staging TestFlight** ovan, som laddar upp till Housebalance Staging. Produktionsappen laddas upp på samma sätt av workflowen **Production** vid varje commit på `main`. Det finns inga fastlane-lanes som laddar upp, eftersom byggnumren då skulle krocka med Xcode Cloud. `fastlane ios staging_build` och `fastlane ios build` bygger bara en signerad `.ipa` i `build/`, utan uppladdning.
 
 API-nyckeln ligger i `fastlane/app_store_connect_api_key.json` (git-ignorerad) eller pekas ut med `ASC_API_KEY_PATH`. Signeringen använder Apple-kontot som är inloggat i Xcode.
 
