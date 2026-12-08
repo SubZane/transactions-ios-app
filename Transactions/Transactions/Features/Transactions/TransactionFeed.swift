@@ -13,9 +13,10 @@ enum EditorRoute: Identifiable, Hashable {
     }
 }
 
-/// The scrolling screen shared by Översikt and Mina: a green header that scrolls away, a dark green bar that pins
-/// right under the status bar (the web app's sticky section: balance bar or day strip, search, filter, add), and the
-/// transactions grouped by month on the sand background.
+/// The scrolling screen shared by Översikt and Mina: a navigation bar with only the add button (top right, as in
+/// Reminders), a green header that scrolls away, a dark green bar that pins under the navigation bar (the web app's
+/// sticky section: balance bar or day strip, search, filter), and the transactions grouped by month on the sand
+/// background.
 struct TransactionFeed<Header: View, PinnedTop: View>: View {
     @Environment(\.currencyCode) private var currencyCode
     /// The screen's scope: `nil` is everyone (Översikt), `.some(id)` one member (Mina).
@@ -31,8 +32,6 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
     @Environment(TransactionStore.self) private var transactionStore
     @Environment(CategoryStore.self) private var categoryStore
     @Environment(MemberStore.self) private var memberStore
-    /// The row whose delete button is showing; at most one.
-    @State private var openRowID: UUID?
     /// The scroll view's top safe area, and whether the bar sits pinned against it.
     @State private var safeTop: CGFloat = 0
     /// The scroll view's height, so the list below the bar is never shorter than the screen.
@@ -99,8 +98,15 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
             }
             .ignoresSafeArea()
         }
-        // No navigation bar: the bar pins right under the status bar. Adding is in the header and the pinned bar.
-        .toolbar(.hidden, for: .navigationBar)
+        // The navigation bar holds only the add button: no title, no background, no edge effect, so the green shows
+        // through and the pinned bar's dark green reaches up behind it once pinned.
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Lägg till", systemImage: "plus", action: onAdd)
+            }
+        }
+        .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+        .scrollEdgeEffectHidden(true, for: .top)
         .statusBarStyle(.lightContent)
     }
 
@@ -124,12 +130,12 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
         #endif
     }
 
-    /// The bar that pins under the status bar. Dark green like the bottom of the header, so they meet without a
+    /// The bar that pins under the navigation bar. Dark green like the bottom of the header, so they meet without a
     /// seam, with the header's wave as its lower edge. White controls (dark colour scheme) on the green.
     private var pinnedBar: some View {
         VStack(spacing: Theme.Spacing.m) {
             pinnedTop
-            FilterBar(query: $query, isSearching: $isSearching, onAdd: onAdd)
+            FilterBar(query: $query, isSearching: $isSearching)
         }
         .padding(.horizontal, Theme.Spacing.l)
         .padding(.top, Theme.Spacing.s)
@@ -138,12 +144,13 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
         .background {
             Theme.Colors.brandDeep
                 .clipShape(WaveShape(depth: WaveShape.pinnedDepth))
-                // Reaches up under the status bar once pinned. Only then, so at rest it doesn't cover the header.
+                // Reaches up under the navigation and status bars once pinned. Only then, so at rest it doesn't cover
+                // the header.
                 .overlay(alignment: .top) {
                     if isPinned {
                         Theme.Colors.brandDeep
-                            .frame(height: 64)
-                            .offset(y: -64)
+                            .frame(height: safeTop + 8)
+                            .offset(y: -(safeTop + 8))
                     }
                 }
                 .accessibilityHidden(true)
@@ -194,18 +201,15 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
             ForEach(Array(transactions.enumerated()), id: \.element.id) { index, transaction in
                 if index > 0 { Divider().padding(.leading, 46) }
                 let editable = transactionStore.canEdit(transaction)
-                SwipeToDelete(id: transaction.id, openID: $openRowID, isEnabled: editable) {
-                    transactionStore.scheduleDelete(transaction)
-                } content: {
-                    Button { onSelect(transaction) } label: {
-                        TransactionRow(
-                            transaction: transaction,
-                            category: transaction.categoryID.flatMap { categoryStore.byID[$0] },
-                            member: transaction.memberID.flatMap { memberStore.byID[$0] }
-                        )
-                    }
-                    .buttonStyle(.plain)
+                // No swipe to delete: deleting is in the editor (and the context menu).
+                Button { onSelect(transaction) } label: {
+                    TransactionRow(
+                        transaction: transaction,
+                        category: transaction.categoryID.flatMap { categoryStore.byID[$0] },
+                        member: transaction.memberID.flatMap { memberStore.byID[$0] }
+                    )
                 }
+                .buttonStyle(.plain)
                 .contextMenu {
                     // Someone else's transaction: only theirs to change (docs/ANALYS.md, U3).
                     if editable {
@@ -223,11 +227,11 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
     }
 }
 
-/// Search field, filter menu and add button, like the web app's `FilterTabs`. Made for the dark green pinned bar.
+/// Search field and filter menu, like the web app's `FilterTabs`. Made for the dark green pinned bar. Adding is in the
+/// navigation bar, not here: these controls change what the list shows.
 struct FilterBar: View {
     @Binding var query: TransactionQuery
     var isSearching: FocusState<Bool>.Binding
-    let onAdd: () -> Void
 
     var body: some View {
         HStack(spacing: Theme.Spacing.s) {
@@ -266,16 +270,6 @@ struct FilterBar: View {
                     .foregroundStyle(query.filter == .all ? .white : Theme.Colors.brandDeep)
             }
             .accessibilityLabel(Text("Filter: \(filterTitle)"))
-
-            Button(action: onAdd) {
-                Image(systemName: "plus")
-                    .font(.headline)
-                    .frame(width: 40, height: 40)
-                    .background(Theme.Colors.wheat, in: .circle)
-                    .foregroundStyle(Theme.Colors.brandDeep)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Lägg till"))
         }
     }
 

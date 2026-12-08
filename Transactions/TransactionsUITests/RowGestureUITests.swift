@@ -1,8 +1,7 @@
 import XCTest
 
-/// Rows in the feed: a vertical drag that starts on a row scrolls the list, a swipe left shows "Ta bort", and
-/// neither opens the editor. A plain tap still does. The rows are the user's own ("Jag"): the partner's are
-/// read-only and don't swipe.
+/// Rows in the feed: a vertical drag that starts on a row scrolls the list without opening the editor, a plain tap
+/// opens it. The user's own rows ("Jag") open editable, the partner's read-only.
 final class RowGestureUITests: XCTestCase {
     private var app: XCUIApplication!
 
@@ -25,16 +24,6 @@ final class RowGestureUITests: XCTestCase {
 
         XCTAssertFalse(editor.waitForExistence(timeout: 2), "A drag opened the editor")
         XCTAssertLessThan(first.frame.minY, before - 50, "The list didn't scroll")
-    }
-
-    func testSwipeLeftShowsDeleteWithoutOpeningEditor() {
-        let title = app.staticTexts["Livsmedel · ICA Maxi"]
-        XCTAssertTrue(title.waitForExistence(timeout: 10))
-        let start = title.coordinate(withNormalizedOffset: CGVector(dx: 1.2, dy: 0.5))
-        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: -200, dy: 0)))
-
-        XCTAssertTrue(app.buttons["Ta bort"].waitForExistence(timeout: 2), "No delete button")
-        XCTAssertFalse(editor.exists, "The swipe opened the editor")
     }
 
     func testTapOpensEditor() {

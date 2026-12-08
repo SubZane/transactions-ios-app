@@ -15,7 +15,7 @@ enum Theme {
         static let background = adaptive(light: 0xF4EEE4, dark: 0x1C1A17)
         /// Cards, list rows and form rows: warm white, a warm dark grey in dark mode.
         static let surface = adaptive(light: 0xFFFCF7, dark: 0x2A2723)
-        /// Warm wheat for controls on the dark green bar (the add button, an active filter, the selected day): it
+        /// Warm wheat for controls on the dark green bar (an active filter, the selected day): it
         /// echoes the sand background and stands out on the green without the glare of white. Dark green on top.
         static let wheat = adaptive(light: 0xE9D7AE, dark: 0xD8C397)
         /// Search field, chart tracks and dividers: beige.

@@ -26,7 +26,7 @@ Färgerna är uppmätta ungefärligt ur konceptbilden och justeras när de prova
 | `brandChart` | `#146238` | Staplar och ringar i diagram |
 | `background` | sand `#F4EEE4` (mörkt: `#1C1A17`) | Skärmbakgrund under headern, i formulär och listor (`warmGroupedBackground()`) |
 | `surface` | varmvitt `#FFFCF7` (mörkt: `#2A2723`) | Kort, listrader och formulärrader (`warmRows()`) |
-| `wheat` | vetebeige `#E9D7AE` (mörkt: `#D8C397`) | Kontroller på den mörkgröna raden: plusknappen, aktivt filter, vald dag. Mörkgrön text/ikon. |
+| `wheat` | vetebeige `#E9D7AE` (mörkt: `#D8C397`) | Kontroller på den mörkgröna raden: aktivt filter, vald dag. Mörkgrön text/ikon. |
 | `track` | beige `#EAE2D5` (mörkt: `#3A3631`) | Sökfält, diagrammens bakgrundsspår, avdelare |
 | `textPrimary` | systemets `.primary` | Rubriker, belopp |
 | `textSecondary` | systemets `.secondary` | Datum, hjälptext |
@@ -45,7 +45,7 @@ Färgerna är uppmätta ungefärligt ur konceptbilden och justeras när de prova
 | --- | --- | --- |
 | **Login** (grön helskärm) | **Välkommen / Gå med i hushåll** | Inget lösenord, för iCloud sköter identiteten. Grön helskärm med logotyp, kort förklaring, namnfält och en vetebeige pilknapp ("Kom igång"). Att gå med i ett hushåll är ett formulär med namn och "Gå med". |
 | **Home** (saldo + Last transactions) | **Översikt** | Den stora siffran är *skillnaden* ("1 250 kr") med text under ("Andreas ligger före" / "Ni är jämna"). I den fästa raden: `BalanceBar`, en delad stapel i de två personernas färger med varsin procentsats. Målet är 50/50 (beslut 2026-12-07, ersätter dragkampsstapeln). Med två positiva netton är andelen nettot delat med summan. Den räknas från samma utslag som tidigare (`tilt`), så ett negativt netto ger en låg andel i stället för att vända på andelarna. En del som är för smal för sin siffra visar bara färgen. Siffran är mörkgrön (`brandDeep`) på amber och vit på aqua (`Theme.Colors.onMember`), eftersom vitt på amber är svårläst. |
-| **Cards** (kortkarusell + lista) | **Personkort** överst i Översikt eller i Mina | Karusell med ett kort per person (`memberA`/`memberB`-färg) som visar netto, utgifter och uttag. Sidindikator med prickar. Webbappens två `UserBalanceCard` blir alltså svepbara kort. "Delete"-pillen används inte; borttagning sker med svep i listan. |
+| **Cards** (kortkarusell + lista) | **Personkort** överst i Översikt eller i Mina | Karusell med ett kort per person (`memberA`/`memberB`-färg) som visar netto, utgifter och uttag. Sidindikator med prickar. Webbappens två `UserBalanceCard` blir alltså svepbara kort. "Delete"-pillen används inte; borttagning sker i editorn ("Ta bort transaktionen") eller i radens kontextmeny. Svep för att ta bort finns inte. |
 | **Statistics** (staplar + ringar) | **Statistik** | Swift Charts: grupperade staplar per månad och person, och liggande staplar per kategori i stället för ringar (lättare att jämföra storlekar). Nyckeltal överst som i konceptet. |
 | **Search** (dagremsa + kortlista) | Sök via `.searchable` och dagremsa i **Mina** | Veckoremsan med vald dag i grön ruta används som snabbfilter per dag/vecka i transaktionslistan. Ingen egen sökflik: sök ligger i listan. |
 
@@ -64,12 +64,12 @@ Färgerna är uppmätta ungefärligt ur konceptbilden och justeras när de prova
 
 ### Flikar
 
-Konceptet har en platt flikrad med grön markering. På iOS 26+ använder vi **systemets `TabView`** (Liquid Glass) med `brand` som tint, istället för en egenbyggd flikrad. Den ser rätt ut med systemet, får tillgänglighet gratis och följer framtida iOS-ändringar. Flikar: **Översikt · Mina · Statistik · Inställningar**. "Lägg till" ligger som pill i headern och som knapp i verktygsfältet.
+Konceptet har en platt flikrad med grön markering. På iOS 26+ använder vi **systemets `TabView`** (Liquid Glass) med `brand` som tint, istället för en egenbyggd flikrad. Den ser rätt ut med systemet, får tillgänglighet gratis och följer framtida iOS-ändringar. Flikar: **Översikt · Mina · Statistik · Inställningar**. "Lägg till" är en `+` uppe till höger i navigeringsfältet på Översikt och Mina, som i Påminnelser och Kontakter.
 
 ### Header med våg
 
 - Grön gradient (`brand` → `brandDeep`, helt mörkgrön längst ner) bakom headern, som sträcker sig in under statusraden.
-- Under headern ligger den **fästa raden** (stapeln eller dagremsan, sök, Filter och +) i `brandDeep`, med vågen som nederkant. Headern går sömlöst över i raden. **Plus är det enda sättet att lägga till** (ingen "Lägg till" i headern): vetebeige cirkel. Sök och Filter är halvgenomskinligt glas; Filter blir vetebeige när ett filter är aktivt.
+- Under headern ligger den **fästa raden** (stapeln eller dagremsan, sök och Filter) i `brandDeep`, med vågen som nederkant. Headern går sömlöst över i raden, och raden fäster sig under navigeringsfältet. **`+` i navigeringsfältet är det enda sättet att lägga till**: systemets glasknapp, utan titel och utan bakgrund på fältet, så att det gröna syns igenom. Plus ligger inte i raden, eftersom sök och filter ändrar vad listan visar medan plus skapar något nytt. Sök och Filter är halvgenomskinligt glas; Filter blir vetebeige när ett filter är aktivt.
 - Översikt och Mina har inget navigationsfält, så raden fastnar dikt an mot statusraden när man scrollar (som webbappens sticky-sektion). Raden sträcker sig upp under statusraden när den sitter fast. Kontrollerna är vita på det gröna.
 - Listan har egen sandbakgrund; grönt syns bara när man drar ner förbi toppen.
 ## 4. Principer

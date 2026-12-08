@@ -54,7 +54,7 @@ final class TransactionStore {
     // MARK: Derived, cached (docs/ANALYS.md, P3)
 
     // The balance, the filtered and grouped lists and one member's summary are worked out once per change to the
-    // transactions, not on every redraw: a keystroke in the search, a swipe or the bar pinning redraws the screen.
+    // transactions, not on every redraw: a keystroke in the search or the bar pinning redraws the screen.
     // Reading `transactions` inside each still lets SwiftUI see that the view depends on them.
 
     /// Bumped by every change to `transactions`; the caches belong to one revision.
