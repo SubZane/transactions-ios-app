@@ -18,10 +18,16 @@ API_KEY_PATH = ENV["ASC_API_KEY_PATH"] || File.expand_path("app_store_connect_ap
 
 # The two apps (docs/PLAN.md, 5.1). The bundle IDs keep the working name; only the store names are Housebalance.
 APPS = {
-  production: { name: "Housebalance", identifier: "com.lee-norman.transactions", sku: "housebalance",
+  production: { name: "Housebalance", identifier: "com.lee-norman.transactions", sku: "housebalance", apple_id: "6839777894",
                 container: "iCloud.com.lee-norman.transactions", scheme: SCHEME, ipa: "Housebalance.ipa" },
   staging: { name: "Housebalance Staging", identifier: "com.lee-norman.transactions.staging", sku: "housebalance-staging",
              container: "iCloud.com.lee-norman.transactions.staging", scheme: STAGING_SCHEME, ipa: "Housebalance-Staging.ipa" },
+}.freeze
+
+STORE_URLS = {
+  privacy: "https://housebalance.lee-norman.com/privacy",
+  support: "https://housebalance.lee-norman.com/support",
+  marketing: "https://housebalance.lee-norman.com/",
 }.freeze
 
 # Signing uses the Apple account signed in to Xcode (Settings → Accounts). Signing with the API key instead would
@@ -69,6 +75,29 @@ platform :ios do
         # The bundle IDs exist already, with iCloud and Push (registered by Xcode's automatic signing).
         skip_devcenter: true
       )
+    end
+  end
+
+  # The website is ../housebalance-web (https://housebalance.lee-norman.com). The privacy policy URL belongs to the
+  # app info, support and marketing URL to each App Store version, so re-run this for every new version.
+  desc "Set the privacy policy, support and marketing URLs of the production app in every localization. API key only"
+  lane :store_urls do
+    Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(filepath: API_KEY_PATH)
+    # App.find asks for every relationship and gets HTTP 500 from Apple; fetch the app by its Apple ID instead.
+    app = Spaceship::ConnectAPI::App.get(app_id: APPS[:production][:apple_id], includes: nil)
+
+    info = app.fetch_edit_app_info or UI.user_error!("No editable app info (is a version in review?)")
+    info.get_app_info_localizations.each do |loc|
+      loc.update(attributes: { privacy_policy_url: STORE_URLS[:privacy] })
+      UI.success("#{loc.locale}: privacy policy URL #{STORE_URLS[:privacy]}")
+    end
+
+    version = app.get_edit_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS) or
+      UI.user_error!("No App Store version being prepared")
+    version.get_app_store_version_localizations.each do |loc|
+      loc.update(attributes: { support_url: STORE_URLS[:support], marketing_url: STORE_URLS[:marketing] })
+      UI.success("#{loc.locale}: version #{version.version_string} support URL #{STORE_URLS[:support]}, " \
+                 "marketing URL #{STORE_URLS[:marketing]}")
     end
   end
 
