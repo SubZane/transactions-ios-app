@@ -4,6 +4,10 @@
     {
       "id" : "b20fc1e5-56a1-43a8-9051-f6c873d31401",
       "name" : "Transactions"
+    },
+    {
+      "id" : "0eb52008-2acf-46b9-8331-7c20a749c063",
+      "name" : "Transactions Staging"
     }
   ]
 }

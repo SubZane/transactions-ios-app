@@ -52,12 +52,15 @@ Produkterna och kopplingen till GitHub (`SubZane/transactions-ios-app`) skapas i
 
 | Produkt | Workflow | Start | Åtgärder | Efteråt |
 | --- | --- | --- | --- | --- |
-| Transactions Staging | **Staging TestFlight** | Push till `main` | Archive, iOS, schema `Transactions Staging`, Deployment Preparation **TestFlight (Internal Testing Only)** | TestFlight Internal Testing, intern grupp i Housebalance Staging |
-| Transactions | **Tester** | Pull requests mot `main` | Test, iOS, schema `Transactions`, en iPhone-simulator | – |
-| Transactions | **Production TestFlight** | Manuellt | Archive, iOS, schema `Transactions`, Deployment Preparation **TestFlight and App Store** | TestFlight Internal Testing, intern grupp i Housebalance |
+| Transactions Staging | **Staging TestFlight** | Varje commit på grenen `testflight` | Archive, iOS, schema `Transactions Staging`, Deployment Preparation **TestFlight (Internal Testing Only)** | TestFlight Internal Testing, intern grupp i Housebalance Staging |
+| Transactions | **Production** | Varje commit på grenen `main` | Test (iOS, schema `Transactions`, en iPhone-simulator) och Archive (iOS, schema `Transactions`, Deployment Preparation **TestFlight and App Store**) | TestFlight Internal Testing, intern grupp i Housebalance |
+
+Ett staging-bygge skickas genom att flytta `testflight` framåt, till exempel `git push origin main:testflight`. Både `main` och `testflight` bygger alltså vid varje commit, men varje gren bara sin egen app.
 
 - Välj aldrig schemat `Transactions` i en staging-workflow eller tvärtom. CI-skriptet kontrollerar att schemat bygger rätt identitet, inte att schemat hör till produkten. Ett fel schema stoppas först när TestFlight vägrar ta emot ett bundle-ID som tillhör en annan app.
-- Xcode Cloud sätter byggnumret själv (`CI_BUILD_NUMBER`). Det börjar om från 1 per produkt, så det första bygget kan krocka med byggnummer som fastlane redan har laddat upp. Höj i så fall startnumret under produktens inställningar (Settings → Build Number).
+- Xcode Cloud sätter byggnumret själv (`CI_BUILD_NUMBER`), räknat per produkt. Housebalance Staging har byggen 1–4 från fastlane, så produkten **Transactions Staging** måste börja på 5 eller högre: App Store Connect → Housebalance Staging → Xcode Cloud → Settings → Build Number. Det går inte att ställa in via API:t. Blandas fastlane och Xcode Cloud senare krockar numren igen, så släpp staging bara via workflowen.
+- Båda apparnas interna grupp, "Interna testare", har tillgång till alla byggen. Nya byggen når testarna utan efteråt-åtgärd i workflowen.
+- Workflowerna är inställda via App Store Connect API:t (`ciWorkflows`): Xcode och macOS "Latest Release", ren byggmiljö, tester på iPhone 17-simulatorn i schemats testinställningar.
 - UI-testerna (`Transactions UI Tests`) är långsamma. Lägg dem i en egen workflow med manuell start om de ska köras i molnet.
 
 ## Engångssteg hos Apple
