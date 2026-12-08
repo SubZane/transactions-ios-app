@@ -371,6 +371,16 @@
         }
       }
     },
+    "Automatiskt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic"
+          }
+        }
+      }
+    },
     "Av": {
       "localizations": {
         "en": {
@@ -930,6 +940,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Green"
+          }
+        }
+      }
+    },
+    "Gäller bara appen. Automatiskt följer telefonens språk.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applies only to this app. Automatic follows the phone's language."
           }
         }
       }
@@ -2229,12 +2249,32 @@
         }
       }
     },
+    "Språk": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        }
+      }
+    },
     "Staging – testdata, inte den riktiga appen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Staging – test data, not the real app"
+          }
+        }
+      }
+    },
+    "Starta om appen för att byta språk.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart the app to change the language."
           }
         }
       }

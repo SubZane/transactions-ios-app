@@ -15,6 +15,7 @@ struct SettingsView: View {
     @State private var name = ""
     @State private var accountStatus: CKAccountStatus?
     @State private var isConfirmingErase = false
+    @State private var language = AppLanguage.current()
     @FocusState private var isEditingName: Bool
 
     var body: some View {
@@ -134,6 +135,30 @@ struct SettingsView: View {
                         Text("Synk")
                     } footer: {
                         Text("Transaktionerna sparas på telefonen och synkas med ditt iCloud-konto.")
+                    }
+
+                    Section {
+                        Picker(selection: Binding(
+                            get: { language },
+                            set: { choice in
+                                language = choice
+                                AppLanguage.set(choice)
+                            }
+                        )) {
+                            ForEach(AppLanguage.allCases) { choice in
+                                if let name = choice.nativeName {
+                                    Text(verbatim: name).tag(choice)
+                                } else {
+                                    Text("Automatiskt").tag(choice)
+                                }
+                            }
+                        } label: {
+                            Label("Språk", systemImage: "globe")
+                        }
+                    } footer: {
+                        Text(language == AppLanguage.atLaunch
+                             ? "Gäller bara appen. Automatiskt följer telefonens språk."
+                             : "Starta om appen för att byta språk.")
                     }
 
                     Section {
