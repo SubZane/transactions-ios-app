@@ -8,13 +8,18 @@ import Testing
 /// change fails here (docs/ANALYS.md, A3).
 @Suite("CloudKit schema")
 struct CloudKitSchemaTests {
-    private static let schemaURL = URL(filePath: #filePath)
-        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        .appending(path: "cloudkit/schema.ckdb")
+    private final class BundleToken {}
+
+    /// `TransactionsTests/schema.ckdb` is a symbolic link to `cloudkit/schema.ckdb`, so the schema is copied into the
+    /// test bundle. Xcode Cloud runs the tests on a machine without the repository.
+    private static func schemaURL() throws -> URL {
+        try #require(Bundle(for: BundleToken.self).url(forResource: "schema", withExtension: "ckdb"),
+                     "schema.ckdb is missing from the test bundle")
+    }
 
     /// Record type → field → type, read from the schema file.
     private static func schema() throws -> [String: [String: String]] {
-        let text = try String(contentsOf: schemaURL, encoding: .utf8)
+        let text = try String(contentsOf: schemaURL(), encoding: .utf8)
         var result: [String: [String: String]] = [:]
         var current: String?
         for line in text.split(separator: "\n").map({ $0.trimmingCharacters(in: .whitespaces) }) {
