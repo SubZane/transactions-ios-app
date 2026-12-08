@@ -1,0 +1,24 @@
+{
+  "sourceLanguage": "sv",
+  "strings": {
+    "CFBundleDisplayName": {
+      "comment": "The name under the app icon. English: the App Store name in en-US (Housebalance is taken there).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fairly Divided"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Housebalance"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

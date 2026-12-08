@@ -1035,7 +1035,15 @@
       }
     },
     "Housebalance": {
-      "shouldTranslate": false
+      "comment": "The app's name. English: the App Store name in en-US (Housebalance is taken there).",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fairly Divided"
+          }
+        }
+      }
     },
     "Hushåll": {
       "localizations": {

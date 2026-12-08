@@ -101,7 +101,7 @@ struct SettingsView: View {
                         ShareLink(
                             item: CSVFile(
                                 transactions: transactionStore.transactions, categories: categoryStore.byID,
-                                members: memberStore.byID, name: "Housebalance \(Day.today.string).csv"
+                                members: memberStore.byID, name: "\(String(localized: "Housebalance")) \(Day.today.string).csv"
                             ),
                             preview: SharePreview(Text("Transaktioner (CSV)"))
                         ) {

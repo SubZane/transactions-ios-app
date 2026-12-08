@@ -13,6 +13,8 @@
   },
   "files": [
     { "kind": "folder", "path": "Transactions", "target-membership": [ "Transactions", "Transactions Staging" ] },
+    { "kind": "folder", "path": "InfoPlistStrings/Production", "target-membership": [ "Transactions" ] },
+    { "kind": "folder", "path": "InfoPlistStrings/Staging", "target-membership": [ "Transactions Staging" ] },
     { "kind": "folder", "path": "TransactionsTests", "target-membership": [ "TransactionsTests" ] },
     { "kind": "folder", "path": "TransactionsUITests", "target-membership": [ "TransactionsUITests" ] },
     { "path": "Info.plist" },
