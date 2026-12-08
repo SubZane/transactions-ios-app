@@ -5,6 +5,13 @@
 # lives in the repo, rather than by the product name Xcode Cloud chooses.
 set -eu
 
+# A test action runs as build-for-testing, then test-without-building on a separate runner with only the built test
+# products and no project. Nothing is built there, and build-for-testing has already been checked.
+if [ "${CI_XCODEBUILD_ACTION:-}" = "test-without-building" ]; then
+    echo "Identity check skipped for test-without-building: nothing is built."
+    exit 0
+fi
+
 scheme="${CI_XCODE_SCHEME:-}"
 case "$scheme" in
     "Transactions Staging") app=staging ;;

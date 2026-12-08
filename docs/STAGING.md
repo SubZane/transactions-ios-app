@@ -31,7 +31,7 @@ Båda targets kompilerar samma mapp (`Transactions/`, target-membership i båda)
 - **staging** (`Transactions Staging`) saknar sitt bundle-ID, `TransactionsStaging.entitlements` eller `STAGING`-flaggan, om staging-containern saknas i entitlements eller i `CloudSyncEngine.swift`, eller om entitlements listar produktionscontainern
 - **produktion** (`Transactions`) har fel bundle-ID eller entitlements, kompileras med `STAGING`, saknar produktionscontainern i entitlements eller kod, eller om entitlements listar staging-containern
 
-Andra scheman (`Transactions UI Tests`) hoppas över. Kör kontrollen lokalt så här:
+Andra scheman (`Transactions UI Tests`) hoppas över, liksom steget test-without-building i en teståtgärd. Det körs på en separat maskin utan projektet och bygger ingenting, och build-for-testing är redan kontrollerat. Kör kontrollen lokalt så här:
 
 ```sh
 cd Transactions
