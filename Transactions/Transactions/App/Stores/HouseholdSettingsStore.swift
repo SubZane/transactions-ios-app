@@ -24,7 +24,6 @@ final class HouseholdSettingsStore {
         do {
             // A participant waits for the owner's settings; until then the defaults apply.
             settings = try await repository.fetch() ?? HouseholdSettings()
-            Formatters.currencyCode = settings.currencyCode
         } catch {
             errors.report(error, while: String(localized: "Kunde inte läsa hushållets inställningar"))
         }

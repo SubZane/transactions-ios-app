@@ -2,6 +2,7 @@ import SwiftUI
 
 /// One person's totals on the green header (the web app's `UserBalanceCard`).
 struct MemberBalanceCard: View {
+    @Environment(\.currencyCode) private var currencyCode
     let balance: MemberBalance
 
     var body: some View {
@@ -18,7 +19,7 @@ struct MemberBalanceCard: View {
                 Text("Netto")
                     .font(.caption2)
                     .foregroundStyle(.white.opacity(0.75))
-                Text(Formatters.amount(balance.net))
+                Text(Formatters.amount(balance.net, currencyCode: currencyCode))
                     .font(.title3.weight(.bold))
                     .monospacedDigit()
                     .lineLimit(1)
@@ -42,7 +43,7 @@ struct MemberBalanceCard: View {
         HStack {
             Text(title).foregroundStyle(.white.opacity(0.75))
             Spacer()
-            Text(Formatters.amount(amount)).monospacedDigit()
+            Text(Formatters.amount(amount, currencyCode: currencyCode)).monospacedDigit()
         }
     }
 }
@@ -88,6 +89,7 @@ struct SplitBar: View {
 }
 
 struct BalanceBar: View {
+    @Environment(\.currencyCode) private var currencyCode
     let balance: HouseholdBalance
 
     var body: some View {
@@ -96,7 +98,7 @@ struct BalanceBar: View {
                 HStack {
                     Text(pair.first.member.displayName)
                     Spacer()
-                    Text(balance.difference == 0 ? String(localized: "Lika") : String(localized: "\(Formatters.amount(balance.difference)) isär"))
+                    Text(balance.difference == 0 ? String(localized: "Lika") : String(localized: "\(Formatters.amount(balance.difference, currencyCode: currencyCode)) isär"))
                         .fontWeight(.semibold)
                         .foregroundStyle(.primary)
                     Spacer()
@@ -123,7 +125,7 @@ struct BalanceBar: View {
 
     private func accessibilityText(pair: (first: MemberBalance, second: MemberBalance)) -> String {
         if let leader = balance.leader {
-            String(localized: "\(leader.member.displayName) ligger \(Formatters.amount(balance.difference)) före")
+            String(localized: "\(leader.member.displayName) ligger \(Formatters.amount(balance.difference, currencyCode: currencyCode)) före")
         } else {
             String(localized: "\(pair.first.member.displayName) och \(pair.second.member.displayName) är jämna")
         }
@@ -132,6 +134,7 @@ struct BalanceBar: View {
 
 /// Totals for one person ("Mina"), on the green header.
 struct TotalsRow: View {
+    @Environment(\.currencyCode) private var currencyCode
     let totals: Totals
 
     var body: some View {
@@ -144,7 +147,7 @@ struct TotalsRow: View {
     private func tile(_ title: LocalizedStringKey, _ amount: Int) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.caption).foregroundStyle(.white.opacity(0.75))
-            Text(Formatters.amount(amount)).font(.headline).monospacedDigit()
+            Text(Formatters.amount(amount, currencyCode: currencyCode)).font(.headline).monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Theme.Spacing.m)

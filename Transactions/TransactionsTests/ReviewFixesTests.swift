@@ -196,7 +196,6 @@ struct HouseholdCurrencyTests {
         await participant.loader.bootstrap()
         #expect(!(await participant.settingsStore.setCurrency("EUR")))
         #expect(participant.settingsStore.currencyCode != "EUR")
-        Formatters.currencyCode = "SEK"
     }
 }
 

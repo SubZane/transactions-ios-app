@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 /// Settings → Importera från webbappen, owner only (docs/PLAN.md, chapter 6): pick the JSON from
 /// `scripts/export_webapp.php`, choose who is who, import, and compare the totals with the export.
 struct WebAppImportView: View {
+    @Environment(\.currencyCode) private var currencyCode
     @Environment(WebAppImportService.self) private var webAppImport
     @Environment(MemberStore.self) private var memberStore
     @State private var isPickingFile = false
@@ -115,10 +116,10 @@ struct WebAppImportView: View {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                     Label(check.name, systemImage: check.matches ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                         .foregroundStyle(check.matches ? .green : .orange)
-                    Text("Netto \(Formatters.amount(check.actual.net)) · utgifter \(Formatters.amount(check.actual.expenses)) · uttag \(Formatters.amount(check.actual.withdrawals))")
+                    Text("Netto \(Formatters.amount(check.actual.net, currencyCode: currencyCode)) · utgifter \(Formatters.amount(check.actual.expenses, currencyCode: currencyCode)) · uttag \(Formatters.amount(check.actual.withdrawals, currencyCode: currencyCode))")
                         .font(.caption)
                     if !check.matches {
-                        Text("Exporten: netto \(Formatters.amount(check.expected.net))")
+                        Text("Exporten: netto \(Formatters.amount(check.expected.net, currencyCode: currencyCode))")
                             .font(.caption)
                             .foregroundStyle(.orange)
                     }

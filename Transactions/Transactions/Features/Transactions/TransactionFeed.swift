@@ -17,6 +17,7 @@ enum EditorRoute: Identifiable, Hashable {
 /// right under the status bar (the web app's sticky section: balance bar or day strip, search, filter, add), and the
 /// transactions grouped by month on the sand background.
 struct TransactionFeed<Header: View, PinnedTop: View>: View {
+    @Environment(\.currencyCode) private var currencyCode
     /// The screen's scope: `nil` is everyone (Översikt), `.some(id)` one member (Mina).
     let memberID: UUID??
     @Binding var query: TransactionQuery
@@ -174,7 +175,7 @@ struct TransactionFeed<Header: View, PinnedTop: View>: View {
         } else {
             LazyVStack(alignment: .leading, spacing: Theme.Spacing.xl) {
                 ForEach(feed.sections, id: \.month) { section in
-                    let expenses = Formatters.amount(section.expenses)
+                    let expenses = Formatters.amount(section.expenses, currencyCode: currencyCode)
                     VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                         SectionHeader(title: Formatters.month(section.month)) {
                             Text(expenses)
@@ -289,6 +290,7 @@ struct FilterBar: View {
 
 /// "Transaktionen togs bort · Ångra", while a delete from the list can still be undone.
 private struct UndoToast: View {
+    @Environment(\.currencyCode) private var currencyCode
     let transaction: Transaction
     let onUndo: () -> Void
 
@@ -296,7 +298,7 @@ private struct UndoToast: View {
         HStack(spacing: Theme.Spacing.m) {
             Image(systemName: "trash")
                 .foregroundStyle(.white.opacity(0.8))
-            Text("Borttagen: \(Formatters.amount(transaction.amount))")
+            Text("Borttagen: \(Formatters.amount(transaction.amount, currencyCode: currencyCode))")
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(.white)
                 .lineLimit(1)

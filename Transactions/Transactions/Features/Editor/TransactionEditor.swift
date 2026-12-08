@@ -7,6 +7,7 @@ struct TransactionEditor: View {
     let route: EditorRoute
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.currencyCode) private var currencyCode
     @Environment(TransactionStore.self) private var transactionStore
     @Environment(CategoryStore.self) private var categoryStore
     @Environment(MemberStore.self) private var memberStore
@@ -71,7 +72,7 @@ struct TransactionEditor: View {
                                 .focused($focusedField, equals: .amount)
                                 .font(.system(.largeTitle, design: .rounded, weight: .bold))
                                 .monospacedDigit()
-                            Text(Formatters.currencySymbol())
+                            Text(Formatters.currencySymbol(for: currencyCode))
                                 .font(.title2.weight(.semibold))
                                 .foregroundStyle(.secondary)
                         }
@@ -112,7 +113,7 @@ struct TransactionEditor: View {
                         Text(noteIsRequired ? "Beskrivning (krävs)" : "Beskrivning")
                     } footer: {
                         if hasTriedToSave, let error = errors.first(where: { if case .noteRequired = $0 { true } else { false } }) {
-                            Text(error.message).foregroundStyle(.red)
+                            Text(error.message(currencyCode: currencyCode)).foregroundStyle(.red)
                         }
                     }
     
@@ -193,7 +194,7 @@ struct TransactionEditor: View {
     @ViewBuilder
     private func errorText(for kinds: [TransactionValidationError]) -> some View {
         if hasTriedToSave, let error = errors.first(where: kinds.contains) {
-            Text(error.message).foregroundStyle(.red)
+            Text(error.message(currencyCode: currencyCode)).foregroundStyle(.red)
         }
     }
 

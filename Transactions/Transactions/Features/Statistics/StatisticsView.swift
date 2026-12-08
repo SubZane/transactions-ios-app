@@ -5,6 +5,7 @@ import SwiftUI
 /// expenses per category. Chart rules from the dataviz method: grouped bars per person in the members' colours
 /// with a legend and a tap-to-read value, one hue for the category bars, values as text, no second axis.
 struct StatisticsView: View {
+    @Environment(\.currencyCode) private var currencyCode
     @Environment(TransactionStore.self) private var transactionStore
     @Environment(CategoryStore.self) private var categoryStore
     @Environment(MemberStore.self) private var memberStore
@@ -48,9 +49,9 @@ struct StatisticsView: View {
     private func tiles(totals: Totals, months: [Month], transactions: [Transaction]) -> some View {
         let thisMonth = Statistics.totals(transactions, months: [Month(.today)])
         return HStack(spacing: Theme.Spacing.m) {
-            tile("Utgifter denna månad", Formatters.amount(thisMonth.expenses))
-            tile("Snitt per månad", Formatters.amount(totals.expenses / max(1, months.count)))
-            tile("Uttag i perioden", Formatters.amount(totals.withdrawals))
+            tile("Utgifter denna månad", Formatters.amount(thisMonth.expenses, currencyCode: currencyCode))
+            tile("Snitt per månad", Formatters.amount(totals.expenses / max(1, months.count), currencyCode: currencyCode))
+            tile("Uttag i perioden", Formatters.amount(totals.withdrawals, currencyCode: currencyCode))
         }
     }
 
@@ -91,7 +92,7 @@ struct StatisticsView: View {
                 .cornerRadius(4)
                 .opacity(selected == nil || selected == item.month ? 1 : 0.35)
                 .accessibilityLabel("\(Formatters.month(item.month)), \(name(of: item.memberID))")
-                .accessibilityValue(Formatters.amount(item.amount))
+                .accessibilityValue(Formatters.amount(item.amount, currencyCode: currencyCode))
             }
             .chartForegroundStyleScale(domain: ids, range: colors)
             // Its own legend, since the scale's values are ids.
@@ -107,7 +108,7 @@ struct StatisticsView: View {
                 AxisMarks(position: .leading) { value in
                     AxisGridLine().foregroundStyle(Theme.Colors.track)
                     AxisValueLabel {
-                        if let amount = value.as(Int.self) { Text(Formatters.amount(amount)).foregroundStyle(Theme.Colors.secondaryText) }
+                        if let amount = value.as(Int.self) { Text(Formatters.amount(amount, currencyCode: currencyCode)).foregroundStyle(Theme.Colors.secondaryText) }
                     }
                 }
             }
@@ -129,7 +130,7 @@ struct StatisticsView: View {
                         Circle().fill(Theme.Colors.member(member.colorIndex)).frame(width: 8, height: 8)
                         Text(member.displayName)
                         Spacer()
-                        Text(Formatters.amount(amounts.first { $0.month == month && $0.memberID == member.id }?.amount ?? 0))
+                        Text(Formatters.amount(amounts.first { $0.month == month && $0.memberID == member.id }?.amount ?? 0, currencyCode: currencyCode))
                             .monospacedDigit()
                     }
                     .font(.subheadline)
@@ -177,13 +178,13 @@ struct StatisticsView: View {
                     .cornerRadius(4)
                     .annotation(position: .trailing, alignment: .leading, spacing: 4) {
                         // The share as well, so the card reads as a table without the bars.
-                        Text(verbatim: "\(Formatters.amount(item.amount)) · \((Double(item.amount) / Double(total)).formatted(.percent.precision(.fractionLength(0))))")
+                        Text(verbatim: "\(Formatters.amount(item.amount, currencyCode: currencyCode)) · \((Double(item.amount) / Double(total)).formatted(.percent.precision(.fractionLength(0))))")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                     }
                     .accessibilityLabel(categoryName(item.categoryID))
-                    .accessibilityValue("\(Formatters.amount(item.amount)), \((Double(item.amount) / Double(total)).formatted(.percent.precision(.fractionLength(0))))")
+                    .accessibilityValue("\(Formatters.amount(item.amount, currencyCode: currencyCode)), \((Double(item.amount) / Double(total)).formatted(.percent.precision(.fractionLength(0))))")
                 }
                 .chartXAxis(.hidden)
                 .chartYAxis {

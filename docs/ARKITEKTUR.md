@@ -153,7 +153,7 @@ Projektet har `SWIFT_VERSION = 5.0`, `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`
 
 Steget till Swift 6-läge är förmodligen litet, eftersom koden redan är skriven med isolering i åtanke. Det är det billigaste sättet att få garantier för synklagret.
 
-✅ **Löst 2026-12-07:** alla mål kör Swift 6. Kompilatorn hittade ett verkligt isoleringsfel: `ModelContext.saveOrRollback()` var isolerad till huvudaktören men anropades från `CloudLocalStore` på dess egen aktör. Hjälpfunktionen är nu `nonisolated`. Dessutom är `WaveShape` `nonisolated`, `TransactionFeed` fångar `safeTop` i stället för hela vyn, och sändloopen i `CloudSyncEngine` har flyttat till en egen metod (`sendUntilDone`), eftersom kompilatorn inte kunde kontrollera den gamla `Task.detached { @MainActor … }`-formen. Kvar finns `nonisolated(unsafe) currencyCode`, som Swift 6 godtar. Den tas bort med rekommendation 5.
+✅ **Löst 2026-12-07:** alla mål kör Swift 6. Kompilatorn hittade ett verkligt isoleringsfel: `ModelContext.saveOrRollback()` var isolerad till huvudaktören men anropades från `CloudLocalStore` på dess egen aktör. Hjälpfunktionen är nu `nonisolated`. Dessutom är `WaveShape` `nonisolated`, `TransactionFeed` fångar `safeTop` i stället för hela vyn, och sändloopen i `CloudSyncEngine` har flyttat till en egen metod (`sendUntilDone`), eftersom kompilatorn inte kunde kontrollera den gamla `Task.detached { @MainActor … }`-formen. `nonisolated(unsafe) currencyCode` togs bort med rekommendation 5.
 
 ### 3.4 Två `ModelContext` mot samma databas (Medel, att verifiera)
 
@@ -171,6 +171,8 @@ Båda är sällsynta för två personer, men de är exakt den sortens fel som ä
 ### 3.5 Globalt och dolt tillstånd (Låg–Medel)
 
 - **`Formatters.currencyCode`** sätts som sidoeffekt i `HouseholdSettingsStore.load` ([rad 27](../Transactions/Transactions/App/Stores/HouseholdSettingsStore.swift#L27)). Eftersom inga vyer observerar den, ger `RootView` hela `TabView` ett nytt `.id` när valutan byts ([RootView.swift:46](../Transactions/Transactions/App/RootView.swift#L46)). Det fungerar, men det är en dold koppling mellan tre filer, och den återställer navigering och scrollposition. En `EnvironmentValue` eller ett argument till `Formatters.amount` från storen vore explicit.
+
+  ✅ **Löst 2026-12-07:** valutan är environment-värdet `currencyCode`, som `RootView` sätter från `HouseholdSettingsStore`. `Formatters.amount` och `currencySymbol` kräver valutan som argument, så kompilatorn hittar varje anrop, och valideringsmeddelandena tar den som parameter. Den globala variabeln och `.id(currencyCode)` på `TabView` är borta, så ett valutabyte ritar om beloppen utan att navigering och scrollposition nollställs. Det finns inget `nonisolated(unsafe)` kvar i appen.
 - **`AppSession.shared`** skapar databasen vid första åtkomst och upptäcker tester via `XCTestConfigurationFilePath` i produktionskod ([AppSession.swift:47](../Transactions/Transactions/App/Household/AppSession.swift#L47)). Det är ANALYS.md A5. Singletonen behövs för `SceneDelegate`, men den kan skapas i `TransactionsApp` och nås därifrån.
 - **`UserDefaults.standard`** används direkt i `AppDependencies+Import`, `SyncStatus`, `HouseholdSharing`, `SettingsView` och `WelcomeView`. Det är ofarligt i sig, men det gör testerna beroende av global state och sprider nycklarna.
 
@@ -244,7 +246,7 @@ Sorterade efter nytta per insats. Ingen kräver ändringar i datamodellen eller 
 
    Vyerna får tjänsterna via environment, som stores i dag. `AppDependencies` slutar vara ett environment-objekt för vyer.
 4. ✅ **En `HouseholdPolicy`** (3.2): en ren värdetyp med `canManageCategories`, `canManageSettings`, `canEdit(_ transaction:, me:)` och `ownerManagedTypes`. Stores, dekoratorer och `CloudLocalStore` frågar den i stället för att jämföra `role` själva. Flytta också `canEdit`-kontrollen in i `TransactionStore.save/delete`, så att den gäller oavsett vy.
-5. **Valutan explicit** (3.5): en `EnvironmentValue` för valutan, eller formattering via `HouseholdSettingsStore`. Ta bort `.id(currencyCode)` på `TabView`.
+5. ✅ **Valutan explicit** (3.5): en `EnvironmentValue` för valutan, eller formattering via `HouseholdSettingsStore`. Ta bort `.id(currencyCode)` på `TabView`.
 
 ### När behovet uppstår
 

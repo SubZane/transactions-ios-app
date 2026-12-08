@@ -51,6 +51,7 @@ nonisolated struct WaveShape: Shape {
 
 /// The big number in the header: rounded, monospaced digits so it doesn't jump when it changes.
 struct HeaderAmount: View {
+    @Environment(\.currencyCode) private var currencyCode
     let caption: LocalizedStringKey
     let amount: Int
     var subtitle: String?
@@ -60,7 +61,7 @@ struct HeaderAmount: View {
             Text(caption)
                 .font(.subheadline)
                 .foregroundStyle(.white.opacity(0.8))
-            Text(Formatters.amount(amount))
+            Text(Formatters.amount(amount, currencyCode: currencyCode))
                 .font(.system(size: 44, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .contentTransition(.numericText(value: Double(amount)))

@@ -42,13 +42,12 @@ struct RootView: View {
                         SettingsView()
                     }
                 }
-                // Amounts are formatted with the household's currency (`Formatters.currencyCode`), which views don't
-                // observe; a new currency draws everything again.
-                .id(settingsStore.currencyCode)
             } else {
                 ProgressView()
             }
         }
+        // Every amount below, sheets included, is shown in the household's currency, and follows when it changes.
+        .environment(\.currencyCode, settingsStore.currencyCode)
         .task {
             #if DEBUG || STAGING
             // Never in a joined household: that data is someone else's.

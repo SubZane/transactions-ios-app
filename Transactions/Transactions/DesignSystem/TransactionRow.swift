@@ -18,6 +18,7 @@ struct CategoryIcon: View {
 
 /// One transaction in a list (docs/DESIGN.md, "Listrad").
 struct TransactionRow: View {
+    @Environment(\.currencyCode) private var currencyCode
     let transaction: Transaction
     let category: TransactionCategory?
     let member: Member?
@@ -59,7 +60,7 @@ struct TransactionRow: View {
 
     /// "+1 254 kr" for an expense (counts for you), "−2 000 kr" for a withdrawal (counts against).
     private var signedAmount: String {
-        (transaction.kind == .expense ? "+" : "−") + Formatters.amount(transaction.amount)
+        (transaction.kind == .expense ? "+" : "−") + Formatters.amount(transaction.amount, currencyCode: currencyCode)
     }
 
     /// "Livsmedel · ICA Maxi". A withdrawal is named as such; a missing category reads "Okänd kategori".
@@ -69,7 +70,7 @@ struct TransactionRow: View {
     }
 
     private var accessibilityText: String {
-        [kindName, title, Formatters.amount(transaction.amount), Formatters.day(transaction.day), member?.displayName]
+        [kindName, title, Formatters.amount(transaction.amount, currencyCode: currencyCode), Formatters.day(transaction.day), member?.displayName]
             .compactMap { $0 }
             .joined(separator: ", ")
     }

@@ -80,12 +80,13 @@ nonisolated enum TransactionValidationError: Error, Hashable, Sendable {
     case categoryMissing
     case noteRequired(categoryName: String)
 
-    var message: String {
+    /// - Parameter currencyCode: the household's, for the limits.
+    func message(currencyCode: String) -> String {
         switch self {
         case .amountMissing: String(localized: "Ange ett belopp.")
         case .amountInvalid: String(localized: "Beloppet ska vara ett heltal.")
-        case .amountTooSmall: String(localized: "Beloppet måste vara minst \(Formatters.amount(Transaction.minimumAmount)).")
-        case .amountTooLarge: String(localized: "Beloppet får vara högst \(Formatters.amount(Transaction.maximumAmount)).")
+        case .amountTooSmall: String(localized: "Beloppet måste vara minst \(Formatters.amount(Transaction.minimumAmount, currencyCode: currencyCode)).")
+        case .amountTooLarge: String(localized: "Beloppet får vara högst \(Formatters.amount(Transaction.maximumAmount, currencyCode: currencyCode)).")
         case .categoryMissing: String(localized: "Välj en kategori för utgiften.")
         case .noteRequired(let name): String(localized: "Lägg till en beskrivning när kategorin är \(name).")
         }
