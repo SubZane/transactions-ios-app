@@ -1,0 +1,13 @@
+Person,Amount,Date,Type,Description,Category
+Jag,845,2026-11-03,Expense,Coop Forum,Livsmedel
+Jag,1000,2026-11-05,Withdrawal,Bankomat,
+jag,"2 450,00",2026-11-12,Expense,bredband november,Räkningar
+Jag,45,2026-11-26,Expense,Kaffe,Restaurang
+Jag,"1 299,00",2026-12-01,Expense,"Julklappar, del 1",Shopping
+Jag,3200,2026-12-02,Expense,Tåg till Malmö,Resor
+,500,2026-12-03,Withdrawal,Swish till Kim,
+Jag,180,2026-12-04,Expense,Stickgarn,Hobby
+Jag,100,2026-02-30,Expense,Ogiltigt datum,Livsmedel
+Jag,12.50,2026-12-05,Expense,Inte hela kronor,Livsmedel
+Jag,90,2026-12-05,Lån,Okänd typ,
+Robin,250,2026-12-06,Expense,Bio,Restaurang

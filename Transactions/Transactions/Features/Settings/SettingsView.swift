@@ -6,7 +6,6 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(HouseholdLoader.self) private var loader
     @Environment(MemberService.self) private var memberService
-    @Environment(WebAppImportService.self) private var webAppImport
     @Environment(SyncStatus.self) private var syncStatus
     @Environment(\.householdMembership) private var membership
     @Environment(MemberStore.self) private var memberStore
@@ -70,13 +69,6 @@ struct SettingsView: View {
                             Label("Kategorierna hanteras av hushållets ägare", systemImage: "tag")
                                 .foregroundStyle(.secondary)
                         }
-                        if webAppImport.canImport {
-                            NavigationLink {
-                                WebAppImportView()
-                            } label: {
-                                Label("Importera från webbappen", systemImage: "square.and.arrow.down")
-                            }
-                        }
                         if settingsStore.canManage {
                             Picker(selection: Binding(
                                 get: { settingsStore.currencyCode },
@@ -111,11 +103,14 @@ struct SettingsView: View {
                             ),
                             preview: SharePreview(Text("Transaktioner (CSV)"))
                         ) {
-                            Label("Exportera transaktioner (CSV)", systemImage: "tablecells")
+                            Label("Exportera transaktioner", systemImage: "square.and.arrow.up")
                         }
                         .disabled(transactionStore.transactions.isEmpty)
+                        ImportTransactionsButton()
+                    } header: {
+                        Text("Exportera och importera")
                     } footer: {
-                        Text("Alla hushållets transaktioner som en fil för Numbers eller Excel.")
+                        Text("Alla hushållets transaktioner som en CSV-fil för Numbers eller Excel. Importen läser samma format och hoppar över transaktioner som redan finns.")
                     }
     
                     Section {

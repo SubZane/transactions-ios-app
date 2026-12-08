@@ -160,7 +160,6 @@ Transactions/
 │   └── CloudSync/    CloudSyncEngine, CloudLocalStore, RecordMapping, SyncingRepositories,
 │                     HouseholdSharing, HouseholdMembership
 ├── Features/         Overview, MyTransactions, Editor, Settings (Household, Categories, Import/Export)
-├── Import/           WebAppImport (JSON från webbappen)
 └── DesignSystem/     Theme (emerald), färgmappning, formatters (SEK, datum), komponenter
 ```
 
@@ -349,6 +348,8 @@ Ordningen följer Reseppis arbetsordning, där motsvarande steg redan är byggda
 - **Kvar:** prova hela flödet med två olika Apple-ID:n på två enheter via staging-appen (efter Apples engångssteg i 5.1): bjuda in, gå med, båda lägger till, ägaren byter kategorinamn, deltagaren lämnar, ägaren slutar dela.
 
 ### Fas 5: Migrering 🟡 kod klar (2026-11-26), riktig import ej gjord
+
+> **Borttaget 2026-12-08:** importen från webbappen (`WebAppImport`, `WebAppImportService`, `WebAppImportView`, `scripts/export_webapp.php`) är borttagen. I stället finns **Exportera och importera** i Inställningar: exporten skriver CSV, och importen (`Domain/CSVImport.swift`, `ImportTransactionsView`) läser samma format, visar vad som läggs till och hoppar över dubletter (samma datum, typ, belopp, kategori, beskrivning och person). Var och en importerar sina egna transaktioner; ägaren även platshållarnas. Kopplingen "Är du Kim från webbappen?" finns kvar för platshållare som redan finns.
 
 - Exportskript i webbappen, import-UI med personkoppling och verifiering mot produktion.
 - Klart:

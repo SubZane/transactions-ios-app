@@ -25,7 +25,6 @@ final class AppDependencies {
 
     let loader: HouseholdLoader
     let memberService: MemberService
-    let webAppImport: WebAppImportService
     /// Disabled in previews and tests.
     let syncStatus: SyncStatus
 
@@ -104,7 +103,6 @@ final class AppDependencies {
             sync: cloudSyncEngine, cloudLocalStore: cloudLocalStore, errors: errors
         )
         memberService = MemberService(repositories: repositories, memberStore: memberStore, policy: policy, loader: loader, errors: errors)
-        webAppImport = WebAppImportService(repositories: repositories, memberStore: memberStore, policy: policy, loader: loader, errors: errors)
         remoteChanges = RemoteChangeRouter(stores: stores, members: memberService)
 
         // Weak: the engine is held by the repositories the stores hold, so a strong capture would be a cycle.
@@ -167,7 +165,6 @@ extension View {
             .environment(dependencies.settingsStore)
             .environment(dependencies.loader)
             .environment(dependencies.memberService)
-            .environment(dependencies.webAppImport)
             .environment(dependencies.syncStatus)
             .environment(\.householdRole, dependencies.role)
             .environment(\.householdMembership, dependencies.membership)

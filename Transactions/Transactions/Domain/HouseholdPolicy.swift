@@ -30,8 +30,6 @@ nonisolated struct HouseholdPolicy: Hashable, Sendable {
     var canManageSettings: Bool { mayWrite(.settings) }
     /// Merging people (Inställningar → Personer). Claiming one's own placeholder is not merging in this sense.
     var canMergeMembers: Bool { role == .owner }
-    /// Importing the web app's data creates categories, so it's the owner's.
-    var canImport: Bool { mayWrite(.categories) }
     /// Only a participant is asked "Är du Kim från webbappen?": the owner mapped themselves when importing.
     var asksToClaimPlaceholders: Bool { role == .participant }
 

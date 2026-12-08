@@ -17,18 +17,4 @@ nonisolated enum BuiltInCategories {
         TransactionCategory(id: "bills", name: String(localized: "Räkningar"), colorName: "info", symbolName: "doc.text", sortOrder: 7),
         TransactionCategory(id: "other", name: String(localized: "Övrigt"), colorName: "neutral", symbolName: "ellipsis.circle", requiresNote: true, sortOrder: 8),
     ] }
-
-    /// The web app's category names → built-in ids, for the import (phase 5). "Deposit" is left out on purpose:
-    /// whether it becomes a category or withdrawals is decided at import (docs/PLAN.md, chapter 9).
-    static let legacyNames: [String: String] = [
-        "Children": "children",
-        "Groceries": "groceries",
-        "Car": "car",
-        "House Renovation": "renovation",
-        "Restaurant": "restaurant",
-        "Travel": "travel",
-        "Shopping": "shopping",
-        "Bills": "bills",
-        "Other": "other",
-    ]
 }

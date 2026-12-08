@@ -141,12 +141,12 @@
         }
       }
     },
-    "Alla hushållets transaktioner som en fil för Numbers eller Excel.": {
+    "Alla hushållets transaktioner som en CSV-fil för Numbers eller Excel. Importen läser samma format och hoppar över transaktioner som redan finns.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All of the household's transactions as a file for Numbers or Excel."
+            "value": "All the household's transactions as a CSV file for Numbers or Excel. Import reads the same format and skips transactions that are already there."
           }
         }
       }
@@ -161,6 +161,16 @@
         }
       }
     },
+    "Alla transaktioner i filen finns redan.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All transactions in the file are already there."
+          }
+        }
+      }
+    },
     "Allt": {
       "localizations": {
         "en": {
@@ -171,12 +181,12 @@
         }
       }
     },
-    "Allt synkas till din iCloud. Din partner ser det när hen har gått med i hushållet.": {
+    "Andras transaktioner hoppas över: bara de själva kan lägga till sina.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everything syncs to your iCloud. Your partner sees it once they've joined the household."
+            "value": "Other people's transactions are skipped: only they can add their own."
           }
         }
       }
@@ -281,16 +291,6 @@
         }
       }
     },
-    "Belopp i kronor": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Amount in kronor"
-          }
-        }
-      }
-    },
     "Beloppet får vara högst %@.": {
       "localizations": {
         "en": {
@@ -311,32 +311,12 @@
         }
       }
     },
-    "Beloppet måste vara minst %lld kr.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The amount must be at least %lld kr."
-          }
-        }
-      }
-    },
     "Beloppet ska vara ett heltal.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "The amount must be a whole number."
-          }
-        }
-      }
-    },
-    "Beloppet ska vara hela kronor.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The amount must be whole kronor."
           }
         }
       }
@@ -397,16 +377,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Invite your partner under Settings"
-          }
-        }
-      }
-    },
-    "Blir uttag": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Becomes withdrawals"
           }
         }
       }
@@ -517,16 +487,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your partner sees the name on your transactions."
-          }
-        }
-      }
-    },
-    "Din partners transaktioner sparas på en platshållare. När hen går med i hushållet kopplar hen ihop sig med den.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your partner's transactions are kept on a placeholder. When they join the household, they link themselves to it."
           }
         }
       }
@@ -701,32 +661,22 @@
         }
       }
     },
-    "Exporten: netto %@": {
+    "Exportera och importera": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Export: net %@"
+            "value": "Export and import"
           }
         }
       }
     },
-    "Exportera transaktioner (CSV)": {
+    "Exportera transaktioner": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Export transactions (CSV)"
-          }
-        }
-      }
-    },
-    "Exportera webbappens databas med `scripts/export_webapp.php` och välj JSON-filen här. Importen kan köras flera gånger utan dubbletter.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Export the web app's database with `scripts/export_webapp.php` and choose the JSON file here. The import can be run several times without duplicates."
+            "value": "Export transactions"
           }
         }
       }
@@ -741,22 +691,32 @@
         }
       }
     },
-    "Filen kommer från en nyare version av exportskriptet. Uppdatera appen.": {
+    "Filen gick inte att läsa.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The file comes from a newer version of the export script. Update the app."
+            "value": "The file couldn't be read."
           }
         }
       }
     },
-    "Filen är inte en export från webbappen.": {
+    "Filen har inga transaktioner att importera.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The file isn't an export from the web app."
+            "value": "The file has no transactions to import."
+          }
+        }
+      }
+    },
+    "Filen saknar kolumnerna Datum, Typ och Belopp. Importera en fil i samma format som exporten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file lacks the Date, Type and Amount columns. Import a file in the same format as the export."
           }
         }
       }
@@ -770,6 +730,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Filter: %@"
+          }
+        }
+      }
+    },
+    "Finns redan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already there"
           }
         }
       }
@@ -890,26 +860,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Got an invitation? Open the link from your partner to join their household."
-          }
-        }
-      }
-    },
-    "Hoppa över": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skip"
-          }
-        }
-      }
-    },
-    "Hoppade över": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skipped"
           }
         }
       }
@@ -1047,62 +997,22 @@
         }
       }
     },
-    "Importera %lld transaktioner": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Import %lld transaction"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Import %lld transactions"
-                }
-              }
-            }
-          }
-        },
-        "sv": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Importera %lld transaktion"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Importera %lld transaktioner"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "Importera från webbappen": {
+    "Importera": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Import from the web app"
+            "value": "Import"
           }
         }
       }
     },
-    "Importerade": {
+    "Importera transaktioner": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Imported"
+            "value": "Import transactions"
           }
         }
       }
@@ -1257,12 +1167,12 @@
         }
       }
     },
-    "Kategorier som saknas i appen": {
+    "Kategorier som saknas i hushållet (%@): de utgifterna importeras utan kategori.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Categories missing in the app"
+            "value": "Categories missing in the household (%@): those expenses are imported without a category."
           }
         }
       }
@@ -1327,22 +1237,12 @@
         }
       }
     },
-    "Kunde inte importera": {
+    "Kunde inte lägga till exempeldata": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't import"
-          }
-        }
-      }
-    },
-    "Kunde inte koppla ihop": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn't link"
+            "value": "Couldn't add sample data"
           }
         }
       }
@@ -1353,6 +1253,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't leave the household"
+          }
+        }
+      }
+    },
+    "Kunde inte läsa filen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't read the file"
           }
         }
       }
@@ -1393,6 +1303,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't read the transactions"
+          }
+        }
+      }
+    },
+    "Kunde inte läsas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't be read"
           }
         }
       }
@@ -1627,16 +1547,6 @@
         }
       }
     },
-    "Min partner": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "My partner"
-          }
-        }
-      }
-    },
     "Mina": {
       "localizations": {
         "en": {
@@ -1707,16 +1617,6 @@
         }
       }
     },
-    "Netto %@ · utgifter %@ · uttag %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Net %1$@ · expenses %2$@ · withdrawals %3$@"
-          }
-        }
-      }
-    },
     "Ni loggar utgifter och uttag tillsammans och ser vem som ligger före.": {
       "localizations": {
         "en": {
@@ -1767,12 +1667,22 @@
         }
       }
     },
-    "Nya kategorier": {
+    "Nya transaktioner": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "New categories"
+            "value": "New transactions"
+          }
+        }
+      }
+    },
+    "Någon annans": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Someone else's"
           }
         }
       }
@@ -1810,6 +1720,16 @@
         }
       }
     },
+    "Okänd person: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown person: %@"
+          }
+        }
+      }
+    },
     "Orange": {
       "shouldTranslate": false
     },
@@ -1832,6 +1752,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "People"
+          }
+        }
+      }
+    },
+    "Rader med en person som inte finns i hushållet hoppas över.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rows with a person who isn't in the household are skipped."
+          }
+        }
+      }
+    },
+    "Rader som inte gick att läsa: %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rows that couldn't be read: %@."
           }
         }
       }
@@ -1886,16 +1826,6 @@
         }
       }
     },
-    "Resultat": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Result"
-          }
-        }
-      }
-    },
     "Räkningar": {
       "localizations": {
         "en": {
@@ -1938,16 +1868,6 @@
     },
     "Shopping": {
       "shouldTranslate": false
-    },
-    "Skapas som kategori": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Created as a category"
-          }
-        }
-      }
     },
     "Skillnad": {
       "localizations": {
@@ -2019,16 +1939,6 @@
         }
       }
     },
-    "Slå på för att göra kategorins utgifter till uttag i stället. Övriga kategorier kopplas till appens egna.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Turn on to make the category's expenses withdrawals instead. Other categories are linked to the app's own."
-          }
-        }
-      }
-    },
     "Snitt per månad": {
       "localizations": {
         "en": {
@@ -2049,32 +1959,22 @@
         }
       }
     },
+    "Staging – testdata, inte den riktiga appen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staging – test data, not the real app"
+          }
+        }
+      }
+    },
     "Statistik": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Statistics"
-          }
-        }
-      }
-    },
-    "Summorna skiljer sig från exporten. Kontrollera innan webbappen stängs.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The totals differ from the export. Check before the web app is shut down."
-          }
-        }
-      }
-    },
-    "Summorna stämmer med exporten. Jämför gärna med webbappen innan den stängs.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The totals match the export. Compare with the web app before it's shut down."
           }
         }
       }
@@ -2165,6 +2065,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Transactions (CSV)"
+          }
+        }
+      }
+    },
+    "Transaktioner med samma datum, typ, belopp, kategori, beskrivning och person som redan finns hoppas över.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transactions with the same date, type, amount, category, description and person as one already there are skipped."
           }
         }
       }
@@ -2349,12 +2259,12 @@
         }
       }
     },
-    "Vem är vem": {
+    "Version": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Who is who"
+            "value": "Version"
           }
         }
       }
@@ -2439,32 +2349,12 @@
         }
       }
     },
-    "Välj en annan fil": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose another file"
-          }
-        }
-      }
-    },
     "Välj en kategori för utgiften.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Choose a category for the expense."
-          }
-        }
-      }
-    },
-    "Välj exportfil": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose export file"
           }
         }
       }
@@ -2507,9 +2397,6 @@
           }
         }
       }
-    },
-    "kr": {
-      "shouldTranslate": false
     },
     "·": {
       "shouldTranslate": false

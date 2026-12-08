@@ -240,7 +240,6 @@ Sorterade efter nytta per insats. Ingen kräver ändringar i datamodellen eller 
    AppDependencies          bygger grafen, inget mer
    HouseholdLoader          seed, exempeldata, laddning, hämtning
    MemberService            claim, merge, deduplicate, platshållare
-   WebAppImportService      import och avstämning
    RemoteChangeRouter       Outcome → vilka stores som laddas om
    ```
 
